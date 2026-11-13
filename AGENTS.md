@@ -24,7 +24,33 @@ Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, 
 
 ## Commit & Pull Request Guidelines
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and always include a body. The full rules (subject format, body content, backticks, wrapping and shell safety) are in [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages). Write commit messages to a file and use `git commit -F <file>` rather than `git commit -m`.
+### Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and every commit has a subject and a body. These rules are the same as the ones in [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages), which has a worked example.
+
+**Subject:**
+
+- Use the format `type(scope): subject`, for example `docs(readme): add setup instructions`.
+- Use a lowercase, imperative subject, and keep it under 100 characters.
+- Use `test:` for test-only changes, including fixes to the tests themselves. Use `fix:` only when it fixes application code.
+- Use `ci:` or `build:` when the main change is to workflows or build behaviour, and `chore:` for housekeeping.
+
+**Body:**
+
+- Explain what changed and why, not how.
+- Describe that commit only, not the history of the branch or the project.
+- Use markdown where it helps: **bold**, _italics_, `code` and flat bullet lists. Do not use markdown headings. Use **bold labels** if the body needs sections.
+- Backtick every code-level reference: function, type and variable names, file and directory paths, package names, config keys and CLI flags. Use quotes instead for plain-English descriptions and user-facing text, since they aren't code.
+- Hard-wrap paragraphs at roughly 72 to 100 characters, and never over 100.
+- Put a blank line between the subject and the body.
+
+**Shell safety:**
+
+- Do not pass a markdown-heavy body through `git commit -m "..."`, because the shell expands backticks and `$()` inside double quotes.
+- Write the message to a file with a single-quoted heredoc and commit with `git commit -F <file>`.
+- Check the stored message with `git log -1 --pretty=fuller` and amend straight away if the shell altered it.
+
+### Pull requests
 
 Open PRs against `main`.
 
