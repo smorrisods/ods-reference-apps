@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ontario Design System feedback
+    url: https://designsystem.ontario.ca/
+    about: Feedback about Ontario Design System components, styles and tokens is handled by the Design System team, not through GitHub issues in this repository.
