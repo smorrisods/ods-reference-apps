@@ -10,14 +10,32 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 ## Status
 
-This repository is just getting started. The apps and supporting services have not been added yet.
+The workspace contains private placeholders for the apps and supporting services. The apps, API contract and mock API are not implemented yet.
+
+## Workspace
+
+Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by `packageManager` in [`package.json`](./package.json). The supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands; the pnpm executable on `PATH` must also be version `11.25.0` for nested workspace scripts. Install workspace dependencies with `pnpm install --frozen-lockfile`.
+
+| Location | Package | Purpose |
+| --- | --- | --- |
+| `apps/react` | `@ods-reference/react` | React app placeholder |
+| `apps/nextjs` | `@ods-reference/nextjs` | Next.js app placeholder |
+| `apps/angular` | `@ods-reference/angular` | Angular app placeholder |
+| `services/api` | `@ods-reference/api` | Independently owned API contract placeholder, not a server |
+| `services/mock-api` | `@ods-reference/mock-api` | Mock API placeholder |
+
+`examples/playwright/` is reserved for future use and is not a workspace package or test runner.
+
+Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding interface in all five packages. To invoke one package directly, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`, replacing the package name as needed.
+
+Every check and build command currently prints a placeholder message and exits successfully without performing a check, running a test or building an app or service. No development server is provided.
 
 ## Documentation
 
 - Visit our [Component Developer Documentation](https://designsystem.ontario.ca/developer-docs/) for more information about the npm packages and each available component.
 - Visit our [Ontario Design System Guidance](https://designsystem.ontario.ca/) for more information about the Ontario Design System and its best practices.
 
-Tool versions are standardized at the repo root through [`.nvmrc`](./.nvmrc).
+See the [implementation log](./docs/implementation-log.md) for foundation decisions and validation.
 
 ## Contributing
 

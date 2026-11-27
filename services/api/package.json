@@ -1,0 +1,9 @@
+{
+	"name": "@ods-reference/api",
+	"private": true,
+	"scripts": {
+		"lint": "node -e \"console.log('API contract lint is a placeholder; no checks are implemented yet.')\"",
+		"test:unit": "node -e \"console.log('API contract unit tests are a placeholder; no tests are implemented yet.')\"",
+		"build": "node -e \"console.log('API contract build is a placeholder; no build is implemented yet.')\""
+	}
+}
