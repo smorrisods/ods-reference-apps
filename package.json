@@ -7,8 +7,17 @@
 		"pnpm": ">=11 <12"
 	},
 	"scripts": {
-		"lint": "pnpm -r run lint",
+		"lint": "pnpm lint:boundaries && pnpm -r run lint",
+		"lint:boundaries": "node tooling/guardrails/lint-sources.mjs",
+		"test:boundaries": "node --test tooling/guardrails/boundaries-plugin.test.mjs",
 		"test:unit": "pnpm -r run test:unit",
 		"build": "pnpm -r run build"
+	},
+	"devDependencies": {
+		"@typescript-eslint/parser": "8.74.0",
+		"eslint": "10.15.0",
+		"eslint-import-resolver-typescript": "4.4.4",
+		"eslint-plugin-boundaries": "7.4.5",
+		"typescript": "6.0.3"
 	}
 }
