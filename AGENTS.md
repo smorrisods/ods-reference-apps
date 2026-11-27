@@ -5,20 +5,20 @@
 This repository is a monorepo for the Ontario Design System reference apps: one small, fictional community centre service (the Trillium Community Centre) built in React, Next.js and Angular.
 
 - `apps/`: the framework implementations (React, Next.js and Angular).
-- `services/`: the independently owned API contract and mock API placeholders.
+- `services/`: the independently owned OpenAPI contract and shared MSW mock API.
 - `examples/playwright/`: a reserved directory, not a package or test runner.
 - `tooling/`: shared tooling and configuration.
 - `docs/`: repository documentation.
 
-The five private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, and `@ods-reference/mock-api` in `services/mock-api`. All are placeholders; the API contract package is not a running server.
+The five private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, and `@ods-reference/mock-api` in `services/mock-api`. The three apps remain placeholders. The API package defines `GET /programs` in `services/api/openapi.yaml` and generates TypeScript types; it is not a running server. The mock API package provides shared MSW handlers and browser/Node entry points.
 
 ## Build, Test, and Development Commands
 
 Use Node `24.22.3` from `.nvmrc` and pnpm `11.25.0` from the root `packageManager` field; supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands, including that the pnpm executable on `PATH` is version `11.25.0` for nested scripts. Install with `pnpm install --frozen-lockfile`.
 
-Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in all five packages. Run a command for one package with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`, substituting any workspace package name.
+Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in all five packages. The API package generates and type-checks its OpenAPI types; the mock API package builds and tests its MSW handlers. The app package commands remain placeholders. Run focused checks with `pnpm --filter @ods-reference/api test:unit` or `pnpm --filter @ods-reference/mock-api test:unit`.
 
-The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. The app and service package lint, unit-test and build commands remain placeholders. There is no development server command. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
+The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. The current mock API offers `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`; app bootstraps and development servers are not implemented. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
 
 ## Coding Style & Naming Conventions
 

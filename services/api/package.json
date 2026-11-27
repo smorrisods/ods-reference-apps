@@ -1,9 +1,22 @@
 {
 	"name": "@ods-reference/api",
 	"private": true,
+	"type": "module",
+	"types": "./src/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.d.ts"
+		}
+	},
 	"scripts": {
-		"lint": "node -e \"console.log('API contract lint is a placeholder; no checks are implemented yet.')\"",
-		"test:unit": "node -e \"console.log('API contract unit tests are a placeholder; no tests are implemented yet.')\"",
-		"build": "node -e \"console.log('API contract build is a placeholder; no build is implemented yet.')\""
+		"generate:types": "openapi-typescript openapi.yaml -o src/generated/openapi.d.ts",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"lint": "pnpm run generate:types && pnpm run typecheck",
+		"test:unit": "pnpm run generate:types && pnpm run typecheck",
+		"build": "pnpm run generate:types && pnpm run typecheck"
+	},
+	"devDependencies": {
+		"openapi-typescript": "7.13.0",
+		"typescript": "5.9.3"
 	}
 }
