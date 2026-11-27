@@ -10,7 +10,19 @@
 
 The first root command attempt used Corepack for the outer command while a different pnpm version remained on `PATH`, so the nested command failed with `ERR_PNPM_BAD_PM_VERSION`. Selecting pnpm `11.25.0` on the command-local `PATH` resolved the mismatch; no default version or startup configuration was changed.
 
-**Limitations:** All package check and build commands are placeholders and do not perform real checks, tests or builds. There are no apps, API contract, mock implementation or development servers yet.
+**Limitations at completion:** At the initial workspace-foundation stage, all package check and build commands were placeholders; no apps, API contract, mock implementation or development servers existed yet.
+
+**Deferred deployment consideration:** After the basic example proves the foundations, consider publishing the three static apps together on GitHub Pages with an explicitly enabled browser MSW worker and shared mock handlers. Each app would need its own deployment base path and worker URL; Next.js would require a static export, and client-side routes would need a strategy for direct navigation. No separate mock API server is required.
+
+## Step 2: API contract and shared MSW handlers
+
+**Scope and changes:** Define `GET /programs` in `services/api/openapi.yaml`, generate its TypeScript types, and add a contract type-check. Implement shared, contract-typed MSW handlers in `services/mock-api`, with a configurable browser worker starter, a Node test-server helper, and a request test for the sample response. Update the package guidance to distinguish the implemented API/mock packages from the still-placeholder apps.
+
+**Decisions:** OpenAPI is the source of truth; `Program` has required `id`, `name` and `description` fields, and the response wraps the list in `programs`. Apps may consume shared mock handlers only through dev/test dependencies for the forthcoming proof. The app-to-mock source boundary is not changed in this step. Pin TypeScript `5.9.3` in the API package to satisfy `openapi-typescript`'s TypeScript 5 peer range; the workspace root and mock package retain TypeScript `6.0.3`.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:unit` and `fnm exec --using 24.22.3 -- pnpm build` passed. The root lint scan checked seven app/service source files; API contract type-checking passed; the MSW request test passed 1/1; app checks remain placeholders. `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile` succeeded, and `fnm exec --using 24.22.3 -- pnpm peers check` reported no peer dependency issues.
+
+**Limitations:** The API package is still a contract, not a server. No app registers the browser worker or consumes the API yet, and no UI flow or manual browser check has been implemented. The three framework apps and their tests remain future increments; `examples/playwright/` remains reserved.
 
 ## Experimental boundary-plugin replacement
 
