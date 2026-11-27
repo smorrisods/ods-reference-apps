@@ -20,4 +20,6 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Findings:** The plugin enforces the broad source ownership and framework rules with much less custom resolver code. The tests also confirm a gap: a type-only tsconfig alias can still reach an API internal file, because the plugin does not establish that the import is a declared public API export. Dependency ownership in `package.json` files is also outside this source-import prototype. A retained solution would need separate checks for those two policies.
 
+**Deferred follow-up:** Revisit API public-export enforcement and package-manifest dependency ownership after real app/API code and dependency use cases exist. Use those concrete imports, exports and manifests to define the required policy and tests before choosing or implementing additional checks; do not build speculative guardrails against the current placeholders.
+
 **Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm test:boundaries` passed all five cases, including the two known API export-policy gaps. `fnm exec --using 24.22.3 -- pnpm lint` runs the plugin source scan, reports no app/service source files in the real packages, and successfully invokes all five placeholder lint scripts. This is an evaluation prototype, not an approved replacement design.
