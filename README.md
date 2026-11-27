@@ -28,7 +28,7 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 
 Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding interface in all five packages. To invoke one package directly, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`, replacing the package name as needed.
 
-Every check and build command currently prints a placeholder message and exits successfully without performing a check, running a test or building an app or service. No development server is provided.
+The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. The app and service package lint, unit-test and build commands remain placeholders. No development server is provided.
 
 ## Documentation
 

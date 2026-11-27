@@ -1,0 +1,153 @@
+// Prototype source boundaries with element rules; package ownership and API exports stay separate.
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import typescriptParser from '@typescript-eslint/parser';
+import boundaries from 'eslint-plugin-boundaries';
+
+const repositoryRoot = resolve(fileURLToPath(new URL('.', import.meta.url)));
+const boundaryRules = {
+	'boundaries/dependencies': [
+		'error',
+		{
+			default: 'allow',
+			checkAllOrigins: true,
+			checkUnknownLocals: true,
+			// Default-allow keeps ordinary imports valid; policies below name forbidden edges.
+			policies: [
+				{
+					from: { element: { type: 'app' } },
+					disallow: { to: { element: { type: 'app' } } },
+					message: 'Apps cannot import from other apps.',
+				},
+				{
+					from: { element: { type: 'app', captured: { package: 'react' } } },
+					disallow: {
+						to: { module: { origin: 'external', source: ['@ods-reference/angular', '@ods-reference/nextjs'] } },
+					},
+					message: 'Apps cannot import from other apps.',
+				},
+				{
+					from: { element: { type: 'app', captured: { package: 'angular' } } },
+					disallow: {
+						to: { module: { origin: 'external', source: ['@ods-reference/react', '@ods-reference/nextjs'] } },
+					},
+					message: 'Apps cannot import from other apps.',
+				},
+				{
+					from: { element: { type: 'app', captured: { package: 'nextjs' } } },
+					disallow: {
+						to: { module: { origin: 'external', source: ['@ods-reference/angular', '@ods-reference/react'] } },
+					},
+					message: 'Apps cannot import from other apps.',
+				},
+				{
+					from: { element: { type: 'app' } },
+					disallow: {
+						to: [
+							{ element: { type: 'service', captured: { package: 'mock-api' } } },
+							{ module: { origin: 'external', source: '@ods-reference/mock-api' } },
+						],
+					},
+					message: 'Apps cannot import the mock API.',
+				},
+				{
+					from: { element: { type: 'service' } },
+					disallow: {
+						to: [
+							{ element: { type: 'app' } },
+							{
+								module: {
+									origin: 'external',
+									source: [
+										'@ods-reference/angular',
+										'@ods-reference/nextjs',
+										'@ods-reference/react',
+									],
+								},
+							},
+						],
+					},
+					message: 'Services cannot import apps.',
+				},
+				{
+					from: { element: { type: 'service', captured: { package: 'api' } } },
+					disallow: {
+						to: [
+							{ element: { type: 'service', captured: { package: 'mock-api' } } },
+							{ module: { origin: 'external', source: '@ods-reference/mock-api' } },
+						],
+					},
+					message: 'The API contract cannot import the mock API.',
+				},
+				{
+					from: { element: { type: 'service' } },
+					disallow: {
+						to: {
+							module: {
+								origin: 'external',
+								source: [
+									'react',
+									'react-dom',
+									'next',
+									'@angular/*',
+									'@types/react',
+									'@types/react-dom',
+									'@types/next',
+									'@ongov/ontario-design-system*',
+								],
+							},
+						},
+					},
+					message: 'Services cannot import UI framework or ODS packages.',
+				},
+				{
+					from: { element: { type: 'app' } },
+					to: [
+						{ element: { type: 'service', captured: { package: 'api' } } },
+						{ module: { origin: 'external', source: '@ods-reference/api' } },
+					],
+					disallow: { dependency: { kind: 'value' } },
+					message: 'Apps may import the API contract only as types.',
+				},
+			],
+		},
+	],
+};
+
+const sourceConfig = {
+	files: [
+		'apps/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}',
+		'services/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}',
+		'tooling/guardrails/fixtures/apps/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}',
+		'tooling/guardrails/fixtures/services/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}',
+	],
+	languageOptions: {
+		parser: typescriptParser,
+		parserOptions: {
+			ecmaVersion: 'latest',
+			sourceType: 'module',
+			ecmaFeatures: { jsx: true },
+		},
+	},
+	plugins: { boundaries },
+	settings: {
+		'boundaries/root-path': repositoryRoot,
+		'boundaries/elements': [
+			{ type: 'app', pattern: 'apps/*', capture: ['package'] },
+			{ type: 'service', pattern: 'services/*', capture: ['package'] },
+			{ type: 'app', pattern: 'tooling/guardrails/fixtures/apps/*', capture: ['package'] },
+			{ type: 'service', pattern: 'tooling/guardrails/fixtures/services/*', capture: ['package'] },
+		],
+		'import/resolver': {
+			typescript: {
+				alwaysTryTypes: true,
+				project: ['apps/*/tsconfig.json', 'tooling/guardrails/fixtures/apps/*/tsconfig.json'],
+			},
+		},
+	},
+	rules: boundaryRules,
+};
+
+export const boundaryLintConfig = sourceConfig;
+
+export default [sourceConfig];

@@ -1,0 +1,47 @@
+// Probe the plugin's coverage and record the API-export rule it cannot replace by itself.
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import test from 'node:test';
+import { Linter } from 'eslint';
+import { boundaryLintConfig } from '../../eslint.config.mjs';
+
+const fixturesRoot = resolve('tooling/guardrails/fixtures');
+const reactFile = resolve(fixturesRoot, 'apps/react/src/source.ts');
+const apiFile = resolve(fixturesRoot, 'services/api/src/internal.ts');
+const linter = new Linter();
+
+function lint(source, filename = reactFile) {
+	return linter.verify(source, boundaryLintConfig, { filename }).map((message) => message.message);
+}
+
+test('eslint-plugin-boundaries rejects app-to-app, app-to-mock, service-to-app and framework imports', () => {
+	assert.match(lint(`import '../../angular/src/target';`)[0], /Apps cannot import from other apps\./);
+	assert.match(lint(`import '@ods-reference/angular';`)[0], /Apps cannot import from other apps\./);
+	assert.match(lint(`import '@ods-reference/mock-api/handlers';`)[0], /Apps cannot import the mock API\./);
+	assert.match(lint(`import '@ods-reference/react';`, apiFile)[0], /Services cannot import apps\./);
+	assert.match(lint(`import 'react/jsx-runtime';`, apiFile)[0], /Services cannot import UI framework or ODS packages\./);
+});
+
+test('eslint-plugin-boundaries allows same-app imports and type-only API imports', () => {
+	assert.deepEqual(lint(`import './source';`), []);
+	assert.deepEqual(lint(`import type { Contract } from '@ods-reference/api';`), []);
+});
+
+test('eslint-plugin-boundaries rejects runtime API imports', () => {
+	assert.match(
+		lint(`import { createApi } from '@ods-reference/api';`)[0],
+		/Apps may import the API contract only as types\./,
+	);
+});
+
+test('TypeScript path aliases resolve to the owning app element', () => {
+	assert.match(
+		lint(`import '@app-angular/target';`)[0],
+		/Apps cannot import from other apps\./,
+	);
+});
+
+test('plugin boundaries do not enforce which API files are publicly exported', () => {
+	assert.deepEqual(lint(`import type { ApiContract } from '@ods-reference/api/undeclared';`), []);
+	assert.deepEqual(lint(`import type { InternalApiType } from '@api-internal/internal';`), []);
+});
