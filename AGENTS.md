@@ -5,15 +5,20 @@
 This repository is a monorepo for the Ontario Design System reference apps: one small, fictional community centre service (the Trillium Community Centre) built in React, Next.js and Angular.
 
 - `apps/`: the framework implementations (React, Next.js and Angular).
-- `services/`: supporting services shared by the apps.
+- `services/`: the independently owned API contract and mock API placeholders.
+- `examples/playwright/`: a reserved directory, not a package or test runner.
 - `tooling/`: shared tooling and configuration.
 - `docs/`: repository documentation.
 
-The workspace has not been scaffolded yet, so some of these directories are placeholders.
+The five private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, and `@ods-reference/mock-api` in `services/mock-api`. All are placeholders; the API contract package is not a running server.
 
 ## Build, Test, and Development Commands
 
-Use the Node version defined in `.nvmrc`. Add package-manager, build and test commands here as the workspace is scaffolded.
+Use Node `24.22.3` from `.nvmrc` and pnpm `11.25.0` from the root `packageManager` field; supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands, including that the pnpm executable on `PATH` is version `11.25.0` for nested scripts. Install with `pnpm install --frozen-lockfile`.
+
+Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in all five packages. Run a command for one package with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`, substituting any workspace package name.
+
+These commands only print placeholder messages and exit successfully; no app or service checks, tests or builds are implemented. There is no development server command. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
 
 ## Coding Style & Naming Conventions
 

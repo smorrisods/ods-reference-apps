@@ -1,0 +1,9 @@
+{
+	"name": "@ods-reference/react",
+	"private": true,
+	"scripts": {
+		"lint": "node -e \"console.log('React lint is a placeholder; no checks are implemented yet.')\"",
+		"test:unit": "node -e \"console.log('React unit tests are a placeholder; no tests are implemented yet.')\"",
+		"build": "node -e \"console.log('React build is a placeholder; no build is implemented yet.')\""
+	}
+}
