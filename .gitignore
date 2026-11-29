@@ -5,6 +5,7 @@ build/
 .next/
 .angular/
 coverage/
+apps/react/public/assets/
 
 *.log
 *.tmp

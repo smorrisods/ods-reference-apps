@@ -10,7 +10,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 ## Status
 
-The workspace contains private app placeholders and an OpenAPI contract with shared MSW handlers for `GET /programs`. The API package is a contract, not a running server; app integrations and browser worker registration are not implemented yet.
+The workspace contains a working React/Vite proof app, Next.js and Angular placeholders, and an OpenAPI contract with shared MSW handlers for `GET /programs`. The React app fetches and renders programmes with Ontario Design System components, using the shared mock worker in development and shared Node handlers in its tests. The API package remains a contract, not a running server.
 
 ## Workspace
 
@@ -18,7 +18,7 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 
 | Location | Package | Purpose |
 | --- | --- | --- |
-| `apps/react` | `@ods-reference/react` | React app placeholder |
+| `apps/react` | `@ods-reference/react` | React/Vite proof app |
 | `apps/nextjs` | `@ods-reference/nextjs` | Next.js app placeholder |
 | `apps/angular` | `@ods-reference/angular` | Angular app placeholder |
 | `services/api` | `@ods-reference/api` | OpenAPI contract and generated TypeScript types; not a server |
@@ -26,9 +26,9 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 
 `examples/playwright/` is reserved for future use and is not a workspace package or test runner.
 
-Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. The app package commands remain placeholders. To invoke one package directly, use `pnpm --filter @ods-reference/api test:unit` or `pnpm --filter @ods-reference/mock-api test:unit`.
+Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. The React app provides Vite development, lint/type-check, unit-test and production-build commands; the Next.js and Angular app commands remain placeholders. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`, substituting `dev` to start the React app.
 
-The mock API exposes `@ods-reference/mock-api/browser` with configurable worker options for each app's base path, and `@ods-reference/mock-api/testing` for Node tests. The apps do not yet register the browser worker, and no development server is provided. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
+The mock API exposes `@ods-reference/mock-api/browser` with configurable worker options for each app's base path, and `@ods-reference/mock-api/testing` for Node tests. Only the React app currently registers the browser worker, and its Vite development server is app-specific. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with a narrow exception for the React development bootstrap and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
 ## Documentation
 

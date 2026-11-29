@@ -1,9 +1,39 @@
 {
 	"name": "@ods-reference/react",
 	"private": true,
+	"type": "module",
 	"scripts": {
-		"lint": "node -e \"console.log('React lint is a placeholder; no checks are implemented yet.')\"",
-		"test:unit": "node -e \"console.log('React unit tests are a placeholder; no tests are implemented yet.')\"",
-		"build": "node -e \"console.log('React build is a placeholder; no build is implemented yet.')\""
+		"build:mock-api": "pnpm --filter @ods-reference/mock-api build",
+		"copy:ods-assets": "node scripts/copy-ods-assets.mjs",
+		"mock:worker": "msw init public --save",
+		"dev": "pnpm run build:mock-api && pnpm run copy:ods-assets && vite --host 127.0.0.1",
+		"lint": "pnpm run build:mock-api && eslint src && tsc -b --pretty false",
+		"test:unit": "pnpm run build:mock-api && vitest run",
+		"build": "pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build"
+	},
+	"dependencies": {
+		"@ongov/ontario-design-system-component-library-react": "9.2.2",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@ods-reference/api": "workspace:*",
+		"@ods-reference/mock-api": "workspace:*",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/react": "16.3.3",
+		"@types/node": "24.19.4",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.3.0",
+		"jsdom": "31.0.1",
+		"msw": "3.0.8",
+		"typescript": "6.0.3",
+		"vite": "8.4.0",
+		"vitest": "5.1.2"
+	},
+	"msw": {
+		"workerDirectory": [
+			"public"
+		]
 	}
 }

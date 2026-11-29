@@ -24,6 +24,16 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** The API package is still a contract, not a server. No app registers the browser worker or consumes the API yet, and no UI flow or manual browser check has been implemented. The three framework apps and their tests remain future increments; `examples/playwright/` remains reserved.
 
+## Step 3: React/Vite proof app
+
+**Scope and changes:** Implement the first app vertical slice in `apps/react`: a Vite/React page that fetches and lists contract-typed programmes, renders an Ontario Design System button, shows loading and request-error states, starts the shared MSW browser worker only in development, and tests successful and failed API responses with the shared Node test server. Add Vite and TypeScript configuration, copy the installed ODS runtime assets into the ignored `apps/react/public/assets/` directory, update the React mock-import boundary exceptions and ignore the generated service worker in the authored-source scan, and update the app guidance.
+
+**Decisions:** Keep `@ods-reference/nextjs` and `@ods-reference/angular` as placeholders. Resolve the mock helper to the workspace package's built declaration files as well as package specifiers so the narrow exceptions work before and after the mock package is built. Export MSW handler helpers from the shared testing entry point so React tests use the same MSW dependency instance as the mock server. Use the `BASE_URL` for the worker and programme request. The installed React wrapper does not actually export the `setAssetPath` function mentioned in its README; the current proof serves the copied ODS assets from `/assets`, and deployment under a non-root base path remains unverified and deferred.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:unit`, `fnm exec --using 24.22.3 -- pnpm build`, and `fnm exec --using 24.22.3 -- pnpm test:boundaries` passed. The root lint scan checked 14 authored app/service source files; all six boundary cases passed; the API contract type-check and mock API request test passed; both React component tests passed. `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile` succeeded, and `fnm exec --using 24.22.3 -- pnpm peers check` found no issues. A browser smoke check confirmed the MSW-backed sample programme renders and the layout has no horizontal overflow at the available narrow viewport. The production assets were checked to confirm they exclude browser MSW code. The production build reports one ODS accordion chunk above Vite's 500 kB advisory threshold; this did not fail the build.
+
+**Limitations:** This proves only the React/Vite integration; Next.js and Angular remain placeholders, and there is no shared production API server. ODS asset loading for a non-root deployment path is not yet verified. The API-public-export and package-manifest ownership guardrails remain deferred until concrete use cases exist.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

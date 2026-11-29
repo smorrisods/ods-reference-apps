@@ -7,6 +7,8 @@ import { boundaryLintConfig } from '../../eslint.config.mjs';
 
 const fixturesRoot = resolve('tooling/guardrails/fixtures');
 const reactFile = resolve(fixturesRoot, 'apps/react/src/source.ts');
+const reactMockBootstrapFile = resolve('apps/react/src/mocks/browser.ts');
+const reactTestFile = resolve('apps/react/src/App.test.tsx');
 const apiFile = resolve(fixturesRoot, 'services/api/src/internal.ts');
 const linter = new Linter();
 
@@ -20,6 +22,19 @@ test('eslint-plugin-boundaries rejects app-to-app, app-to-mock, service-to-app a
 	assert.match(lint(`import '@ods-reference/mock-api/handlers';`)[0], /Apps cannot import the mock API\./);
 	assert.match(lint(`import '@ods-reference/react';`, apiFile)[0], /Services cannot import apps\./);
 	assert.match(lint(`import 'react/jsx-runtime';`, apiFile)[0], /Services cannot import UI framework or ODS packages\./);
+});
+
+test('only the React mock bootstrap and tests may import their matching mock helpers', () => {
+	assert.deepEqual(lint(`import '@ods-reference/mock-api/browser';`, reactMockBootstrapFile), []);
+	assert.deepEqual(lint(`import '@ods-reference/mock-api/testing';`, reactTestFile), []);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/testing';`)[0],
+		/Apps cannot import the mock API\./,
+	);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/browser';`, reactTestFile)[0],
+		/Apps cannot import the mock API\./,
+	);
 });
 
 test('eslint-plugin-boundaries allows same-app imports and type-only API imports', () => {
