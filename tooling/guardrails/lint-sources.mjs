@@ -8,6 +8,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceExtensions = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.cts', '.mts', '.tsx']);
 // Generated output and installed packages are not authored workspace source.
 const ignoredDirectories = new Set(['node_modules', 'dist', 'build', 'coverage', '.next', '.angular']);
+const ignoredFiles = new Set([join(repositoryRoot, 'apps/react/public/mockServiceWorker.js')]);
 
 async function findSourceFiles(directory) {
 	const entries = await readdir(directory, { withFileTypes: true });
@@ -21,7 +22,7 @@ async function findSourceFiles(directory) {
 			if (!ignoredDirectories.has(entry.name)) {
 				files.push(...(await findSourceFiles(path)));
 			}
-		} else if (entry.isFile() && sourceExtensions.has(extname(entry.name))) {
+		} else if (entry.isFile() && sourceExtensions.has(extname(entry.name)) && !ignoredFiles.has(path)) {
 			files.push(path);
 		}
 	}

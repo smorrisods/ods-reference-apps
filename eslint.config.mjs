@@ -109,6 +109,54 @@ const boundaryRules = {
 					disallow: { dependency: { kind: 'value' } },
 					message: 'Apps may import the API contract only as types.',
 				},
+				{
+					from: {
+						element: { type: 'app', captured: { package: 'react' } },
+						file: { categories: 'mock-bootstrap' },
+					},
+					to: [
+						{
+							element: {
+								type: 'service',
+								captured: { package: 'mock-api' },
+								fileInternalPath: 'dist/browser.d.ts',
+							},
+						},
+						{
+							module: {
+								origin: 'external',
+								source: '@ods-reference/mock-api',
+								internalPath: 'browser',
+							},
+						},
+					],
+					allow: { dependency: { kind: 'value' } },
+					message: 'Only the React mock bootstrap may import the browser mock helper.',
+				},
+				{
+					from: {
+						element: { type: 'app', captured: { package: 'react' } },
+						file: { categories: 'test' },
+					},
+					to: [
+						{
+							element: {
+								type: 'service',
+								captured: { package: 'mock-api' },
+								fileInternalPath: 'dist/testing.d.ts',
+							},
+						},
+						{
+							module: {
+								origin: 'external',
+								source: '@ods-reference/mock-api',
+								internalPath: 'testing',
+							},
+						},
+					],
+					allow: { dependency: { kind: 'value' } },
+					message: 'React tests may import the mock test helper.',
+				},
 			],
 		},
 	],
@@ -138,10 +186,15 @@ const sourceConfig = {
 			{ type: 'app', pattern: 'tooling/guardrails/fixtures/apps/*', capture: ['package'] },
 			{ type: 'service', pattern: 'tooling/guardrails/fixtures/services/*', capture: ['package'] },
 		],
+		'boundaries/files': [
+			{ pattern: 'apps/react/src/mocks/**/*.ts', category: 'mock-bootstrap' },
+			{ pattern: 'apps/react/src/**/*.test.{ts,tsx}', category: 'test' },
+		],
 		'import/resolver': {
 			typescript: {
 				alwaysTryTypes: true,
 				project: ['apps/*/tsconfig.json', 'tooling/guardrails/fixtures/apps/*/tsconfig.json'],
+				noWarnOnMultipleProjects: true,
 			},
 		},
 	},
