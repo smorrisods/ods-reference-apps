@@ -12,6 +12,9 @@ const reactTestFile = resolve('apps/react/src/App.test.tsx');
 const nextMockBootstrapFile = resolve('apps/nextjs/src/mocks/browser.ts');
 const nextTestFile = resolve('apps/nextjs/src/app/programme-list.test.tsx');
 const nextSourceFile = resolve('apps/nextjs/src/app/programme-list.tsx');
+const angularMockBootstrapFile = resolve('apps/angular/src/mocks/setup.ts');
+const angularTestFile = resolve('apps/angular/src/app/app.spec.ts');
+const angularSourceFile = resolve('apps/angular/src/app/app.ts');
 const apiFile = resolve(fixturesRoot, 'services/api/src/internal.ts');
 const linter = new Linter();
 
@@ -43,6 +46,11 @@ test('only app mock bootstraps and tests may import their matching mock helpers'
 	assert.match(lint(`import '@ods-reference/mock-api/browser';`, nextSourceFile)[0], /Apps cannot import the mock API\./);
 	assert.match(lint(`import '@ods-reference/mock-api/testing';`, nextMockBootstrapFile)[0], /Apps cannot import the mock API\./);
 	assert.match(lint(`import '@ods-reference/mock-api/browser';`, nextTestFile)[0], /Apps cannot import the mock API\./);
+	assert.deepEqual(lint(`import '@ods-reference/mock-api/browser';`, angularMockBootstrapFile), []);
+	assert.deepEqual(lint(`import '@ods-reference/mock-api/testing';`, angularTestFile), []);
+	assert.match(lint(`import '@ods-reference/mock-api/browser';`, angularSourceFile)[0], /Apps cannot import the mock API\./);
+	assert.match(lint(`import '@ods-reference/mock-api/testing';`, angularMockBootstrapFile)[0], /Apps cannot import the mock API\./);
+	assert.match(lint(`import '@ods-reference/mock-api/browser';`, angularTestFile)[0], /Apps cannot import the mock API\./);
 });
 
 test('eslint-plugin-boundaries allows same-app imports and type-only API imports', () => {

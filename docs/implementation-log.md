@@ -44,6 +44,16 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** The API package is not a running server, so production needs an API at `/programs`. Static export and non-root deployment paths, including ODS assets and worker URLs, remain deferred; the Next.js proof currently assumes root paths. Angular remains a placeholder.
 
+## Step 5: Angular proof app
+
+**Scope and changes:** Add a standalone Angular browser app with the same read-only programme list, an ODS button, loading and error states, the shared development browser worker, and component tests using the shared Node mock handlers. Configure Angular CLI to copy ODS assets, exclude the mock bootstrap from production builds, and add narrow mock-import boundary exceptions and generated-worker exclusion.
+
+**Decisions:** Use Angular 22.1 after Angular 22.3 introduced optional WASM peer incompatibilities; the Angular build tool uses Vitest 4 and the app accesses MSW through the shared mock package. Explicitly allow the `@parcel/watcher`, `esbuild`, `lmdb` and `msgpackr-extract` dependency install scripts as approved. Declare `@ongov/ontario-design-system-global-styles` directly at `9.2.2` so the Angular theme resolves the intended dependency rather than an unrelated package outside the workspace.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile`, `fnm exec --using 24.22.3 -- pnpm peers check`, `fnm exec --using 24.22.3 -- pnpm test:boundaries`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:unit` and `fnm exec --using 24.22.3 -- pnpm build` passed. The six boundary cases passed, as did two Angular, two React, five Next.js and one mock API test. A fresh workspace copy installed with the frozen lockfile and built Angular successfully, resolving global styles `9.2.2` within that copy. The development browser displayed all three mock programmes, registered the worker, hydrated the ODS button, refreshed the list and had no horizontal overflow at a 285px viewport. A production browser check registered no worker and displayed the expected API error without a server; the final production application JavaScript contained no MSW runtime markers, although the static worker file is copied. Angular emits a non-failing ODS `ontario-form-group` Sass deprecation warning; React retains its non-failing ODS chunk-size advisory.
+
+**Limitations:** The API is a contract rather than a running server, so production needs an API at `/programs`. Non-root deployment, including ODS assets and worker paths, remains unverified. The API-public-export and package-manifest ownership guardrails remain deferred until concrete use cases exist.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

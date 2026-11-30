@@ -111,7 +111,7 @@ const boundaryRules = {
 				},
 				{
 					from: {
-						element: { type: 'app', captured: { package: ['react', 'nextjs'] } },
+						element: { type: 'app', captured: { package: ['react', 'nextjs', 'angular'] } },
 						file: { categories: 'mock-bootstrap' },
 					},
 					to: [
@@ -135,7 +135,7 @@ const boundaryRules = {
 				},
 				{
 					from: {
-						element: { type: 'app', captured: { package: ['react', 'nextjs'] } },
+						element: { type: 'app', captured: { package: ['react', 'nextjs', 'angular'] } },
 						file: { categories: 'test' },
 					},
 					to: [
@@ -191,6 +191,8 @@ const sourceConfig = {
 			{ pattern: 'apps/react/src/**/*.test.{ts,tsx}', category: 'test' },
 			{ pattern: 'apps/nextjs/src/mocks/browser.ts', category: 'mock-bootstrap' },
 			{ pattern: 'apps/nextjs/src/**/*.test.{ts,tsx}', category: 'test' },
+			{ pattern: 'apps/angular/src/mocks/setup.ts', category: 'mock-bootstrap' },
+			{ pattern: 'apps/angular/src/**/*.spec.ts', category: 'test' },
 		],
 		'import/resolver': {
 			typescript: {
