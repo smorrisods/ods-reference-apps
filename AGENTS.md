@@ -33,6 +33,8 @@ Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, 
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and every commit has a subject and a body. These rules are the same as the ones in [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages), which has a worked example.
 
+The Husky `commit-msg` hook uses the ODS conventional commitlint preset. It permits a missing body and does not enforce all repository writing conventions; use `pnpm lint:commit --edit <message-file>` for a manual check and `pnpm test:commitlint` to test the configuration. CI enforcement is not yet configured.
+
 **Subject:**
 
 - Use the format `type(scope): subject`, for example `docs(readme): add setup instructions`.

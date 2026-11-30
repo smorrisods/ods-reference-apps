@@ -18,6 +18,8 @@ Create a descriptive branch from `main`. External contributors should fork the r
 
 This repository follows [Conventional Commits](https://www.conventionalcommits.org/). Every commit has a subject and a body.
 
+After `pnpm install`, the Husky `commit-msg` hook checks messages with the same `@commitlint/config-conventional` preset as the Ontario Design System. Run `pnpm lint:commit --edit <message-file>` to check a message manually and `pnpm test:commitlint` to check the configuration. The preset permits a missing body and does not enforce all of the writing guidance below; the body remains required by this repository's convention. Git hooks can be bypassed and CI enforcement is not yet configured.
+
 ### Subject
 
 - Use the format `type(scope): subject`, for example `docs(readme): add setup instructions`.
