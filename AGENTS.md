@@ -22,6 +22,8 @@ Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the cor
 
 The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' development bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. All three apps register `@ods-reference/mock-api/browser` only in development and use `@ods-reference/mock-api/testing` in Node tests. React and Next.js copy ODS runtime assets into their ignored `public/assets/` directories; Angular copies its ODS assets through the CLI build configuration. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
 
+Root lint also runs `pnpm lint:tags` to validate and count ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. The formats and scan scope are documented in `CONTRIBUTING.md`.
+
 ## Coding Style & Naming Conventions
 
 Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, width `2`, single quotes, semicolons, trailing commas, and `printWidth: 120`. Follow existing patterns in nearby files. Use BEM naming for SCSS classes. Keep changes narrow in scope and update the README or docs when behaviour changes.

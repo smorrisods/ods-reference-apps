@@ -14,6 +14,25 @@ Install, build and test instructions will be added as the workspace is scaffolde
 
 Create a descriptive branch from `main`. External contributors should fork the repository and open a pull request from their fork.
 
+## ODS friction tags
+
+Use `ODS-WORKAROUND` when app code works around an ODS defect or missing behaviour. Include the underlying Design System Jira key and a short reason on the same line:
+
+```ts
+// ODS-WORKAROUND(DS-3012): input does not emit change on autofill
+```
+
+Use `ODS-GAP` for custom code needed because ODS does not provide the capability. Include a short reason and, when available, the Design System Jira key:
+
+```ts
+// ODS-GAP: no pagination component
+// ODS-GAP(DS-1234): no card variant with an image and a badge
+```
+
+Run `pnpm lint:tags` to validate the syntax and report occurrence counts per app; root `pnpm lint` also runs this check. Workaround keys are required, gap keys are optional, and any supplied key must use `DS-` followed by digits. Both tags require a non-empty reason after the colon on the same line. Counts include malformed occurrences, which are reported with their file and location and cause the check to fail; no Jira connection or issue verification is required.
+
+The check scans comments in the three apps' `src/` JavaScript, TypeScript, CSS, SCSS and HTML files, plus each app's root `index.html` when present. It excludes `*.test.*` and `*.spec.*` files, conventional test and fixture directories (`test`, `tests`, `__tests__`, `e2e`, `__snapshots__`, `__mocks__`, `fixtures` and `__fixtures__`), `generated` and `__generated__` directories, `*.generated.*` files, dependencies and public assets. In HTML it checks HTML comments only; it does not inspect embedded scripts or styles, or comments inside template strings. CI job summaries are deferred.
+
 ## Commit Messages
 
 This repository follows [Conventional Commits](https://www.conventionalcommits.org/). Every commit has a subject and a body.

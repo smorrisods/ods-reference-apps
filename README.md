@@ -34,6 +34,8 @@ Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the co
 
 Root lint also runs `pnpm format:check` for supported authored files and `pnpm lint:styles` for CSS and SCSS. Use `pnpm format` to apply Prettier formatting, `pnpm test:format` to test Angular template formatting and `pnpm test:styles` to exercise the Stylelint configuration. Stylelint accepts kebab-case and BEM class names; it does not validate the relationships between BEM blocks and elements. Generated files, dependencies and the pnpm lockfile are excluded. Inline styles in templates and stylesheet import boundaries are not checked by Stylelint.
 
+`pnpm lint:tags` validates and counts ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. See the [tag conventions](./CONTRIBUTING.md#ods-friction-tags) for the formats and scan scope.
+
 The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. The proof apps register the browser worker only in development; production builds need a real API at `/programs`. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' development bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
 ## Documentation
