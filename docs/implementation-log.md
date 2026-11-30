@@ -70,6 +70,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** VS Code port forwarding and other host operating systems or architectures were not exercised. Generated outputs other than dependencies and the pnpm store remain shared with the host workspace. The existing Angular ODS Sass deprecation and React chunk-size warnings remain non-failing.
 
+## Formatting and stylesheet guardrails
+
+**Scope and decisions:** Add Prettier using the existing ODS-aligned configuration and standard Stylelint rules for authored CSS and SCSS. Use Prettier's Angular parser for Angular HTML templates so control-flow blocks retain their indentation. Root `pnpm lint` runs both checks; `pnpm format` applies formatting. Exclude generated workers, generated API types, the pnpm and devcontainer lockfiles, dependencies and generated output. Format the existing authored files identified by the new check.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile`, `fnm exec --using 24.22.3 -- pnpm peers check`, `fnm exec --using 24.22.3 -- pnpm test:format`, `fnm exec --using 24.22.3 -- pnpm test:styles`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:boundaries`, `fnm exec --using 24.22.3 -- pnpm test:unit` and `fnm exec --using 24.22.3 -- pnpm build` passed. The formatter test checks Angular control-flow indentation; the Stylelint tests exercise valid CSS and SCSS and check the expected diagnostics for an unknown CSS property and an unknown SCSS at-rule. The existing Angular ODS Sass deprecation and React chunk-size warnings remain non-failing.
+
+**Limitations:** Prettier checks supported file types, not shell scripts. Stylelint does not inspect inline styles in templates, enforce BEM naming, or check stylesheet import boundaries. These checks do not add a formatting hook or CI workflow.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

@@ -22,7 +22,7 @@ async function findSourceFiles(directory) {
 		const path = join(directory, entry.name);
 
 		if (entry.isDirectory()) {
-				// Avoid linting generated or installed files while still descending through source folders.
+			// Avoid linting generated or installed files while still descending through source folders.
 			if (!ignoredDirectories.has(entry.name)) {
 				files.push(...(await findSourceFiles(path)));
 			}

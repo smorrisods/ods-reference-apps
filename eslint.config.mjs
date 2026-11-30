@@ -58,11 +58,7 @@ const boundaryRules = {
 							{
 								module: {
 									origin: 'external',
-									source: [
-										'@ods-reference/angular',
-										'@ods-reference/nextjs',
-										'@ods-reference/react',
-									],
+									source: ['@ods-reference/angular', '@ods-reference/nextjs', '@ods-reference/react'],
 								},
 							},
 						],

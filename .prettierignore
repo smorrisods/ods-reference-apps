@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+.devcontainer/devcontainer-lock.json
+apps/*/public/mockServiceWorker.js
+services/api/src/generated/

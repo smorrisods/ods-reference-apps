@@ -27,9 +27,7 @@
 					},
 					"configurations": {
 						"production": {
-							"fileReplacements": [
-								{ "replace": "src/mocks/setup.ts", "with": "src/mocks/setup.production.ts" }
-							],
+							"fileReplacements": [{ "replace": "src/mocks/setup.ts", "with": "src/mocks/setup.production.ts" }],
 							"outputHashing": "all"
 						},
 						"development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
