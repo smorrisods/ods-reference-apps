@@ -36,7 +36,7 @@ Root lint also runs `pnpm format:check` for supported authored files and `pnpm l
 
 `pnpm lint:tags` validates and counts ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. See the [tag conventions](./CONTRIBUTING.md#ods-friction-tags) for the formats and scan scope.
 
-The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. All three apps register the browser worker in development; React also provides an opt-in demo build described below. Ordinary production builds do not start MSW and need a real API at their app base's `programs` URL. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
+The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. All three apps register the browser worker in development; React and Next.js also provide opt-in demo builds described below. Ordinary production builds do not start MSW and need a real API at their app base's `programs` URL. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
 ## React static demo
 
@@ -44,7 +44,15 @@ Run `pnpm --filter @ods-reference/react build:demo` to create a static React dem
 
 The demo starts MSW before rendering and requests programmes beneath the same base path. Service workers require HTTPS or localhost; the mock handlers and data are public client-side assets, not a backend. Deploy demos and real production builds to separate origins or non-overlapping paths: browsers can retain a demo's service-worker registration after the files at that location are replaced. The standard `build` remains mock-free in its application JavaScript, although the static worker file is copied into its output.
 
-The demo build adjusts font paths embedded in ODS 9.2.2 shadow styles for the configured base. The current React proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified. Static demo builds for Next.js and Angular remain pending.
+The demo build adjusts font paths embedded in ODS 9.2.2 shadow styles for the configured base. The current React proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified.
+
+## Next.js static demo
+
+Run `pnpm --filter @ods-reference/nextjs build:demo` to create a static export in `apps/nextjs/dist/`. For a subpath, run `pnpm --filter @ods-reference/nextjs build:demo --base=/examples/nextjs` and publish the contents of `dist/` at `/examples/nextjs/`. The build base must start with `/`, use URL-safe path segments, and have no trailing slash. Each demo build replaces the previous export and reuses Next.js's `.next` build directory; run the ordinary `build` again before starting an ordinary production server.
+
+To check the subpath build locally, run `pnpm --filter @ods-reference/nextjs exec vite preview --base=/examples/nextjs/ --outDir dist --host 127.0.0.1 --port 4174 --strictPort` and open `http://127.0.0.1:4174/examples/nextjs/`. The preview base must match the path used when building. The demo has the same HTTPS-or-localhost, public-data and persistent-worker constraints as the React demo above.
+
+The demo uses a static export and webpack to adjust ODS 9.2.2 theme and shadow-style asset paths. The current proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified. Angular's static demo build remains pending.
 
 ## Documentation
 

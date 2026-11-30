@@ -102,6 +102,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** Service workers require HTTPS or localhost and registrations persist across deployments, so demos and real builds should use separate origins or non-overlapping paths. The ordinary production output still contains the copied static worker file. The font workaround is tied to ODS 9.2.2's embedded URL pattern; only the current proof's button and used fonts were browser-checked, not every ODS component or hosting configuration. The existing React ODS chunk-size advisory remains non-failing.
 
+## Next.js static MSW demo
+
+**Scope and decisions:** Add an opt-in static export using `build:demo`, with an optional build-time base path, the shared browser worker and programme requests under that path, and the existing worker-start loading and error states. The demo uses webpack to rebase ODS 9.2.2 theme and shadow-style asset paths; its server compilation substitutes an explicitly browser-only mock entry that throws if called. Ordinary production retains its existing Turbopack build and does not bundle the mock runtime.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm --filter @ods-reference/nextjs lint`, `pnpm --filter @ods-reference/nextjs test:unit` (12 tests), `pnpm test:boundaries` and `pnpm lint:boundaries` passed. Demo builds at `/` and `/examples/nextjs` succeeded; a trailing-slash build base was rejected explicitly. Local static-server browser checks at both paths displayed all three mock programmes, registered the worker under the matching scope, hydrated the ODS button and loaded the used fonts without errors. The non-root demo also refreshed the programme request and survived a page reload. The documented Vite preview command served the non-root demo successfully. A development browser check displayed the programmes and registered the worker; an isolated ordinary production build and browser check contained no MSW application runtime or worker registration and showed the expected API error without a server.
+
+**Limitations:** Demo and production deployments need separate origins or non-overlapping paths because service-worker registrations persist; mock data is public and the worker requires HTTPS or localhost. Each demo build replaces `dist` and reuses `.next`, so rebuild ordinary production before using `next start`. The ODS asset workaround depends on 9.2.2's emitted paths; only the current proof's button and used fonts were browser-checked, not every ODS component or hosting configuration. Angular's static demo remains pending.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

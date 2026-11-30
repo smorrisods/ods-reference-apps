@@ -7,7 +7,7 @@ export function registerMockWorker(): Promise<void> {
 		workerStart = import('@ods-reference/mock-api/browser')
 			.then(({ startMockWorker }) =>
 				startMockWorker({
-					serviceWorker: { url: '/mockServiceWorker.js' },
+					serviceWorker: { url: `${process.env.NEXT_PUBLIC_ODS_BASE_PATH ?? ''}/mockServiceWorker.js` },
 					onUnhandledFrame({ frame, defaults }) {
 						const data: unknown = frame.data;
 						if (typeof data === 'object' && data !== null) {
