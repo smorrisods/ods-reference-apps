@@ -31,3 +31,21 @@ test('rejects unknown CSS properties and SCSS at-rules', () => {
 		assert.match(result.stdout + result.stderr, new RegExp(rule));
 	}
 });
+
+test('accepts kebab-case and BEM class names in CSS and SCSS', () => {
+	for (const filename of ['apps/react/src/example.css', 'apps/angular/src/example.scss']) {
+		const result = lint(
+			filename,
+			'.card, .feature-card__title, .card--featured, .card__title--large { color: red; }\n',
+		);
+		assert.equal(result.status, 0, result.stdout + result.stderr);
+	}
+});
+
+test('rejects malformed or uppercase class names in CSS and SCSS', () => {
+	for (const filename of ['apps/react/src/example.css', 'apps/angular/src/example.scss']) {
+		const result = lint(filename, '.Card, .card_title, .card__title__detail, .card--featured__title { color: red; }\n');
+		assert.equal(result.status, 2, result.stdout + result.stderr);
+		assert.equal((result.stdout + result.stderr).match(/selector-class-pattern/g)?.length, 4);
+	}
+});

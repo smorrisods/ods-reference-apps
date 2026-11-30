@@ -78,6 +78,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** Prettier checks supported file types, not shell scripts. Stylelint does not inspect inline styles in templates, enforce BEM naming, or check stylesheet import boundaries. These checks do not add a formatting hook or CI workflow.
 
+## BEM-compatible class names
+
+**Scope and decisions:** Replace the standard Stylelint class-name pattern for CSS and SCSS with one that accepts kebab-case blocks and BEM elements and modifiers. It rejects uppercase and malformed names while retaining the other standard stylesheet rules.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm test:styles`, `fnm exec --using 24.22.3 -- pnpm format:check` and `fnm exec --using 24.22.3 -- pnpm lint` passed. The stylesheet tests verify accepted block, element and modifier forms and rejected malformed names in both CSS and SCSS.
+
+**Limitations:** The naming pattern checks class-name syntax, not whether an element belongs to its block or whether dynamically composed SCSS selectors produce valid BEM names. Template inline styles and stylesheet import boundaries remain outside these checks.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.
