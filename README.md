@@ -10,7 +10,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 ## Status
 
-The workspace contains React/Vite and Next.js proof apps, an Angular placeholder, and an OpenAPI contract with shared MSW handlers for `GET /programs`. Both proof apps fetch and render programmes with Ontario Design System components, using the shared mock worker in development and shared Node handlers in their tests. The API package remains a contract, not a running server.
+The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract with shared MSW handlers for `GET /programs`. All three apps fetch and render programmes with Ontario Design System components, using the shared mock worker in development and shared Node handlers in their tests. The API package remains a contract, not a running server.
 
 ## Workspace
 
@@ -20,15 +20,15 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 | --- | --- | --- |
 | `apps/react` | `@ods-reference/react` | React/Vite proof app |
 | `apps/nextjs` | `@ods-reference/nextjs` | Next.js App Router proof app |
-| `apps/angular` | `@ods-reference/angular` | Angular app placeholder |
+| `apps/angular` | `@ods-reference/angular` | Angular CLI proof app |
 | `services/api` | `@ods-reference/api` | OpenAPI contract and generated TypeScript types; not a server |
 | `services/mock-api` | `@ods-reference/mock-api` | Shared MSW handlers, browser worker starter and Node test server |
 
 `examples/playwright/` is reserved for future use and is not a workspace package or test runner.
 
-Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. The React and Next.js apps provide development, lint/type-check, unit-test and production-build commands; Angular remains a placeholder. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` for `react` for the Next.js app, or `dev` for the command to start either development server.
+Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
 
-The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. Both proof apps register the browser worker only in development; production builds need a real API at `/programs`. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the React and Next.js development bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
+The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. The proof apps register the browser worker only in development; production builds need a real API at `/programs`. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' development bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
 ## Documentation
 

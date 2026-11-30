@@ -11,6 +11,7 @@ const ignoredDirectories = new Set(['node_modules', 'dist', 'build', 'coverage',
 const ignoredFiles = new Set([
 	join(repositoryRoot, 'apps/react/public/mockServiceWorker.js'),
 	join(repositoryRoot, 'apps/nextjs/public/mockServiceWorker.js'),
+	join(repositoryRoot, 'apps/angular/public/mockServiceWorker.js'),
 ]);
 
 async function findSourceFiles(directory) {
