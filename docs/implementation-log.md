@@ -86,6 +86,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** The naming pattern checks class-name syntax, not whether an element belongs to its block or whether dynamically composed SCSS selectors produce valid BEM names. Template inline styles and stylesheet import boundaries remain outside these checks.
 
+## ODS friction tags
+
+**Scope and decisions:** Document and check `ODS-WORKAROUND(DS-1234): reason` and `ODS-GAP: reason`, with an optional `DS-` key on gap tags. Add `pnpm lint:tags` to root lint and report occurrences per app, including malformed tags. Parse source comments rather than matching documentation or string contents; exclude the test, fixture, generated and asset paths described in `CONTRIBUTING.md`. Jira issues are not queried.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile`, `fnm exec --using 24.22.3 -- pnpm peers check`, `fnm exec --using 24.22.3 -- pnpm test:tags`, `fnm exec --using 24.22.3 -- pnpm test:styles`, `fnm exec --using 24.22.3 -- pnpm test:format`, `fnm exec --using 24.22.3 -- pnpm test:boundaries`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:unit` and `fnm exec --using 24.22.3 -- pnpm build` passed. The tag tests cover syntax and reasons, comment parsing, excluded paths, diagnostics, counts and failures. The current scan reports zero workarounds and gaps in each app. The existing Angular ODS Sass deprecation and React chunk-size warnings remain non-failing.
+
+**Limitations:** HTML scanning checks HTML comments, not embedded scripts or styles; comments inside template strings are not scanned. The checker only scans the three app source trees and their root HTML entry points. CI job summaries remain deferred.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.
