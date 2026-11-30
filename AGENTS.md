@@ -26,6 +26,8 @@ The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` 
 
 Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, width `2`, single quotes, semicolons, trailing commas, and `printWidth: 120`. Follow existing patterns in nearby files. Use BEM naming for SCSS classes. Keep changes narrow in scope and update the README or docs when behaviour changes.
 
+Root `pnpm lint` checks formatting and CSS/SCSS rules with `pnpm format:check` and `pnpm lint:styles`. Run `pnpm format` to apply formatting, `pnpm test:format` to test Angular template formatting, or `pnpm test:styles` to test the Stylelint configuration. Generated files and dependencies are excluded; template inline styles and stylesheet import boundaries are not checked.
+
 - **Spelling:** Use Canadian spelling for anything that does not require American spelling, including UI strings, variables, and comments. Examples: `colour`, `centre`, `behaviour`.
 - **Markdown wrapping:** Do not hard-wrap markdown files (repo docs, PR descriptions, and GitHub issues) &mdash; write each paragraph or list item as a single long line and let the renderer soft-wrap it. Code comments and commit message bodies should still be wrapped (keep commit body lines under 100 characters, per below).
 

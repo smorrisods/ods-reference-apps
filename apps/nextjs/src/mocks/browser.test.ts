@@ -41,6 +41,9 @@ it('bypasses only same-origin Next.js HMR and common assets, warning for other u
 
 	handle({ frame: websocket('ws://other.example/_next/hmr'), defaults });
 	handle({ frame: websocket(`ws://${window.location.host}/other`), defaults });
-	handle({ frame: { protocol: 'http', data: { request: new Request('http://localhost:3000/missing-api') } }, defaults });
+	handle({
+		frame: { protocol: 'http', data: { request: new Request('http://localhost:3000/missing-api') } },
+		defaults,
+	});
 	expect(warn).toHaveBeenCalledTimes(3);
 });

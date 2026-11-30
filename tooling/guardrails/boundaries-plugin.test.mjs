@@ -27,30 +27,45 @@ test('eslint-plugin-boundaries rejects app-to-app, app-to-mock, service-to-app a
 	assert.match(lint(`import '@ods-reference/angular';`)[0], /Apps cannot import from other apps\./);
 	assert.match(lint(`import '@ods-reference/mock-api/handlers';`)[0], /Apps cannot import the mock API\./);
 	assert.match(lint(`import '@ods-reference/react';`, apiFile)[0], /Services cannot import apps\./);
-	assert.match(lint(`import 'react/jsx-runtime';`, apiFile)[0], /Services cannot import UI framework or ODS packages\./);
+	assert.match(
+		lint(`import 'react/jsx-runtime';`, apiFile)[0],
+		/Services cannot import UI framework or ODS packages\./,
+	);
 });
 
 test('only app mock bootstraps and tests may import their matching mock helpers', () => {
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/browser';`, reactMockBootstrapFile), []);
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/testing';`, reactTestFile), []);
-	assert.match(
-		lint(`import '@ods-reference/mock-api/testing';`)[0],
-		/Apps cannot import the mock API\./,
-	);
+	assert.match(lint(`import '@ods-reference/mock-api/testing';`)[0], /Apps cannot import the mock API\./);
 	assert.match(
 		lint(`import '@ods-reference/mock-api/browser';`, reactTestFile)[0],
 		/Apps cannot import the mock API\./,
 	);
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/browser';`, nextMockBootstrapFile), []);
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/testing';`, nextTestFile), []);
-	assert.match(lint(`import '@ods-reference/mock-api/browser';`, nextSourceFile)[0], /Apps cannot import the mock API\./);
-	assert.match(lint(`import '@ods-reference/mock-api/testing';`, nextMockBootstrapFile)[0], /Apps cannot import the mock API\./);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/browser';`, nextSourceFile)[0],
+		/Apps cannot import the mock API\./,
+	);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/testing';`, nextMockBootstrapFile)[0],
+		/Apps cannot import the mock API\./,
+	);
 	assert.match(lint(`import '@ods-reference/mock-api/browser';`, nextTestFile)[0], /Apps cannot import the mock API\./);
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/browser';`, angularMockBootstrapFile), []);
 	assert.deepEqual(lint(`import '@ods-reference/mock-api/testing';`, angularTestFile), []);
-	assert.match(lint(`import '@ods-reference/mock-api/browser';`, angularSourceFile)[0], /Apps cannot import the mock API\./);
-	assert.match(lint(`import '@ods-reference/mock-api/testing';`, angularMockBootstrapFile)[0], /Apps cannot import the mock API\./);
-	assert.match(lint(`import '@ods-reference/mock-api/browser';`, angularTestFile)[0], /Apps cannot import the mock API\./);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/browser';`, angularSourceFile)[0],
+		/Apps cannot import the mock API\./,
+	);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/testing';`, angularMockBootstrapFile)[0],
+		/Apps cannot import the mock API\./,
+	);
+	assert.match(
+		lint(`import '@ods-reference/mock-api/browser';`, angularTestFile)[0],
+		/Apps cannot import the mock API\./,
+	);
 });
 
 test('eslint-plugin-boundaries allows same-app imports and type-only API imports', () => {
@@ -66,10 +81,7 @@ test('eslint-plugin-boundaries rejects runtime API imports', () => {
 });
 
 test('TypeScript path aliases resolve to the owning app element', () => {
-	assert.match(
-		lint(`import '@app-angular/target';`)[0],
-		/Apps cannot import from other apps\./,
-	);
+	assert.match(lint(`import '@app-angular/target';`)[0], /Apps cannot import from other apps\./);
 });
 
 test('plugin boundaries do not enforce which API files are publicly exported', () => {
