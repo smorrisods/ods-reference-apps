@@ -16,6 +16,8 @@ The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAP
 
 Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by `packageManager` in [`package.json`](./package.json). The supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands; the pnpm executable on `PATH` must also be version `11.25.0` for nested workspace scripts. Install workspace dependencies with `pnpm install --frozen-lockfile`.
 
+Installation also sets up the local Husky `commit-msg` hook, which checks messages with the same conventional commitlint preset as ODS. See [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages) for the repository's additional writing guidance and the hook's limitations.
+
 | Location | Package | Purpose |
 | --- | --- | --- |
 | `apps/react` | `@ods-reference/react` | React/Vite proof app |

@@ -7,17 +7,23 @@
 		"pnpm": ">=11 <12"
 	},
 	"scripts": {
+		"prepare": "husky",
 		"lint": "pnpm lint:boundaries && pnpm -r run lint",
+		"lint:commit": "commitlint",
 		"lint:boundaries": "node tooling/guardrails/lint-sources.mjs",
 		"test:boundaries": "node --test tooling/guardrails/boundaries-plugin.test.mjs",
+		"test:commitlint": "node --test tooling/guardrails/commit-message.test.mjs",
 		"test:unit": "pnpm -r run test:unit",
 		"build": "pnpm -r run build"
 	},
 	"devDependencies": {
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@typescript-eslint/parser": "8.74.0",
 		"eslint": "10.15.0",
 		"eslint-import-resolver-typescript": "4.4.4",
 		"eslint-plugin-boundaries": "7.4.5",
+		"husky": "^9.1.7",
 		"typescript": "6.0.3"
 	}
 }

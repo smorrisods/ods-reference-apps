@@ -54,6 +54,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** The API is a contract rather than a running server, so production needs an API at `/programs`. Non-root deployment, including ODS assets and worker paths, remains unverified. The API-public-export and package-manifest ownership guardrails remain deferred until concrete use cases exist.
 
+## Commit-message guardrails
+
+**Scope and decisions:** Add a Husky `commit-msg` hook and the unmodified `@commitlint/config-conventional` preset, matching the Ontario Design System's commit-message guard. Install the hook through the root `prepare` script. As selected for this increment, the automated preset allows a missing body; the existing repository convention still requires one. The hook does not enforce every documented writing guideline.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm install --frozen-lockfile`, `fnm exec --using 24.22.3 -- pnpm peers check`, `fnm exec --using 24.22.3 -- pnpm test:commitlint`, `fnm exec --using 24.22.3 -- pnpm lint`, `fnm exec --using 24.22.3 -- pnpm test:unit` and `fnm exec --using 24.22.3 -- pnpm build` passed. The configuration tests cover valid messages with and without a body, invalid types and subject casing, and the 100-character header and body-line boundaries. The installed hook accepted a valid message and rejected an invalid type without creating a commit. Angular's ODS Sass deprecation warning and React's ODS chunk-size advisory remain non-failing.
+
+**Limitations:** Local hooks can be bypassed and CI commit-message enforcement has not been configured. The preset does not enforce the required body, imperative wording or other repository-specific prose guidance.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.
