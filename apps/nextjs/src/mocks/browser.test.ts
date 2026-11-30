@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const startMockWorker = vi.hoisted(() => vi.fn());
 vi.mock('@ods-reference/mock-api/browser', () => ({ startMockWorker }));
@@ -6,6 +6,19 @@ vi.mock('@ods-reference/mock-api/browser', () => ({ startMockWorker }));
 beforeEach(() => {
 	vi.resetModules();
 	startMockWorker.mockReset();
+});
+
+afterEach(() => vi.unstubAllEnvs());
+
+it.each([
+	['', '/mockServiceWorker.js'],
+	['/examples/nextjs', '/examples/nextjs/mockServiceWorker.js'],
+])('registers the worker under base path %s', async (basePath, url) => {
+	vi.stubEnv('NEXT_PUBLIC_ODS_BASE_PATH', basePath);
+	startMockWorker.mockResolvedValue(undefined);
+	const { registerMockWorker } = await import('./browser');
+	await registerMockWorker();
+	expect(startMockWorker).toHaveBeenCalledWith(expect.objectContaining({ serviceWorker: { url } }));
 });
 
 it('starts the worker only once for concurrent registrations', async () => {

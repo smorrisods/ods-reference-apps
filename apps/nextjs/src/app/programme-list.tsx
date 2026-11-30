@@ -14,7 +14,7 @@ export default function ProgrammeList() {
 	async function loadPrograms(signal?: AbortSignal) {
 		setStatus('loading');
 		try {
-			const response = await fetch('/programs', { signal });
+			const response = await fetch(`${process.env.NEXT_PUBLIC_ODS_BASE_PATH ?? ''}/programs`, { signal });
 			if (!response.ok) throw new Error(`Program request failed with status ${response.status}`);
 			const result: ProgramsResponse = await response.json();
 			if (!signal?.aborted) {
