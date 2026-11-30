@@ -111,7 +111,7 @@ const boundaryRules = {
 				},
 				{
 					from: {
-						element: { type: 'app', captured: { package: 'react' } },
+						element: { type: 'app', captured: { package: ['react', 'nextjs'] } },
 						file: { categories: 'mock-bootstrap' },
 					},
 					to: [
@@ -131,11 +131,11 @@ const boundaryRules = {
 						},
 					],
 					allow: { dependency: { kind: 'value' } },
-					message: 'Only the React mock bootstrap may import the browser mock helper.',
+					message: 'Only app mock bootstraps may import the browser mock helper.',
 				},
 				{
 					from: {
-						element: { type: 'app', captured: { package: 'react' } },
+						element: { type: 'app', captured: { package: ['react', 'nextjs'] } },
 						file: { categories: 'test' },
 					},
 					to: [
@@ -155,7 +155,7 @@ const boundaryRules = {
 						},
 					],
 					allow: { dependency: { kind: 'value' } },
-					message: 'React tests may import the mock test helper.',
+					message: 'App tests may import the mock test helper.',
 				},
 			],
 		},
@@ -187,8 +187,10 @@ const sourceConfig = {
 			{ type: 'service', pattern: 'tooling/guardrails/fixtures/services/*', capture: ['package'] },
 		],
 		'boundaries/files': [
-			{ pattern: 'apps/react/src/mocks/**/*.ts', category: 'mock-bootstrap' },
+			{ pattern: 'apps/react/src/mocks/browser.ts', category: 'mock-bootstrap' },
 			{ pattern: 'apps/react/src/**/*.test.{ts,tsx}', category: 'test' },
+			{ pattern: 'apps/nextjs/src/mocks/browser.ts', category: 'mock-bootstrap' },
+			{ pattern: 'apps/nextjs/src/**/*.test.{ts,tsx}', category: 'test' },
 		],
 		'import/resolver': {
 			typescript: {

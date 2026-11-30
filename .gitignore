@@ -6,6 +6,9 @@ build/
 .angular/
 coverage/
 apps/react/public/assets/
+apps/nextjs/public/assets/
+apps/nextjs/tsconfig.tsbuildinfo
+apps/nextjs/next-env.d.ts
 
 *.log
 *.tmp
