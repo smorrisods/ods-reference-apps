@@ -94,6 +94,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** HTML scanning checks HTML comments, not embedded scripts or styles; comments inside template strings are not scanned. The checker only scans the three app source trees and their root HTML entry points. CI job summaries remain deferred.
 
+## React static MSW demo
+
+**Scope and decisions:** Add an explicit React `build:demo` that bundles the shared browser mock handlers and waits for the worker before rendering. Keep the existing development and ordinary production build modes separate, show a startup error if worker registration fails, and use the Vite base path for the worker and programme requests. For demo builds only, rewrite ODS 9.2.2 shadow-style font URLs to the app base's copied assets. Static demo modes for Next.js and Angular remain pending.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` (nine tests), `pnpm test:boundaries`, `pnpm lint:boundaries` and `pnpm format:check` passed. Demo builds at `/` and `/examples/react/` and an ordinary production build succeeded; demo application JavaScript includes MSW and production application JavaScript does not. Local static-server browser checks at both demo paths displayed all three mock programmes, registered the worker at the matching scope, hydrated the ODS button, loaded the used fonts without errors, and retained the list after reload; the non-root button also refreshed the programme request. An isolated ordinary production browser check registered no worker and displayed the expected API error without a server. The documented non-root build and Vite preview commands served the page and worker successfully.
+
+**Limitations:** Service workers require HTTPS or localhost and registrations persist across deployments, so demos and real builds should use separate origins or non-overlapping paths. The ordinary production output still contains the copied static worker file. The font workaround is tied to ODS 9.2.2's embedded URL pattern; only the current proof's button and used fonts were browser-checked, not every ODS component or hosting configuration. The existing React ODS chunk-size advisory remains non-failing.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

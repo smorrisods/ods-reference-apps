@@ -6,7 +6,7 @@ import './app.css';
 import { registerMockWorker } from './mocks/browser';
 
 async function startApp() {
-	if (import.meta.env.DEV) {
+	if (import.meta.env.DEV || import.meta.env.MODE === 'demo') {
 		await registerMockWorker();
 	}
 
@@ -22,4 +22,11 @@ async function startApp() {
 	);
 }
 
-void startApp();
+void startApp().catch((error: unknown) => {
+	console.error('Unable to start the application.', error);
+	const root = document.getElementById('root');
+	if (root) {
+		root.setAttribute('role', 'alert');
+		root.textContent = 'Unable to start the application.';
+	}
+});
