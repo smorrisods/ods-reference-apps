@@ -62,6 +62,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** Local hooks can be bypassed and CI commit-message enforcement has not been configured. The preset does not enforce the required body, imperative wording or other repository-specific prose guidance.
 
+## Development container
+
+**Scope and decisions:** Add an optional ODS-inspired development container using the Node feature, versions from `.nvmrc` and `packageManager`, a frozen install and the three app ports. Use separate, non-copying named volumes for the root and five package dependency directories and the pnpm store, so existing host dependencies are not copied into or replaced by Linux dependencies. Playwright browsers and Docker-in-Docker remain out of scope.
+
+**Validation:** On macOS with Rancher Desktop, `fnm exec --using 24.22.3 -- npx --yes @devcontainers/cli up --workspace-folder /Users/andrewpeart/workspaces/ods-reference-apps` created the Linux ARM64 container and completed its frozen install using Node `v24.22.3` and pnpm `11.25.0`. All seven dependency and store paths were verified as volume mounts; a host React lint still passed afterwards. In a separate container-local copy of the committed workspace, `pnpm install --frozen-lockfile`, `pnpm peers check`, `pnpm test:boundaries`, `pnpm test:commitlint`, `pnpm lint`, `pnpm test:unit` and `pnpm build` passed. Each app's development server responded on its configured port inside the container.
+
+**Limitations:** VS Code port forwarding and other host operating systems or architectures were not exercised. Generated outputs other than dependencies and the pnpm store remain shared with the host workspace. The existing Angular ODS Sass deprecation and React chunk-size warnings remain non-failing.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

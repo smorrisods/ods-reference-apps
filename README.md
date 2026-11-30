@@ -18,6 +18,8 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 
 Installation also sets up the local Husky `commit-msg` hook, which checks messages with the same conventional commitlint preset as ODS. See [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages) for the repository's additional writing guidance and the hook's limitations.
 
+An optional [development container](./.devcontainer/README.md) provides the pinned Node and pnpm versions with Linux dependencies isolated from the host checkout.
+
 | Location | Package | Purpose |
 | --- | --- | --- |
 | `apps/react` | `@ods-reference/react` | React/Vite proof app |
