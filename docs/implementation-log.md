@@ -118,6 +118,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** The command replaces existing app demo outputs and reuses Next.js's `.next` directory; rebuild ordinary Next.js production before running `next start`. The preview is a snapshot, not a watch server or a production server, and an uncatchable process termination may leave temporary files. Browser service-worker registrations persist after the preview stops. Angular's static demo is still pending.
 
+## Angular static MSW demo
+
+**Scope and decisions:** Add an opt-in Angular `build:demo` with a validated root or subpath base href, the existing shared worker before application bootstrap, and ODS 9.2.2 theme and shadow-style font paths adjusted in the generated demo output. Add Angular to `pnpm demo` under `/examples/angular/`, retaining separate worker scopes. Ordinary Angular builds continue to replace the worker setup with the production no-op.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, root `pnpm lint`, `pnpm test:unit` and `pnpm test:boundaries` passed, including eight Angular tests and five demo tests. Angular demo builds at `/` and `/examples/angular/` and an ordinary production build succeeded. Headless Chrome checks of both demo paths rendered all three programmes, started the worker at the matching scope, hydrated the ODS button and loaded the used fonts; the subpath refresh and page reload also worked. The development app retained its worker, while the ordinary production JavaScript contained no MSW runtime and an isolated browser showed the expected API error without registering a worker. `pnpm demo` built and served all three apps together; each rendered three programmes, used its own scoped worker, loaded the used fonts and refreshed successfully. The documented standalone Angular preview served the page, worker and fonts.
+
+**Limitations:** Angular demo and ordinary builds replace the same output directory, so rebuild the desired artifact before publishing. The ODS path rewrite depends on the 9.2.2 generated output and has only been browser-checked for the current proof's button and used fonts, not every ODS component or hosting configuration. The browser also requested a missing root `/favicon.ico`, producing a non-fatal 404. Service-worker and local-preview constraints described above still apply. The existing Angular ODS Sass deprecation warning and React chunk-size advisory remain non-failing.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.

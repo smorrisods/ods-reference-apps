@@ -8,13 +8,14 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(new URL('../apps/nextjs/package.json', import.meta.url));
 const { preview } = await import(pathToFileURL(require.resolve('vite')).href);
 
-export async function startDemoPreview({ reactDir, nextjsDir, port = 4175 }) {
+export async function startDemoPreview({ reactDir, nextjsDir, angularDir, port = 4175 }) {
 	const site = await mkdtemp(join(tmpdir(), 'ods-reference-demos-'));
 	try {
 		const examples = join(site, 'examples');
 		await mkdir(examples);
 		await cp(reactDir, join(examples, 'react'), { recursive: true });
 		await cp(nextjsDir, join(examples, 'nextjs'), { recursive: true });
+		await cp(angularDir, join(examples, 'angular'), { recursive: true });
 
 		const server = await preview({
 			configFile: false,
@@ -47,9 +48,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 	const { server, close } = await startDemoPreview({
 		reactDir: join(root, 'apps/react/dist'),
 		nextjsDir: join(root, 'apps/nextjs/dist'),
+		angularDir: join(root, 'apps/angular/dist/angular-proof/browser'),
 	});
 	console.log('React:   http://127.0.0.1:4175/examples/react/');
 	console.log('Next.js: http://127.0.0.1:4175/examples/nextjs/');
+	console.log('Angular: http://127.0.0.1:4175/examples/angular/');
 	console.log('Press Ctrl+C to stop.');
 
 	await new Promise((resolveStop) => {
