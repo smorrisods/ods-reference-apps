@@ -38,6 +38,12 @@ Root lint also runs `pnpm format:check` for supported authored files and `pnpm l
 
 The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. All three apps register the browser worker in development; React and Next.js also provide opt-in demo builds described below. Ordinary production builds do not start MSW and need a real API at their app base's `programs` URL. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
+## Combined static demos
+
+Run `pnpm demo` (or `npm run demo`) from the workspace root to build both MSW demos and serve them together at [React](http://127.0.0.1:4175/examples/react/) and [Next.js](http://127.0.0.1:4175/examples/nextjs/). Stop the preview with Ctrl+C. The command requires port 4175 to be available, replaces each app's existing demo output and reuses Next.js's `.next` build directory; rebuild ordinary production before using `next start`. It serves temporary copies, so rebuilding an app separately does not change an already running preview. Angular is not included yet.
+
+The server is for local preview, not production hosting. MSW registrations persist in the browser, so use separate origins or non-overlapping paths for real deployments. `pnpm test:demo` checks the combined preview; it also runs as part of root `pnpm test:unit`.
+
 ## React static demo
 
 Run `pnpm --filter @ods-reference/react build:demo` to create a static React demo with the shared browser mock handlers in `apps/react/dist/`. For a subpath, build with `pnpm --filter @ods-reference/react build:demo --base=/examples/react/` and publish the contents of `dist/` at `/examples/react/`. To check that build locally, run `pnpm --filter @ods-reference/react exec vite preview --base=/examples/react/ --host 127.0.0.1 --port 4173 --strictPort` and open `http://127.0.0.1:4173/examples/react/`.
