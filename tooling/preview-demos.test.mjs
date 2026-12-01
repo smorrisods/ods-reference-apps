@@ -11,18 +11,20 @@ async function fixtures(t) {
 	t.after(() => rm(directory, { recursive: true }));
 	const reactDir = join(directory, 'react');
 	const nextjsDir = join(directory, 'nextjs');
+	const angularDir = join(directory, 'angular');
 	for (const [path, content] of [
 		[reactDir, 'React'],
 		[nextjsDir, 'Next.js'],
+		[angularDir, 'Angular'],
 	]) {
 		await mkdir(path);
 		await writeFile(join(path, 'index.html'), content);
 		await writeFile(join(path, 'mockServiceWorker.js'), `${content} worker`);
 	}
-	return { reactDir, nextjsDir };
+	return { reactDir, nextjsDir, angularDir };
 }
 
-test('serves both exports and their workers under separate paths', async (t) => {
+test('serves all exports and their workers under separate paths', async (t) => {
 	const directories = await fixtures(t);
 	const instance = await startDemoPreview({ ...directories, port: 0 });
 	t.after(() => instance.close());
@@ -32,6 +34,7 @@ test('serves both exports and their workers under separate paths', async (t) => 
 	for (const [app, content] of [
 		['react', 'React'],
 		['nextjs', 'Next.js'],
+		['angular', 'Angular'],
 	]) {
 		assert.equal(await (await fetch(`${origin}/examples/${app}/`)).text(), content);
 		assert.equal(await (await fetch(`${origin}/examples/${app}/mockServiceWorker.js`)).text(), `${content} worker`);
@@ -49,6 +52,6 @@ test('reports an occupied port instead of silently choosing another', async (t) 
 
 test('fails when an export is missing', async (t) => {
 	const directories = await fixtures(t);
-	await rm(directories.nextjsDir, { recursive: true });
+	await rm(directories.angularDir, { recursive: true });
 	await assert.rejects(startDemoPreview({ ...directories, port: 0 }), { code: 'ENOENT' });
 });

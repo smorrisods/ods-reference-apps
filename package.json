@@ -20,10 +20,10 @@
 		"test:format": "node --test tooling/guardrails/format.test.mjs",
 		"test:styles": "node --test tooling/guardrails/styles.test.mjs",
 		"test:tags": "node --test tooling/guardrails/ods-tags.test.mjs",
-		"test:demo": "node --test tooling/preview-demos.test.mjs",
+		"test:demo": "node --test tooling/preview-demos.test.mjs apps/angular/scripts/build-demo.test.mjs",
 		"test:unit": "pnpm test:demo && pnpm -r run test:unit",
 		"build": "pnpm -r run build",
-		"demo": "pnpm --filter @ods-reference/react build:demo --base=/examples/react/ && pnpm --filter @ods-reference/nextjs build:demo --base=/examples/nextjs && node tooling/preview-demos.mjs"
+		"demo": "pnpm --filter @ods-reference/react build:demo --base=/examples/react/ && pnpm --filter @ods-reference/nextjs build:demo --base=/examples/nextjs && pnpm --filter @ods-reference/angular build:demo --base-href=/examples/angular/ && node tooling/preview-demos.mjs"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
