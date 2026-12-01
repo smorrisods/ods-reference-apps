@@ -81,9 +81,23 @@ component feedback belongs with the Design System team.
 
 ## Pull Requests
 
-1. Keep your branch up to date with `main`.
-2. Open a pull request against `main` with a title in the form `DS-1234: Concise subject` (omit the Jira key if there is none) and a description covering the summary, the motivation and any relevant context.
-3. Add at least one type label and one impacted app or area label.
+Keep changes focused and use Canadian spelling in pull request titles, descriptions and comments.
+
+### Title
+
+Use `DS-1234: Concise subject` when the work has a Jira issue. Otherwise, start with a capital letter and omit the prefix. Describe the change rather than using a Conventional Commit prefix such as `feat(...)` or `fix(...)`.
+
+### Labels
+
+Before requesting review, add at least one type label and one impacted app or area label. Choose the most specific applicable area labels, and include all affected apps or areas when a change spans more than one. Add other applicable labels, such as priority.
+
+### Submitting for review
+
+1. Keep your branch up to date with `main` and open the pull request against `main`.
+2. Complete the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md), summarizing the changes, their motivation and relevant issue or other context.
+3. Run checks appropriate to the change. Record the exact commands and their results in the testing section; explain any checks not run or why testing was not needed. See [AGENTS.md](./AGENTS.md#build-test-and-development-commands) for the available checks.
+4. Add the applicable labels, review the pull request yourself and request reviews from relevant team members.
+5. Update the title, description and labels if the scope changes during review.
 
 ## Feedback About the Design System
 

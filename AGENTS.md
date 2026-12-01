@@ -70,6 +70,8 @@ The Husky `commit-msg` hook uses the ODS conventional commitlint preset. It perm
 Open PRs against `main`.
 
 - **PR title format:** `DS-1234: Concise subject`. If there is no Jira issue then omit this part and just start the PR title with a capital letter.
-- **PR labels:** add labels before requesting review. Every PR must include at least one type label and one impacted app/area label. Add other applicable labels (for example priority).
-- **PR description:** include a clear summary, outlining the changes within the PR, the motivation for the change, and any relevant context.
+- **PR labels:** add labels before requesting review. Every PR must include at least one type label and all affected app/area labels. Add other applicable labels (for example priority).
+- **PR description:** complete the pull request template with a summary, motivation, relevant context and checks with their results, or explain what was not run and why.
 - **Spelling in PR content:** use Canadian spelling in PR titles, descriptions, comments, docs, and code unless US spelling is required by an external API, third-party contract, or fixed identifier.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md#pull-requests) for the complete pull request guidance.
