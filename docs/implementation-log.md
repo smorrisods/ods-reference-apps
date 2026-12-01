@@ -110,6 +110,14 @@ The first root command attempt used Corepack for the outer command while a diffe
 
 **Limitations:** Demo and production deployments need separate origins or non-overlapping paths because service-worker registrations persist; mock data is public and the worker requires HTTPS or localhost. Each demo build replaces `dist` and reuses `.next`, so rebuild ordinary production before using `next start`. The ODS asset workaround depends on 9.2.2's emitted paths; only the current proof's button and used fonts were browser-checked, not every ODS component or hosting configuration. Angular's static demo remains pending.
 
+## Combined static demo preview
+
+**Scope and decisions:** Add `pnpm demo` and `npm run demo` to build the React and Next.js demos at their respective subpaths and serve temporary copies together on `127.0.0.1:4175`. Use the Next.js package's existing Vite dependency for the local preview, fail rather than choosing a different port, and remove the temporary copies when the preview stops. Add preview tests to root `pnpm test:unit`; Angular is not included until its static demo is available.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm format:check`, `pnpm lint:boundaries` and root `pnpm test:unit` passed, including three preview tests for separate paths and workers, an occupied port and a missing export. `npm run demo` built both apps and served both pages and workers successfully. Browser checks showed three programmes per app, separate service-worker controllers, hydrated buttons, no font errors and working refresh actions. Sending SIGINT stopped the server and removed its temporary snapshot.
+
+**Limitations:** The command replaces existing app demo outputs and reuses Next.js's `.next` directory; rebuild ordinary Next.js production before running `next start`. The preview is a snapshot, not a watch server or a production server, and an uncatchable process termination may leave temporary files. Browser service-worker registrations persist after the preview stops. Angular's static demo is still pending.
+
 ## Experimental boundary-plugin replacement
 
 **Purpose:** Evaluate whether `eslint-plugin-boundaries` can replace the custom source-import boundary resolver from the planned second foundation step. The previous custom implementation remains in the stash and was not restored or modified.
