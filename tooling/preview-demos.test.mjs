@@ -40,6 +40,38 @@ test('serves all exports and their workers under separate paths', async (t) => {
 		assert.equal(await (await fetch(`${origin}/examples/${app}/mockServiceWorker.js`)).text(), `${content} worker`);
 	}
 	assert.equal((await fetch(`${origin}/examples/react/missing.js`)).status, 404);
+	assert.equal(await (await fetch(`http://localhost:${address.port}/examples/react/`)).text(), 'React');
+});
+
+async function listenOnIpv6(t, listener, port = 0) {
+	try {
+		await new Promise((resolveListen, reject) => {
+			listener.once('error', reject);
+			listener.listen(port, '::1', resolveListen);
+		});
+		return true;
+	} catch (error) {
+		if (error.code !== 'EAFNOSUPPORT' && error.code !== 'EADDRNOTAVAIL') throw error;
+		t.skip('IPv6 loopback is unavailable');
+		return false;
+	}
+}
+
+test('serves the demos over IPv6 loopback when available', async (t) => {
+	const probe = createServer();
+	if (!(await listenOnIpv6(t, probe))) return;
+	await new Promise((resolveClose) => probe.close(resolveClose));
+	const directories = await fixtures(t);
+	const instance = await startDemoPreview({ ...directories, port: 0 });
+	t.after(() => instance.close());
+	const port = instance.server.httpServer.address().port;
+	for (const [app, content] of [
+		['react', 'React'],
+		['nextjs', 'Next.js'],
+		['angular', 'Angular'],
+	]) {
+		assert.equal(await (await fetch(`http://[::1]:${port}/examples/${app}/`)).text(), content);
+	}
 });
 
 test('reports an occupied port instead of silently choosing another', async (t) => {
@@ -54,4 +86,16 @@ test('fails when an export is missing', async (t) => {
 	const directories = await fixtures(t);
 	await rm(directories.angularDir, { recursive: true });
 	await assert.rejects(startDemoPreview({ ...directories, port: 0 }), { code: 'ENOENT' });
+});
+
+test('reports an occupied IPv6 port and releases the IPv4 listener', async (t) => {
+	const directories = await fixtures(t);
+	const listener = createServer();
+	if (!(await listenOnIpv6(t, listener))) return;
+	t.after(() => new Promise((resolveClose) => listener.close(resolveClose)));
+	const port = listener.address().port;
+	await assert.rejects(startDemoPreview({ ...directories, port }), { code: 'EADDRINUSE' });
+	const ipv4 = createServer();
+	await new Promise((resolveListen) => ipv4.listen(port, '127.0.0.1', resolveListen));
+	await new Promise((resolveClose) => ipv4.close(resolveClose));
 });
