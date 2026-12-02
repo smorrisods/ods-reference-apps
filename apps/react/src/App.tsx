@@ -1,3 +1,5 @@
+// ODS-GAP: This react application is a placeholder for proving the workspace setup and integration with the mock API
+
 import { OntarioButton } from '@ongov/ontario-design-system-component-library-react';
 import type { components, paths } from '@ods-reference/api';
 import { useEffect, useState } from 'react';
