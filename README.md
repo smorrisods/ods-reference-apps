@@ -36,11 +36,15 @@ Root lint also runs `pnpm format:check` for supported authored files and `pnpm l
 
 `pnpm lint:tags` validates and counts ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. See the [tag conventions](./CONTRIBUTING.md#ods-friction-tags) for the formats and scan scope.
 
+`pnpm release:preview` runs semantic-release in dry-run mode against the remote `main` branch to preview a repository-wide version and release notes from Conventional Commits and existing release tags. To preview another pushed branch, run `pnpm release:preview <branch-name>`. The command uses a temporary clone so semantic-release's fetches cannot update refs in your checkout; unpushed commits and uncommitted changes are not included. It requires remote push permission even for a dry run, but does not publish packages or create releases or tags. `pnpm test:release` tests the preview in a disposable local repository and runs as part of root `pnpm test:unit`. Release outputs, CI automation and package publishing remain undecided.
+
 The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. All three apps register the browser worker in development and provide opt-in demo builds described below. Ordinary production builds do not start MSW and need a real API at their app base's `programs` URL. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
 
 ## Combined static demos
 
 Run `pnpm demo` (or `npm run demo`) from the workspace root to build all three MSW demos and serve them together at [React](http://127.0.0.1:4175/examples/react/), [Next.js](http://127.0.0.1:4175/examples/nextjs/) and [Angular](http://127.0.0.1:4175/examples/angular/). Stop the preview with Ctrl+C. The command requires port 4175 to be available, replaces each app's existing build output and reuses Next.js's `.next` build directory; rebuild ordinary production before using `next start`. It serves temporary copies, so rebuilding an app separately does not change an already running preview.
+
+The same paths are available at `http://localhost:4175/`. The preview listens on IPv4 and, when available, IPv6 loopback only. Browsers treat `localhost` and `127.0.0.1` as different origins, so their MSW registrations are separate.
 
 The server is for local preview, not production hosting. MSW registrations persist in the browser, so use separate origins or non-overlapping paths for real deployments. `pnpm test:demo` checks the combined preview; it also runs as part of root `pnpm test:unit`.
 
