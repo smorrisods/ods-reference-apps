@@ -1,3 +1,5 @@
+// ODS-GAP: This angular application is a placeholder for proving the workspace setup and integration with the mock API
+
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
