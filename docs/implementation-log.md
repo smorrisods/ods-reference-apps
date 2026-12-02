@@ -137,3 +137,19 @@ The first root command attempt used Corepack for the outer command while a diffe
 **Deferred follow-up:** Revisit API public-export enforcement and package-manifest dependency ownership after real app/API code and dependency use cases exist. Use those concrete imports, exports and manifests to define the required policy and tests before choosing or implementing additional checks; do not build speculative guardrails against the current placeholders.
 
 **Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `fnm exec --using 24.22.3 -- pnpm test:boundaries` passed all five cases, including the two known API export-policy gaps. `fnm exec --using 24.22.3 -- pnpm lint` runs the plugin source scan, reports no app/service source files in the real packages, and successfully invokes all five placeholder lint scripts. This is an evaluation prototype, not an approved replacement design.
+
+## Semantic-release preview
+
+**Scope and decisions:** Configure semantic-release to analyse Conventional Commits and generate repository-wide release notes in dry-run mode only. Run the preview in a temporary clone to protect local refs from semantic-release's fetches. Preview remote `main` by default, with an optional remote branch argument. GitHub releases, tags, npm publishing and CI automation remain deferred.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm peers check`, `pnpm lint`, `pnpm test:unit` and `pnpm test:release` passed. The release test used a disposable local repository to preview both `main` and a feature branch, verify version `1.0.0` and release notes, and confirm the checkout and remote refs stayed unchanged. A real feature-branch preview failed with `EGITNOPERMISSION`: the active GitHub account has read but not push access, which semantic-release requires even in dry-run mode. No tags or releases were created.
+
+**Limitations:** A successful preview against GitHub requires an account with push access. The preview only analyses commits pushed to the selected remote branch; it does not include local changes. No actual release workflow or package publishing is configured.
+
+## Localhost demo preview
+
+**Scope and decisions:** Serve the combined demo on IPv4 and IPv6 loopback when available, so both `127.0.0.1` and `localhost` can reach the same preview without exposing it on network interfaces. Fail if either supported loopback address already has a listener on the selected port.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm test:demo` passed, including localhost, IPv4, IPv6 and occupied-port cases. The IPv6-only cases skip when IPv6 loopback is unavailable.
+
+**Limitations:** Browsers treat `localhost` and `127.0.0.1` as separate origins with separate service-worker registrations. An already running preview must be restarted to use the new listeners.
