@@ -10,7 +10,7 @@ This repository is a monorepo for the Ontario Design System reference apps: one 
 - `tooling/`: shared tooling and configuration.
 - `docs/`: repository documentation.
 
-The five private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, and `@ods-reference/mock-api` in `services/mock-api`. The three apps are framework-specific proof apps. The API package defines `GET /programs` in `services/api/openapi.yaml` and generates TypeScript types; it is not a running server. The mock API package provides shared MSW handlers and browser/Node entry points.
+The six private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, `@ods-reference/mock-api` in `services/mock-api`, and `@ods-reference/playwright` in `tooling/playwright`. The three apps are framework-specific proof apps. The API package defines `GET /programs` in `services/api/openapi.yaml` and generates TypeScript types; it is not a running server. The mock API package provides shared MSW handlers and browser/Node entry points.
 
 ## Build, Test, and Development Commands
 
@@ -18,7 +18,9 @@ Use Node `24.22.3` from `.nvmrc` and pnpm `11.25.0` from the root `packageManage
 
 The optional development container reads those version pins and isolates its dependency directories from the host; see `.devcontainer/README.md` for setup and limitations.
 
-Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in all five packages. The API package generates and type-checks its OpenAPI types; the mock API package builds and tests its MSW handlers; each app provides `dev`, `lint`, `test:unit` and `build` commands. Run focused checks with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in the five app and service packages. Root unit tests also check Playwright tooling target validation. The API package generates and type-checks its OpenAPI types; the mock API package builds and tests its MSW handlers; each app provides `dev`, `lint`, `test:unit` and `build` commands. Run focused checks with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+
+Install Chromium with `pnpm --filter @ods-reference/playwright exec playwright install chromium`, then run `pnpm test:e2e` or `pnpm --filter @ods-reference/playwright test:e2e react` (substitute `nextjs` or `angular`). The shared smoke test builds each selected app at root and a subpath and checks browser MSW and Refresh. The commands replace ignored build outputs, regenerate API types and use ports 4181–4183; do not run them concurrently in one checkout. Reports and failure traces are ignored. See the [README](./README.md#production-browser-smoke-tests) for prerequisites, side effects and limitations.
 
 Run `pnpm demo` to build the React, Next.js and Angular static production apps and preview them on `127.0.0.1:4175` or `localhost:4175` at `/examples/react/`, `/examples/nextjs/` and `/examples/angular/`. Their slashless URLs redirect to their directory URLs. Ctrl+C stops the preview. The command replaces the apps' build outputs and Next.js's `.next` build; it serves temporary copies and fails if the port is occupied. `pnpm test:demo` checks the preview and runs as part of root `pnpm test:unit`.
 

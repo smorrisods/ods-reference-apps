@@ -20,17 +20,28 @@ Installation also sets up the local Husky `commit-msg` hook, which checks messag
 
 An optional [development container](./.devcontainer/README.md) provides the pinned Node and pnpm versions with Linux dependencies isolated from the host checkout.
 
-| Location            | Package                   | Purpose                                                          |
-| ------------------- | ------------------------- | ---------------------------------------------------------------- |
-| `apps/react`        | `@ods-reference/react`    | React/Vite proof app                                             |
-| `apps/nextjs`       | `@ods-reference/nextjs`   | Next.js App Router proof app                                     |
-| `apps/angular`      | `@ods-reference/angular`  | Angular CLI proof app                                            |
-| `services/api`      | `@ods-reference/api`      | OpenAPI contract and generated TypeScript types; not a server    |
-| `services/mock-api` | `@ods-reference/mock-api` | Shared MSW handlers, browser worker starter and Node test server |
+| Location             | Package                     | Purpose                                                          |
+| -------------------- | --------------------------- | ---------------------------------------------------------------- |
+| `apps/react`         | `@ods-reference/react`      | React/Vite proof app                                             |
+| `apps/nextjs`        | `@ods-reference/nextjs`     | Next.js App Router proof app                                     |
+| `apps/angular`       | `@ods-reference/angular`    | Angular CLI proof app                                            |
+| `services/api`       | `@ods-reference/api`        | OpenAPI contract and generated TypeScript types; not a server    |
+| `services/mock-api`  | `@ods-reference/mock-api`   | Shared MSW handlers, browser worker starter and Node test server |
+| `tooling/playwright` | `@ods-reference/playwright` | Shared production browser smoke tests                            |
 
 `examples/playwright/` is reserved for future use and is not a workspace package or test runner.
 
-Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in the five app and service packages. Root unit tests also include the Playwright tooling's target validation, but not its browser tests. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+
+## Production browser smoke tests
+
+Install the matching Chromium binaries once with `pnpm --filter @ods-reference/playwright exec playwright install chromium`. On Linux, Playwright may also need [system dependencies](https://playwright.dev/docs/browsers#install-system-dependencies); installing those can require administrator privileges and is not part of the workspace install.
+
+Run `pnpm test:e2e` to test all three apps sequentially, or run one app with `pnpm --filter @ods-reference/playwright test:e2e react`, `pnpm --filter @ods-reference/playwright test:e2e nextjs` or `pnpm --filter @ods-reference/playwright test:e2e angular`. Each command builds the selected app at root and its `/examples/<app>/` subpath and runs the same Chromium smoke test against each production artifact. The test verifies the browser worker's URL and scope, mocked program responses, the three rendered programs and Refresh. It uses a fresh browser context and a local static preview, not a deployed site.
+
+The tests use loopback ports 4181, 4182 and 4183 for React, Next.js and Angular respectively and fail if the port is occupied; set `ODS_E2E_PORT` to another port for an individual run. Do not run these commands concurrently in one checkout: builds share API and mock outputs. Each run replaces the selected app's build outputs, copied assets and mock build; Next.js also replaces `.next`. The API build regenerates tracked types, which may change if the contract and generated file differ. The final app artifact uses the subpath. Results are printed to the console; failure traces and HTML reports are stored separately per app and base in the ignored `tooling/playwright/test-results/` and `tooling/playwright/playwright-report/` directories. Subsequent runs can replace their own reports.
+
+These smoke tests do not check slashless redirects, worker-startup failure, other browsers or deployed hosting. The existing app/service boundary checker does not scan the Playwright tooling.
 
 Root lint also runs `pnpm format:check` for supported authored files and `pnpm lint:styles` for CSS and SCSS. Use `pnpm format` to apply Prettier formatting, `pnpm test:format` to test Angular template formatting and `pnpm test:styles` to exercise the Stylelint configuration. Stylelint accepts kebab-case and BEM class names; it does not validate the relationships between BEM blocks and elements. Generated files, dependencies and the pnpm lockfile are excluded. Inline styles in templates and stylesheet import boundaries are not checked by Stylelint.
 
