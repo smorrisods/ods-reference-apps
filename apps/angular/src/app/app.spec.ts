@@ -12,16 +12,16 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-describe('programme list', () => {
-	it('renders programmes returned by the API', async () => {
+describe('program list', () => {
+	it('renders programs returned by the API', async () => {
 		const fixture = TestBed.createComponent(App);
 		fixture.detectChanges();
 
 		await vi.waitFor(() => {
 			fixture.detectChanges();
 			const element: HTMLElement = fixture.nativeElement;
-			expect(element.querySelector('h2')?.textContent).toContain('Sample programme');
-			expect(element.textContent).toContain('An illustrative programme offered by the community centre.');
+			expect(element.querySelector('h2')?.textContent).toContain('Sample program');
+			expect(element.textContent).toContain('An illustrative program offered by the community centre.');
 		});
 	});
 
@@ -33,11 +33,11 @@ describe('programme list', () => {
 		await vi.waitFor(() => {
 			fixture.detectChanges();
 			const element: HTMLElement = fixture.nativeElement;
-			expect(element.querySelector('[role=alert]')?.textContent).toContain('Unable to load programmes. Try again.');
+			expect(element.querySelector('[role=alert]')?.textContent).toContain('Unable to load programs. Try again.');
 		});
 	});
 
-	it('requests programmes beneath the document base path', async () => {
+	it('requests programs beneath the document base path', async () => {
 		const existingBase = document.querySelector('base');
 		const base = existingBase ?? document.head.appendChild(document.createElement('base'));
 		const originalHref = base.getAttribute('href');
@@ -46,7 +46,7 @@ describe('programme list', () => {
 		server.use(
 			http.get(/\/programs$/, ({ request }) => {
 				requestPath = new URL(request.url).pathname;
-				return HttpResponse.json({ programs: [{ id: 'one', name: 'Example', description: 'Example programme' }] });
+				return HttpResponse.json({ programs: [{ id: 'one', name: 'Example', description: 'Example program' }] });
 			}),
 		);
 		try {
@@ -54,7 +54,7 @@ describe('programme list', () => {
 			fixture.detectChanges();
 			await vi.waitFor(() => {
 				fixture.detectChanges();
-				expect(fixture.nativeElement.textContent).toContain('Example programme');
+				expect(fixture.nativeElement.textContent).toContain('Example program');
 			});
 			expect(requestPath).toBe('/examples/angular/programs');
 		} finally {

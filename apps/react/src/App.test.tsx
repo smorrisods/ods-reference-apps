@@ -12,12 +12,12 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-describe('programme list', () => {
-	it('renders programmes returned by the API', async () => {
+describe('program list', () => {
+	it('renders programs returned by the API', async () => {
 		render(<App />);
 
-		expect(await screen.findByRole('heading', { name: 'Sample programme' })).toBeTruthy();
-		expect(screen.getByText('An illustrative programme offered by the community centre.')).toBeTruthy();
+		expect(await screen.findByRole('heading', { name: 'Sample program' })).toBeTruthy();
+		expect(screen.getByText('An illustrative program offered by the community centre.')).toBeTruthy();
 	});
 
 	it('shows an error when the API request fails', async () => {
@@ -25,6 +25,6 @@ describe('programme list', () => {
 		render(<App />);
 
 		const error = await screen.findByRole('alert');
-		expect(error.textContent).toContain('Unable to load programmes. Try again.');
+		expect(error.textContent).toContain('Unable to load programs. Try again.');
 	});
 });

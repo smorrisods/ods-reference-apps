@@ -41,16 +41,16 @@ export default function App() {
 
 	return (
 		<main>
-			<h1>Community programmes</h1>
+			<h1>Community programs</h1>
 			<OntarioButton type="primary" onClick={() => void loadPrograms()}>
-				Refresh programmes
+				Refresh programs
 			</OntarioButton>
 
-			{status === 'loading' && <p role="status">Loading programmes...</p>}
-			{status === 'error' && <p role="alert">Unable to load programmes. Try again.</p>}
-			{status === 'loaded' && programs.length === 0 && <p>No programmes are available right now.</p>}
+			{status === 'loading' && <p role="status">Loading programs...</p>}
+			{status === 'error' && <p role="alert">Unable to load programs. Try again.</p>}
+			{status === 'loaded' && programs.length === 0 && <p>No programs are available right now.</p>}
 			{status === 'loaded' && programs.length > 0 && (
-				<ul aria-label="Available programmes">
+				<ul aria-label="Available programs">
 					{programs.map((program) => (
 						<li key={program.id}>
 							<h2>{program.name}</h2>

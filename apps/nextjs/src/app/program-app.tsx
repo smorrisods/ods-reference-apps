@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
-const MockProgrammeApp = dynamic(() => import('./mock-programme-app'), {
+const MockProgramApp = dynamic(() => import('./mock-program-app'), {
 	ssr: false,
 	loading: () => (
 		<main>
@@ -11,6 +11,6 @@ const MockProgrammeApp = dynamic(() => import('./mock-programme-app'), {
 	),
 });
 
-export default function ProgrammeApp() {
-	return <MockProgrammeApp />;
+export default function ProgramApp() {
+	return <MockProgramApp />;
 }

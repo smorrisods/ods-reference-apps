@@ -6,9 +6,9 @@ type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['
 const response: ProgramsResponse = {
 	programs: [
 		{
-			id: 'sample-programme',
-			name: 'Sample programme',
-			description: 'An illustrative programme offered by the community centre.',
+			id: 'sample-program',
+			name: 'Sample program',
+			description: 'An illustrative program offered by the community centre.',
 		},
 	],
 };

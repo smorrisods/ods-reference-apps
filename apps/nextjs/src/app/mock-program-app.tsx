@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import ProgrammeList from './programme-list';
+import ProgramList from './program-list';
 
-export default function MockProgrammeApp() {
+export default function MockProgramApp() {
 	const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
 	useEffect(() => {
@@ -36,5 +36,5 @@ export default function MockProgrammeApp() {
 			</main>
 		);
 	}
-	return <ProgrammeList />;
+	return <ProgramList />;
 }

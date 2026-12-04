@@ -14,8 +14,8 @@ afterEach(() => {
 it('selects the worker-gated app in production without a demo flag', async () => {
 	vi.stubEnv('NODE_ENV', 'production');
 	vi.stubEnv('NEXT_PUBLIC_ODS_DEMO', '0');
-	const { default: ProgrammeApp } = await import('./programme-app');
-	render(<ProgrammeApp />);
+	const { default: ProgramApp } = await import('./program-app');
+	render(<ProgramApp />);
 	expect(screen.getByText('Mock worker gate')).toBeTruthy();
 	expect(dynamic).toHaveBeenCalledOnce();
 });
