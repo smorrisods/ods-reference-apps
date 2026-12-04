@@ -25,15 +25,9 @@ afterEach(() => {
 });
 
 describe('application startup', () => {
-	it('does not start the mock worker in a normal production build', async () => {
-		await import('./main');
-		expect(mocks.registerMockWorker).not.toHaveBeenCalled();
-		expect(mocks.render).toHaveBeenCalledOnce();
-	});
-
 	it.each([
 		['development', true, 'development'],
-		['demo', false, 'demo'],
+		['production', false, 'production'],
 	])('starts the mock worker before rendering in %s mode', async (_label, dev, mode) => {
 		vi.stubEnv('DEV', dev);
 		vi.stubEnv('MODE', mode);
@@ -49,7 +43,6 @@ describe('application startup', () => {
 	});
 
 	it('shows an error when the mock worker fails to start', async () => {
-		vi.stubEnv('MODE', 'demo');
 		const error = new Error('Worker failed');
 		mocks.registerMockWorker.mockRejectedValueOnce(error);
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});

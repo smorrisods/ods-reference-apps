@@ -25,7 +25,7 @@
 		"build": "pnpm -r run build",
 		"release:preview": "node tooling/preview-release.mjs",
 		"test:release": "node --test tooling/preview-release.test.mjs",
-		"demo": "pnpm --filter @ods-reference/react build:demo --base=/examples/react/ && pnpm --filter @ods-reference/nextjs build:demo --base=/examples/nextjs && pnpm --filter @ods-reference/angular build:demo --base-href=/examples/angular/ && node tooling/preview-demos.mjs"
+		"demo": "pnpm --filter @ods-reference/react build --base=/examples/react/ && pnpm --filter @ods-reference/nextjs build:demo --base=/examples/nextjs && pnpm --filter @ods-reference/angular build:demo --base-href=/examples/angular/ && node tooling/preview-demos.mjs"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
