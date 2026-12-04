@@ -33,7 +33,8 @@ export async function startDemoPreview({ reactDir, nextjsDir, angularDir, port =
 							const url = request.url ?? '';
 							const queryIndex = url.indexOf('?');
 							const pathname = queryIndex < 0 ? url : url.slice(0, queryIndex);
-							if (pathname !== '/examples/react' && pathname !== '/examples/nextjs') return next();
+							if (pathname !== '/examples/react' && pathname !== '/examples/nextjs' && pathname !== '/examples/angular')
+								return next();
 							response.writeHead(308, { Location: `${pathname}/${queryIndex < 0 ? '' : url.slice(queryIndex)}` });
 							response.end();
 						});

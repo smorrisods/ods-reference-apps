@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export async function rebaseDemoAssets(directory, base) {
+export async function rebaseAssets(directory, base) {
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		if (!entry.isFile() || !/\.(html|css|js)$/.test(entry.name) || entry.name === 'mockServiceWorker.js') continue;
 		const path = resolve(directory, entry.name);
@@ -16,32 +16,36 @@ export async function rebaseDemoAssets(directory, base) {
 	}
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	const args = process.argv.slice(2);
-	if (args.length > 1 || (args[0] && !args[0].startsWith('--base-href='))) {
-		throw new Error('Usage: pnpm --filter @ods-reference/angular build:demo [--base-href=/path/]');
+export function parseBuildArgs(args) {
+	if (args.length > 1 || (args.length === 1 && (!args[0].startsWith('--base-href=') || args[0] === '--base-href='))) {
+		throw new Error('Usage: pnpm --filter @ods-reference/angular build [--base-href=/path/]');
 	}
-	const base = args[0]?.slice('--base-href='.length) ?? '/';
+	const input = args[0]?.slice('--base-href='.length) ?? '/';
+	const base = input.endsWith('/') ? input : `${input}/`;
 	const segments = base.split('/').slice(1, -1);
 	if (
 		!base.startsWith('/') ||
-		!base.endsWith('/') ||
 		segments.some((part) => !/^[a-zA-Z0-9._~-]+$/.test(part) || part === '.' || part === '..')
 	) {
-		throw new Error('The demo base href must start and end with / and use URL-safe path segments.');
+		throw new Error('The base href must start with / and use URL-safe path segments.');
 	}
+	return base;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const base = parseBuildArgs(process.argv.slice(2));
 	const result = spawnSync(
 		process.execPath,
 		[
 			fileURLToPath(new URL('../node_modules/@angular/cli/bin/ng.js', import.meta.url)),
 			'build',
-			'--configuration=demo',
+			'--configuration=production',
 			`--base-href=${base}`,
 		],
 		{ stdio: 'inherit' },
 	);
 	if (result.error) throw result.error;
-	if (result.signal) throw new Error(`Angular demo build terminated by ${result.signal}.`);
+	if (result.signal) throw new Error(`Angular build terminated by ${result.signal}.`);
 	if (result.status !== 0) process.exitCode = result.status ?? 1;
-	else await rebaseDemoAssets(fileURLToPath(new URL('../dist/angular-proof/browser/', import.meta.url)), base);
+	else await rebaseAssets(fileURLToPath(new URL('../dist/angular-proof/browser/', import.meta.url)), base);
 }
