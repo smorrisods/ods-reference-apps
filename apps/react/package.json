@@ -9,8 +9,7 @@
 		"dev": "pnpm run build:mock-api && pnpm run copy:ods-assets && vite --host 127.0.0.1",
 		"lint": "pnpm run build:mock-api && eslint src && tsc -b --pretty false",
 		"test:unit": "pnpm run build:mock-api && vitest run",
-		"build": "pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build",
-		"build:demo": "pnpm run build --mode demo"
+		"build": "pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build"
 	},
 	"dependencies": {
 		"@ongov/ontario-design-system-component-library-react": "9.2.2",

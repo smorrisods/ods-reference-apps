@@ -6,9 +6,7 @@ import './app.css';
 import { registerMockWorker } from './mocks/browser';
 
 async function startApp() {
-	if (import.meta.env.DEV || import.meta.env.MODE === 'demo') {
-		await registerMockWorker();
-	}
+	await registerMockWorker();
 
 	const rootElement = document.getElementById('root');
 	if (!rootElement) {
