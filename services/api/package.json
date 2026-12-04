@@ -1,0 +1,22 @@
+{
+	"name": "@ods-reference/api",
+	"private": true,
+	"type": "module",
+	"types": "./src/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.d.ts"
+		}
+	},
+	"scripts": {
+		"generate:types": "openapi-typescript openapi.yaml -o src/generated/openapi.d.ts",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"lint": "pnpm run generate:types && pnpm run typecheck",
+		"test:unit": "pnpm run generate:types && pnpm run typecheck",
+		"build": "pnpm run generate:types && pnpm run typecheck"
+	},
+	"devDependencies": {
+		"openapi-typescript": "7.13.0",
+		"typescript": "5.9.3"
+	}
+}

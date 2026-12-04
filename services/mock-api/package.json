@@ -1,0 +1,28 @@
+{
+	"name": "@ods-reference/mock-api",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./browser": {
+			"types": "./dist/browser.d.ts",
+			"import": "./dist/browser.js"
+		},
+		"./testing": {
+			"types": "./dist/testing.d.ts",
+			"import": "./dist/testing.js"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"lint": "pnpm run typecheck",
+		"test:unit": "pnpm run build && node --test test/*.test.mjs",
+		"build": "tsc -p tsconfig.json"
+	},
+	"dependencies": {
+		"@ods-reference/api": "workspace:*",
+		"msw": "3.0.8"
+	},
+	"devDependencies": {
+		"typescript": "6.0.3"
+	}
+}
