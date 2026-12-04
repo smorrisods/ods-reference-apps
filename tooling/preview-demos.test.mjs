@@ -39,12 +39,19 @@ test('serves all exports and their workers under separate paths', async (t) => {
 		assert.equal(await (await fetch(`${origin}/examples/${app}/`)).text(), content);
 		assert.equal(await (await fetch(`${origin}/examples/${app}/mockServiceWorker.js`)).text(), `${content} worker`);
 	}
-	const redirect = await fetch(`${origin}/examples/react?sample=one%20two&x=1`, { redirect: 'manual' });
-	assert.equal(redirect.status, 308);
-	assert.equal(redirect.headers.get('location'), '/examples/react/?sample=one%20two&x=1');
-	assert.equal(await (await fetch(`${origin}/examples/react?sample=1`)).text(), 'React');
+	for (const [app, content] of [
+		['react', 'React'],
+		['nextjs', 'Next.js'],
+	]) {
+		const redirect = await fetch(`${origin}/examples/${app}?sample=one%20two&x=1`, { redirect: 'manual' });
+		assert.equal(redirect.status, 308);
+		assert.equal(redirect.headers.get('location'), `/examples/${app}/?sample=one%20two&x=1`);
+		assert.equal(await (await fetch(`${origin}/examples/${app}?sample=1`)).text(), content);
+	}
 	assert.notEqual((await fetch(`${origin}/`, { redirect: 'manual' })).status, 308);
 	assert.notEqual((await fetch(`${origin}/examples/react/missing`, { redirect: 'manual' })).status, 308);
+	assert.notEqual((await fetch(`${origin}/examples/nextjs/missing`, { redirect: 'manual' })).status, 308);
+	assert.notEqual((await fetch(`${origin}/examples/angular`, { redirect: 'manual' })).status, 308);
 	assert.equal((await fetch(`${origin}/examples/react/missing.js`)).status, 404);
 	assert.equal(await (await fetch(`http://localhost:${address.port}/examples/react/`)).text(), 'React');
 });
