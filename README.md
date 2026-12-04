@@ -10,7 +10,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 ## Status
 
-The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract with shared MSW handlers for `GET /programs`. All three apps fetch and render programmes with Ontario Design System components, using the shared mock worker in development and shared Node handlers in their tests. The API package remains a contract, not a running server.
+The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract with shared MSW handlers for `GET /programs`. All three apps fetch and render programs with Ontario Design System components, using the shared mock worker in development and shared Node handlers in their tests. The API package remains a contract, not a running server.
 
 ## Workspace
 
@@ -52,7 +52,7 @@ The combined preview redirects `/examples/react` and `/examples/nextjs` to their
 
 Run `pnpm --filter @ods-reference/react build` to create a static React production build with the shared browser mock handlers in `apps/react/dist/`. For a subpath, build with `pnpm --filter @ods-reference/react build --base=/examples/react` and publish the contents of `dist/` at `/examples/react/`. Vite also accepts a trailing slash in the base. To check that build locally, run `pnpm --filter @ods-reference/react exec vite preview --base=/examples/react --host 127.0.0.1 --port 4173 --strictPort` and open `http://127.0.0.1:4173/examples/react`. The React preview redirects the slashless base URL to the directory URL, preserving the query and fragment. This replaces the former `build:demo` command and uses Vite's normal production mode rather than `demo` mode.
 
-The build starts MSW before rendering and requests programmes beneath the same base path. Service workers require HTTPS or localhost; the mock handlers and data are public client-side assets, not a backend. Use non-overlapping paths or separate origins for different apps: browsers can retain a service-worker registration after the files at that location are replaced.
+The build starts MSW before rendering and requests programs beneath the same base path. Service workers require HTTPS or localhost; the mock handlers and data are public client-side assets, not a backend. Use non-overlapping paths or separate origins for different apps: browsers can retain a service-worker registration after the files at that location are replaced.
 
 The local preview redirects are not included in the static build. A production host must redirect the slashless mount URL to its trailing-slash directory URL so the page is inside its worker's scope. An existing public GitHub Pages [nested directory](https://mdn.github.io/dom-examples/web-storage) was observed to redirect with its query string preserved, but this repository's eventual GitHub Pages deployment has not been configured or verified. Check its actual mount, redirect and worker scope before relying on it.
 
