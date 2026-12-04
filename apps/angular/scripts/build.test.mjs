@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { rebaseDemoAssets } from './build-demo.mjs';
+import { parseBuildArgs, rebaseAssets } from './build.mjs';
 
 test('rebases ODS theme and shadow font URLs without modifying the worker', async (t) => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-angular-demo-test-'));
@@ -14,7 +14,7 @@ test('rebases ODS theme and shadow font URLs without modifying the worker', asyn
 	for (const name of ['index.html', 'styles.css', 'main.js', 'mockServiceWorker.js']) {
 		await writeFile(join(directory, name), input);
 	}
-	await rebaseDemoAssets(directory, '/examples/angular/');
+	await rebaseAssets(directory, '/examples/angular/');
 	for (const name of ['index.html', 'styles.css', 'main.js']) {
 		assert.equal(
 			await readFile(join(directory, name), 'utf8'),
@@ -24,16 +24,35 @@ test('rebases ODS theme and shadow font URLs without modifying the worker', asyn
 	assert.equal(await readFile(join(directory, 'mockServiceWorker.js'), 'utf8'), input);
 });
 
-test('rejects invalid build base paths before starting the build', () => {
-	for (const base of ['examples/angular/', '/examples/angular', '/examples/../angular/', '//']) {
-		const result = spawnSync(
-			process.execPath,
-			[fileURLToPath(new URL('./build-demo.mjs', import.meta.url)), `--base-href=${base}`],
-			{
-				encoding: 'utf8',
-			},
-		);
+test('normalizes root and subpath build bases', () => {
+	for (const [args, expected] of [
+		[[], '/'],
+		[['--base-href=/'], '/'],
+		[['--base-href=/examples/angular'], '/examples/angular/'],
+		[['--base-href=/examples/angular/'], '/examples/angular/'],
+	]) {
+		assert.equal(parseBuildArgs(args), expected);
+	}
+});
+
+test('rejects invalid build arguments before starting the build', () => {
+	for (const args of [
+		['--base-href='],
+		['--base-href=examples/angular/'],
+		['--base-href=/examples/../angular/'],
+		['--base-href=/examples/./angular/'],
+		['--base-href=//'],
+		['--base-href=/examples//angular'],
+		['--base-href=/examples/angular//'],
+		['--base-href=/examples/angular?query=1'],
+		['--base-href=/examples/angular#fragment'],
+		['--configuration=development'],
+		['--base-href=/examples/angular', '--watch'],
+	]) {
+		const result = spawnSync(process.execPath, [fileURLToPath(new URL('./build.mjs', import.meta.url)), ...args], {
+			encoding: 'utf8',
+		});
 		assert.notEqual(result.status, 0);
-		assert.match(result.stderr, /demo base href must start and end with/);
+		assert.match(result.stderr, /base href must start with|Usage:/);
 	}
 });

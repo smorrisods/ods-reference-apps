@@ -26,11 +26,7 @@
 						"styles": ["src/styles.scss"]
 					},
 					"configurations": {
-						"production": {
-							"fileReplacements": [{ "replace": "src/mocks/setup.ts", "with": "src/mocks/setup.production.ts" }],
-							"outputHashing": "all"
-						},
-						"demo": { "optimization": true, "outputHashing": "all" },
+						"production": { "optimization": true, "outputHashing": "all" },
 						"development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
 					},
 					"defaultConfiguration": "production"
