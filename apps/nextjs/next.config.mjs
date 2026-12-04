@@ -1,31 +1,17 @@
 import { fileURLToPath } from 'node:url';
+import { normalizeBasePath } from './scripts/base-path.mjs';
 
-const demo = process.env.ODS_DEMO_BUILD === '1';
-const basePath = demo ? (process.env.ODS_DEMO_BASE_PATH ?? '') : '';
-
-if (
-	basePath &&
-	(!basePath.startsWith('/') ||
-		basePath.endsWith('/') ||
-		basePath.includes('?') ||
-		basePath.includes('#') ||
-		basePath
-			.slice(1)
-			.split('/')
-			.some((segment) => !/^[a-zA-Z0-9._~-]+$/.test(segment) || segment === '.' || segment === '..'))
-) {
-	throw new Error('The demo base path must use URL-safe path segments, start with /, and have no trailing slash.');
-}
+const staticBuild = process.env.ODS_STATIC_BUILD === '1';
+const basePath = staticBuild ? normalizeBasePath(process.env.ODS_BASE_PATH ?? '') : '';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	agentRules: false,
 	basePath,
 	env: {
-		NEXT_PUBLIC_ODS_DEMO: demo ? '1' : '0',
 		NEXT_PUBLIC_ODS_BASE_PATH: basePath,
 	},
-	...(demo && {
+	...(staticBuild && {
 		output: 'export',
 		distDir: 'dist',
 		webpack(config, { isServer }) {

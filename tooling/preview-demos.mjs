@@ -27,14 +27,14 @@ export async function startDemoPreview({ reactDir, nextjsDir, angularDir, port =
 			preview: { host: '127.0.0.1', port, strictPort: true },
 			plugins: [
 				{
-					name: 'react-preview-directory-redirect',
+					name: 'app-preview-directory-redirect',
 					configurePreviewServer(previewServer) {
 						previewServer.middlewares.use((request, response, next) => {
 							const url = request.url ?? '';
 							const queryIndex = url.indexOf('?');
 							const pathname = queryIndex < 0 ? url : url.slice(0, queryIndex);
-							if (pathname !== '/examples/react') return next();
-							response.writeHead(308, { Location: `/examples/react/${queryIndex < 0 ? '' : url.slice(queryIndex)}` });
+							if (pathname !== '/examples/react' && pathname !== '/examples/nextjs') return next();
+							response.writeHead(308, { Location: `${pathname}/${queryIndex < 0 ? '' : url.slice(queryIndex)}` });
 							response.end();
 						});
 					},
