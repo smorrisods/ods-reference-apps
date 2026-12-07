@@ -22,7 +22,7 @@ export default function App() {
 
 			const result: ProgramsResponse = await response.json();
 			if (!signal?.aborted) {
-				setPrograms(result.programs);
+				setPrograms(result.items);
 				setStatus('loaded');
 			}
 		} catch {
@@ -54,7 +54,7 @@ export default function App() {
 					{programs.map((program) => (
 						<li key={program.id}>
 							<h2>{program.name}</h2>
-							<p>{program.description}</p>
+							<p>{program.summary}</p>
 						</li>
 					))}
 				</ul>

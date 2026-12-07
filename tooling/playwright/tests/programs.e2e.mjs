@@ -11,7 +11,7 @@ async function checkResponse(response) {
 	expect(response.status()).toBe(200);
 	expect(response.fromServiceWorker()).toBe(true);
 	const body = await response.json();
-	expect(body.programs.map((program) => program.id)).toEqual(ids);
+	expect(body.items.map((program) => program.id)).toEqual(ids);
 }
 
 test('loads and refreshes programs through the browser mock worker', async ({ page, request }) => {

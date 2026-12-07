@@ -2,39 +2,395 @@ openapi: 3.1.0
 info:
   title: Trillium Community Centre API
   version: 0.1.0
+  description: |
+    A fictional community-centre API. Donations are simulated. Payment details are
+    transient, must never be persisted or logged, and must not contain real card data.
+    Localised response strings are selected by X-Locale; both English and French
+    slugs are returned for programs and identify resources, not response language.
+    Cacheable responses that vary by locale must include X-Locale in Vary.
 paths:
   /programs:
     get:
       operationId: listPrograms
-      summary: List community-centre programs
+      summary: Search community-centre programs
+      description: |
+        Results default to recommended order, with smaller editorial ranks first.
+        The featured filter returns at most one editor-selected program. When used
+        without other filters and with default pagination, an empty result means no
+        featured program is selected.
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - { name: q, in: query, schema: { type: string }, description: Search keywords. }
+        - { name: category, in: query, schema: { type: string }, description: Category identifier. }
+        - { name: audience, in: query, schema: { type: string }, description: Audience identifier. }
+        - { name: day, in: query, schema: { $ref: '#/components/schemas/Day' } }
+        - { name: location, in: query, schema: { type: string }, description: Location identifier. }
+        - { name: cost, in: query, schema: { type: string, enum: [free, paid] } }
+        - { name: availability, in: query, schema: { $ref: '#/components/schemas/Availability' } }
+        - {
+            name: featured,
+            in: query,
+            schema: { type: boolean, enum: [true] },
+            description: Select the home page feature.,
+          }
+        - { name: sort, in: query, schema: { type: string, enum: [recommended, popular], default: recommended } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, default: 15 } }
       responses:
         '200':
-          description: The available community-centre programs.
+          description: Matching programs, total count and filter facets.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgramSearchResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /programs/{slug}:
+    get:
+      operationId: getProgram
+      summary: Get a program by its English or French slug
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string, minLength: 1 } }
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: The requested program, with strings in the selected locale.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Program' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List program categories
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Categories, including the editor-selected home page choices.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
           content:
             application/json:
               schema:
                 type: object
-                required:
-                  - programs
+                required: [items]
                 properties:
-                  programs:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Program'
+                  items: { type: array, items: { $ref: '#/components/schemas/Category' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /locations:
+    get:
+      operationId: listLocations
+      summary: List community-centre locations
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Locations with localised names, addresses and accessibility information.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Location' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /notices:
+    get:
+      operationId: listNotices
+      summary: List active notices
+      description: Notices are manually activated; at most one active notice may be critical.
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Active notices.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Notice' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /donation-options:
+    get:
+      operationId: getDonationOptions
+      summary: Get configured donation choices
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Localised choices and suggested whole-dollar amounts in CAD.
+          headers: { Vary: { $ref: '#/components/headers/LocaleVary' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DonationOptions' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /donations:
+    post:
+      operationId: createDonation
+      summary: Submit a simulated donation
+      description: |
+        Never send real payment data. Only 4242 4242 4242 4242 (success) and
+        4000 0000 0000 0000 (simulated decline) are accepted as test cards.
+        Spaces in card numbers may be omitted. The decline card is accepted
+        without a Luhn check. Payment details are transient and must never be
+        persisted, logged, or echoed in any response, including errors.
+        A valid unexpired expiry and security code are required.
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DonationRequest' }
+      responses:
+        '201':
+          description: Simulated donation confirmation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DonationConfirmation' }
+        '400':
+          description: Invalid fields or simulated payment decline.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/DonationProblem' }
 components:
+  parameters:
+    Locale:
+      name: X-Locale
+      in: header
+      description: Response language; defaults to English when omitted. Unsupported values return 400.
+      schema: { type: string, enum: [en, fr], default: en }
+  headers:
+    LocaleVary:
+      description: Cacheable responses that vary by locale include X-Locale, alongside any other Vary values.
+      schema: { type: string, example: X-Locale }
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Resource not found.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    Slugs:
+      type: object
+      required: [en, fr]
+      properties:
+        en: { type: string, minLength: 1 }
+        fr: { type: string, minLength: 1 }
+    Day:
+      type: string
+      enum: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+    Availability:
+      type: string
+      enum: [registration-open, drop-in, waitlist]
+    Schedule:
+      type: object
+      required: [days, description]
+      properties:
+        days: { type: array, items: { $ref: '#/components/schemas/Day' } }
+        description: { type: string, description: Localised schedule text. }
+    DetailSection:
+      type: object
+      required: [heading, content]
+      properties:
+        heading: { type: string }
+        content: { type: string, description: Localised Markdown content. }
     Program:
       type: object
       required:
-        - id
-        - name
-        - description
+        [
+          id,
+          name,
+          slugs,
+          summary,
+          categoryId,
+          audience,
+          schedules,
+          locationId,
+          availability,
+          cost,
+          details,
+          recommendedRank,
+          popularRank,
+          featured,
+        ]
       properties:
-        id:
+        id: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, description: Name in the selected locale. }
+        slugs: { $ref: '#/components/schemas/Slugs' }
+        summary: { type: string, description: Summary in the selected locale. }
+        categoryId: { type: string }
+        audience: { type: array, items: { type: string }, description: Audience identifiers. }
+        schedules: { type: array, items: { $ref: '#/components/schemas/Schedule' } }
+        locationId: { type: string }
+        availability: { $ref: '#/components/schemas/Availability' }
+        spacesRemaining: { type: integer, minimum: 0 }
+        cost: { type: number, minimum: 0, description: Cost in Canadian dollars. }
+        details:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/DetailSection' },
+            description: Ordered localised detail sections.,
+          }
+        recommendedRank: { type: integer, description: Editor-set rank; lower values appear first. }
+        popularRank: { type: integer, description: Editor-set rank; lower values appear first. }
+        featured: { type: boolean, description: Editor-selected home page feature. }
+    FacetOption:
+      type: object
+      required: [value, label, count]
+      properties:
+        value: { type: string }
+        label: { type: string, description: Label in the selected locale. }
+        count: { type: integer, minimum: 0 }
+    ProgramFacets:
+      type: object
+      required: [categories, audiences, days, locations, costs, availability]
+      properties:
+        categories: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+        audiences: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+        days: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+        locations: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+        costs: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+        availability: { type: array, items: { $ref: '#/components/schemas/FacetOption' } }
+    ProgramSearchResult:
+      type: object
+      required: [items, total, facets]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Program' } }
+        total: { type: integer, minimum: 0 }
+        facets: { $ref: '#/components/schemas/ProgramFacets' }
+    Category:
+      type: object
+      required: [id, name, showOnHome]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Name in the selected locale. }
+        showOnHome: { type: boolean }
+    Location:
+      type: object
+      required: [id, name, address, accessibility]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Name in the selected locale. }
+        address: { type: string, description: Address in the selected locale. }
+        accessibility: { type: string, description: Accessibility information in the selected locale. }
+    Notice:
+      type: object
+      required: [id, severity, title, content]
+      properties:
+        id: { type: string }
+        severity: { type: string, enum: [critical, information] }
+        title: { type: string }
+        content: { type: string }
+    Choice:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string, description: Label in the selected locale. }
+    DonationOptions:
+      type: object
+      required: [amountPresetsCad, frequencies, spendingPreferences, howHeard]
+      properties:
+        amountPresetsCad:
+          { type: array, items: { type: integer, minimum: 1 }, description: 'Suggestions, not a whitelist.' }
+        frequencies: { type: array, items: { $ref: '#/components/schemas/FrequencyChoice' } }
+        spendingPreferences: { type: array, items: { $ref: '#/components/schemas/Choice' } }
+        howHeard: { type: array, items: { $ref: '#/components/schemas/Choice' } }
+    FrequencyChoice:
+      type: object
+      required: [value, label]
+      properties:
+        value: { $ref: '#/components/schemas/Frequency' }
+        label: { type: string }
+    Frequency:
+      type: string
+      enum: [one-time, monthly]
+    DonationRequest:
+      type: object
+      required: [amountCad, frequency, spendingPreference, contact, payment]
+      properties:
+        amountCad: { type: integer, minimum: 1, description: Positive whole Canadian dollars; presets are optional. }
+        frequency: { $ref: '#/components/schemas/Frequency' }
+        spendingPreference: { type: string, description: Value from donation options. }
+        howHeard: { type: string, description: Optional value from donation options. }
+        contact:
+          type: object
+          required: [firstName, email]
+          properties:
+            firstName: { type: string, minLength: 1 }
+            lastName: { type: string }
+            email: { type: string, format: email }
+            phone: { type: string }
+            phoneExtension: { type: string }
+        payment:
+          type: object
+          required: [nameOnCard, cardNumber, expiryMonth, expiryYear, securityCode]
+          description: Transient test payment data; never persist or log.
+          properties:
+            nameOnCard: { type: string, minLength: 1 }
+            cardNumber:
+              type: string
+              pattern: '^(?:[0-9]{16}|[0-9]{4}(?: [0-9]{4}){3})$'
+              description: Only the two documented test card numbers are accepted.
+            expiryMonth: { type: integer, minimum: 1, maximum: 12 }
+            expiryYear:
+              {
+                type: integer,
+                minimum: 1000,
+                maximum: 9999,
+                description: Four-digit year; the expiry must not be in the past.,
+              }
+            securityCode: { type: string, pattern: '^[0-9]{3,4}$' }
+        hideName: { type: boolean, description: Do not display the donor name publicly. }
+        emailUpdates: { type: boolean, description: Opt in to occasional email updates. }
+    DonationConfirmation:
+      type: object
+      required: [confirmationNumber, date]
+      properties:
+        confirmationNumber: { type: string }
+        date: { type: string, format: date-time }
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+    FieldError:
+      type: object
+      required: [field, code]
+      properties:
+        field: { type: string, description: Dot-separated request body field path or X-Locale for the request header. }
+        code:
           type: string
-          minLength: 1
-        name:
-          type: string
-          minLength: 1
-        description:
-          type: string
+          enum: [required, invalid_format, invalid_value, invalid_choice, expired, not_a_test_card, payment_declined]
+    DonationProblem:
+      description: |
+        For required fields, use required when missing. Use invalid_format for
+        malformed email, card number or security code; invalid_value for
+        an invalid amount or expiry; invalid_choice for unknown frequency,
+        spending preference or how-heard values; expired for a past expiry;
+        not_a_test_card for any other card number; and payment_declined for
+        the documented decline card. Field paths identify the affected request
+        field; payment_declined and not_a_test_card refer to payment.cardNumber.
+        Use invalid_choice with field X-Locale for an unsupported locale header.
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors: { type: array, minItems: 1, items: { $ref: '#/components/schemas/FieldError' } }

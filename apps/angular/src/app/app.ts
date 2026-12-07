@@ -36,7 +36,7 @@ export class App implements OnInit, OnDestroy {
 			if (!response.ok) throw new Error(`Program request failed with status ${response.status}`);
 			const result: ProgramsResponse = await response.json();
 			if (!signal.aborted) {
-				this.programs.set(result.programs);
+				this.programs.set(result.items);
 				this.status.set('loaded');
 			}
 		} catch {
