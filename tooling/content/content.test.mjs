@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { validateContent } from './validate.mjs';
+import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
 
 const sample = JSON.parse(await readFile(new URL('../../content/data.json', import.meta.url), 'utf8'));
 
@@ -97,4 +98,10 @@ test('rejects malformed or incomplete datasets instead of falling back', () => {
 	const content = structuredClone(sample);
 	delete content.programs;
 	expectError(content, "/: must have required property 'programs'");
+});
+
+test('mock build refuses invalid source content', () => {
+	const content = structuredClone(sample);
+	content.home.featuredProgramId = 'missing-program';
+	assert.throws(() => createContentModule(content), /Refusing to build mock API with invalid shared content/);
 });

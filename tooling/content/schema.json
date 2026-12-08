@@ -2,7 +2,7 @@
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"additionalProperties": false,
-	"required": ["pageCopy", "home", "categories", "locations", "programs", "notices", "donationOptions"],
+	"required": ["pageCopy", "home", "filters", "categories", "locations", "programs", "notices", "donationOptions"],
 	"properties": {
 		"pageCopy": {
 			"type": "object",
@@ -16,6 +16,59 @@
 			"properties": {
 				"featuredProgramId": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
 				"categoryIds": { "type": "array", "items": { "$ref": "#/definitions/text" }, "uniqueItems": true }
+			}
+		},
+		"filters": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["audiences", "days", "costs", "availability"],
+			"properties": {
+				"audiences": { "type": "array", "items": { "$ref": "#/definitions/choice" } },
+				"days": {
+					"type": "array",
+					"items": {
+						"allOf": [
+							{ "$ref": "#/definitions/choice" },
+							{
+								"type": "object",
+								"properties": {
+									"value": {
+										"type": "string",
+										"enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+									}
+								}
+							}
+						]
+					}
+				},
+				"costs": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 2,
+					"items": {
+						"allOf": [
+							{ "$ref": "#/definitions/choice" },
+							{ "type": "object", "properties": { "value": { "type": "string", "enum": ["free", "paid"] } } }
+						]
+					}
+				},
+				"availability": {
+					"type": "array",
+					"items": {
+						"allOf": [
+							{ "$ref": "#/definitions/choice" },
+							{
+								"type": "object",
+								"properties": {
+									"value": {
+										"type": "string",
+										"enum": ["registration-open", "drop-in", "waitlist"]
+									}
+								}
+							}
+						]
+					}
+				}
 			}
 		},
 		"categories": { "type": "array", "items": { "$ref": "#/definitions/category" } },

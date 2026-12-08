@@ -23,9 +23,27 @@ export function validateContent(content) {
 	}
 
 	const slugs = new Map();
+	const filterValues = Object.fromEntries(
+		Object.entries(content.filters).map(([name, choices]) => [name, new Set(choices.map(({ value }) => value))]),
+	);
 	for (const [index, program] of content.programs.entries()) {
 		if (!ids.categories.has(program.categoryId)) errors.push(`/programs/${index}/categoryId: unknown category`);
 		if (!ids.locations.has(program.locationId)) errors.push(`/programs/${index}/locationId: unknown location`);
+		for (const audience of program.audience) {
+			if (!filterValues.audiences.has(audience)) {
+				errors.push(`/programs/${index}/audience: unknown audience ${audience}`);
+			}
+		}
+		for (const [scheduleIndex, schedule] of program.schedules.entries()) {
+			for (const day of schedule.days) {
+				if (!filterValues.days.has(day)) {
+					errors.push(`/programs/${index}/schedules/${scheduleIndex}/days: unknown day ${day}`);
+				}
+			}
+		}
+		if (!filterValues.availability.has(program.availability)) {
+			errors.push(`/programs/${index}/availability: unknown availability ${program.availability}`);
+		}
 		for (const locale of ['en', 'fr']) {
 			const slug = program.slugs[locale];
 			if (slugs.has(slug) && slugs.get(slug) !== index) {
@@ -44,6 +62,13 @@ export function validateContent(content) {
 	}
 	if (content.notices.filter(({ active, severity }) => active && severity === 'critical').length > 1) {
 		errors.push('/notices: at most one active critical notice is allowed');
+	}
+	for (const collection of ['audiences', 'days', 'costs', 'availability']) {
+		const values = new Set();
+		for (const [index, choice] of content.filters[collection].entries()) {
+			if (values.has(choice.value)) errors.push(`/filters/${collection}/${index}/value: duplicate choice`);
+			values.add(choice.value);
+		}
 	}
 	for (const collection of ['frequencies', 'spendingPreferences', 'howHeard']) {
 		const values = new Set();

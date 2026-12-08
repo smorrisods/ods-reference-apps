@@ -22,14 +22,36 @@ test('GET /programs returns the contract-shaped sample programs', async () => {
 	assert.equal(result.items[0].summary, 'An illustrative program offered by the community centre.');
 	assert.equal(result.items[0].cost, 0);
 	assert.equal(Object.hasOwn(result.items[0], 'costCad'), false);
-	assert.deepEqual(result.facets, {
-		categories: [{ value: 'community', label: 'Community activities', count: 3 }],
-		audiences: [{ value: 'all-ages', label: 'All ages', count: 3 }],
-		days: [],
-		locations: [{ value: 'main-centre', label: 'Trillium Community Centre', count: 3 }],
-		costs: [{ value: 'free', label: 'Free', count: 3 }],
-		availability: [{ value: 'registration-open', label: 'Registration open', count: 3 }],
-	});
+	assert.deepEqual(result.facets.categories, [{ value: 'community', label: 'Community activities', count: 3 }]);
+	assert.deepEqual(result.facets.audiences, [{ value: 'all-ages', label: 'All ages', count: 3 }]);
+	assert.deepEqual(result.facets.locations, [{ value: 'main-centre', label: 'Trillium Community Centre', count: 3 }]);
+	assert.deepEqual(
+		result.facets.days.map(({ value, count }) => [value, count]),
+		[
+			['monday', 0],
+			['tuesday', 0],
+			['wednesday', 0],
+			['thursday', 0],
+			['friday', 0],
+			['saturday', 0],
+			['sunday', 0],
+		],
+	);
+	assert.deepEqual(
+		result.facets.costs.map(({ value, count }) => [value, count]),
+		[
+			['free', 3],
+			['paid', 0],
+		],
+	);
+	assert.deepEqual(
+		result.facets.availability.map(({ value, count }) => [value, count]),
+		[
+			['registration-open', 3],
+			['drop-in', 0],
+			['waitlist', 0],
+		],
+	);
 });
 
 test('GET routes return localised contract examples and reject unsupported locales', async () => {
@@ -62,7 +84,81 @@ test('GET routes return localised contract examples and reject unsupported local
 
 	const missingProgram = await fetch('http://localhost/programs/not-a-program');
 	assert.equal(missingProgram.status, 404);
+	assert.equal(missingProgram.headers.get('vary'), 'X-Locale');
 	assert.equal((await missingProgram.json()).status, 404);
+
+	const invalidFrenchRequest = await fetch('http://localhost/programs?sort=unknown', {
+		headers: { 'X-Locale': 'fr' },
+	});
+	assert.equal(invalidFrenchRequest.status, 400);
+	assert.equal(invalidFrenchRequest.headers.get('vary'), 'X-Locale');
+	assert.equal((await invalidFrenchRequest.json()).title, 'Requête non valide');
+});
+
+test('GET routes project the shared content source', async () => {
+	const categories = await fetch('http://localhost/categories');
+	assert.deepEqual(await categories.json(), {
+		items: [{ id: 'community', name: 'Community activities', showOnHome: true }],
+	});
+
+	const locations = await fetch('http://localhost/locations');
+	assert.deepEqual(await locations.json(), {
+		items: [
+			{
+				id: 'main-centre',
+				name: 'Trillium Community Centre',
+				address: '100 Example Street, Toronto, ON',
+				accessibility: 'Step-free entrance and accessible washrooms.',
+			},
+		],
+	});
+
+	const notices = await fetch('http://localhost/notices');
+	assert.deepEqual(await notices.json(), {
+		items: [
+			{
+				id: 'sample-notice',
+				severity: 'information',
+				title: 'Welcome to the community centre',
+				content: 'This is a fictional notice for the API diagnostics demo.',
+			},
+		],
+	});
+});
+
+test('GET /programs filters and sorts content before pagination and counts facets before pagination', async () => {
+	for (const [query, expected] of [
+		['q=ILLUSTRATIVE', ['sample-program']],
+		[
+			'category=community&audience=all-ages&location=main-centre&cost=free',
+			['sample-program', 'sample-program-2', 'sample-program-3'],
+		],
+		['cost=paid', []],
+		['featured=true', ['sample-program']],
+	]) {
+		const response = await fetch(`http://localhost/programs?${query}`);
+		assert.equal(response.status, 200, query);
+		assert.deepEqual(
+			(await response.json()).items.map(({ id }) => id),
+			expected,
+			query,
+		);
+	}
+
+	const paginated = await fetch('http://localhost/programs?sort=popular&page=2&pageSize=2');
+	const page = await paginated.json();
+	assert.deepEqual(
+		page.items.map(({ id }) => id),
+		['sample-program-3'],
+	);
+	assert.equal(page.total, 3);
+	assert.equal(page.facets.categories[0].count, 3);
+
+	for (const query of ['page=0', 'pageSize=1.5', 'sort=unknown', 'cost=unknown', 'day=Funday']) {
+		const response = await fetch(`http://localhost/programs?${query}`);
+		assert.equal(response.status, 400, query);
+		assert.equal((await response.json()).status, 400, query);
+	}
 });
 
 function donation(cardNumber) {
