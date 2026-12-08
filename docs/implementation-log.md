@@ -223,3 +223,19 @@ The first root command attempt used Corepack for the outer command while a diffe
 **User verification:** With the pinned Node and pnpm versions installed, run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e`; expect all to pass. Browser tests require Playwright Chromium and free loopback ports 4181–4183. After editing the contract, run `pnpm --filter @ods-reference/api generate:types`, then `pnpm --filter @ods-reference/api lint` and `pnpm --filter @ods-reference/api test:unit`.
 
 **Limitations:** The contract and client are not a server and do not enforce runtime validation. Only the default English program-list proof is mocked; search, filters, locale handling, featured selection and all other endpoints, including donation simulation, remain unimplemented. Bilingual content, featured-program and critical-notice uniqueness, Sveltia content, diagnostic pages and full apps are later work. Phone format is not specified. Existing boundaries permit API type imports but not runtime client imports in app source. Tests do not establish hosted Pages behaviour. Builds and browser tests replace ignored app and service outputs, Next.js `.next`, and their own ignored reports; API builds now check rather than regenerate tracked types.
+
+## Architecture decision records
+
+**Scope and decisions:** Record the approved architectural extensions to [DS-2954](https://ontariodotca.atlassian.net/browse/DS-2954) and the API locale decision in [shared content and response locale](./adr/0001-shared-content-and-locale.md), [shared browser behaviour suite](./adr/0002-shared-browser-behaviour-suite.md), and [production browser mock and static Pages delivery](./adr/0003-production-mock-and-pages.md). These records distinguish implemented work from the planned CMS, content validation, full mock endpoints and diagnostic pages. They also record the user's confirmation of an earlier hosted Pages demo without implying that the later API foundation revision was deployed.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm exec prettier --check docs/implementation-log.md docs/adr/*.md` and `git diff --check` passed; the three linked ADR files exist.
+
+**Limitations:** ADRs document decisions, not implementation or deployment. Shared-content boundaries and app adoption of the runtime API client remain to be resolved.
+
+## Shared content assets
+
+**Scope and decisions:** Extend the proposed [shared content ADR](./adr/0001-shared-content-and-locale.md) to cover Sveltia-managed shared assets, included separately in each app build with app-specific base paths. App-specific framework and ODS assets remain outside this shared source.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm exec prettier --check docs/adr/0001-shared-content-and-locale.md docs/implementation-log.md` and `git diff --check` passed.
+
+**Limitations:** Asset management, build integration and validation remain unimplemented; accessibility, licensing and validation rules remain to be determined.
