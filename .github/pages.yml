@@ -1,0 +1,10 @@
+name: Deploy Feature Branch to Pages
+
+on:
+  workflow_dispatch:
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Select a feature branch in the 'Use workflow from' dropdown to deploy."
