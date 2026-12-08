@@ -5,19 +5,34 @@
 This repository is a monorepo for the Ontario Design System reference apps: one small, fictional community centre service (the Trillium Community Centre) built in React, Next.js and Angular.
 
 - `apps/`: the framework implementations (React, Next.js and Angular).
-- `services/`: supporting services shared by the apps.
+- `services/`: the independently owned OpenAPI contract and shared MSW mock API.
+- `examples/playwright/`: a reserved directory, not a package or test runner.
 - `tooling/`: shared tooling and configuration.
 - `docs/`: repository documentation.
 
-The workspace has not been scaffolded yet, so some of these directories are placeholders.
+The five private workspace packages are `@ods-reference/react` in `apps/react`, `@ods-reference/nextjs` in `apps/nextjs`, `@ods-reference/angular` in `apps/angular`, `@ods-reference/api` in `services/api`, and `@ods-reference/mock-api` in `services/mock-api`. The three apps are framework-specific proof apps. The API package defines `GET /programs` in `services/api/openapi.yaml` and generates TypeScript types; it is not a running server. The mock API package provides shared MSW handlers and browser/Node entry points.
 
 ## Build, Test, and Development Commands
 
-Use the Node version defined in `.nvmrc`. Add package-manager, build and test commands here as the workspace is scaffolded.
+Use Node `24.22.3` from `.nvmrc` and pnpm `11.25.0` from the root `packageManager` field; supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands, including that the pnpm executable on `PATH` is version `11.25.0` for nested scripts. Install with `pnpm install --frozen-lockfile`.
+
+The optional development container reads those version pins and isolates its dependency directories from the host; see `.devcontainer/README.md` for setup and limitations.
+
+Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in all five packages. The API package generates and type-checks its OpenAPI types; the mock API package builds and tests its MSW handlers; each app provides `dev`, `lint`, `test:unit` and `build` commands. Run focused checks with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+
+Run `pnpm demo` to build the React, Next.js and Angular static production apps and preview them on `127.0.0.1:4175` or `localhost:4175` at `/examples/react/`, `/examples/nextjs/` and `/examples/angular/`. Their slashless URLs redirect to their directory URLs. Ctrl+C stops the preview. The command replaces the apps' build outputs and Next.js's `.next` build; it serves temporary copies and fails if the port is occupied. `pnpm test:demo` checks the preview and runs as part of root `pnpm test:unit`.
+
+Run `pnpm release:preview` to dry-run a repository-wide semantic-release version and notes for remote `main`; see the [README](./README.md#workspace) for feature-branch previews and remote permission requirements. No publishing or release automation is configured.
+
+The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. All three apps register `@ods-reference/mock-api/browser` in development and production builds and use `@ods-reference/mock-api/testing` in Node tests. Pass `--base=/examples/react/` to React's `build`, `--base=/examples/nextjs` to Next.js's `build`, or `--base-href=/examples/angular/` to Angular's `build`. Angular's supported build wrapper accepts only the optional `--base-href`; it rebases ODS assets after the Angular build. Next.js's build is a webpack static export, not a `next start` server. Deployments need separate origins or non-overlapping paths because browser service-worker registrations persist. React and Next.js copy ODS runtime assets into their ignored `public/assets/` directories; Angular copies its ODS assets through the CLI build configuration. All three builds adjust ODS 9.2.2 asset paths; other ODS components and hosting configurations remain unverified. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
+
+Root lint also runs `pnpm lint:tags` to validate and count ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. The formats and scan scope are documented in `CONTRIBUTING.md`.
 
 ## Coding Style & Naming Conventions
 
 Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, width `2`, single quotes, semicolons, trailing commas, and `printWidth: 120`. Follow existing patterns in nearby files. Use BEM naming for SCSS classes. Keep changes narrow in scope and update the README or docs when behaviour changes.
+
+Root `pnpm lint` checks formatting and CSS/SCSS rules with `pnpm format:check` and `pnpm lint:styles`. Stylelint accepts kebab-case and BEM class names but does not check relationships between blocks and elements. Run `pnpm format` to apply formatting, `pnpm test:format` to test Angular template formatting, or `pnpm test:styles` to test the Stylelint configuration. Generated files and dependencies are excluded; template inline styles and stylesheet import boundaries are not checked.
 
 - **Spelling:** Use Canadian spelling for anything that does not require American spelling, including UI strings, variables, and comments. Examples: `colour`, `centre`, `behaviour`.
 - **Markdown wrapping:** Do not hard-wrap markdown files (repo docs, PR descriptions, and GitHub issues) &mdash; write each paragraph or list item as a single long line and let the renderer soft-wrap it. Code comments and commit message bodies should still be wrapped (keep commit body lines under 100 characters, per below).
@@ -27,6 +42,8 @@ Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, 
 ### Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and every commit has a subject and a body. These rules are the same as the ones in [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages), which has a worked example.
+
+The Husky `commit-msg` hook uses the ODS conventional commitlint preset. It permits a missing body and does not enforce all repository writing conventions; use `pnpm lint:commit --edit <message-file>` for a manual check and `pnpm test:commitlint` to test the configuration. CI enforcement is not yet configured.
 
 **Subject:**
 
@@ -55,6 +72,8 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and 
 Open PRs against `main`.
 
 - **PR title format:** `DS-1234: Concise subject`. If there is no Jira issue then omit this part and just start the PR title with a capital letter.
-- **PR labels:** add labels before requesting review. Every PR must include at least one type label and one impacted app/area label. Add other applicable labels (for example priority).
-- **PR description:** include a clear summary, outlining the changes within the PR, the motivation for the change, and any relevant context.
+- **PR labels:** add labels before requesting review. Every PR must include at least one type label and all affected app/area labels. Add other applicable labels (for example priority).
+- **PR description:** complete the pull request template with a summary, motivation, relevant context and checks with their results, or explain what was not run and why.
 - **Spelling in PR content:** use Canadian spelling in PR titles, descriptions, comments, docs, and code unless US spelling is required by an external API, third-party contract, or fixed identifier.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md#pull-requests) for the complete pull request guidance.

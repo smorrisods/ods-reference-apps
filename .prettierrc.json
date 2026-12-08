@@ -9,5 +9,11 @@
 	"singleQuote": true,
 	"tabWidth": 2,
 	"trailingComma": "all",
-	"useTabs": true
+	"useTabs": true,
+	"overrides": [
+		{
+			"files": "apps/angular/src/**/*.html",
+			"options": { "parser": "angular" }
+		}
+	]
 }

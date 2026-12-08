@@ -1,0 +1,10 @@
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"paths": {
+			"@app-angular/*": ["../angular/src/*"],
+			"@api-internal/*": ["../../services/api/src/*"],
+			"@ods-reference/api/undeclared": ["../../services/api/src/public/index"]
+		}
+	}
+}

@@ -1,0 +1,39 @@
+{
+	"name": "Ontario Design System reference apps",
+	"image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+	"features": {
+		"ghcr.io/devcontainers/features/node:2": {}
+	},
+	"remoteUser": "vscode",
+	"workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/ods-reference-apps,type=bind",
+	"workspaceFolder": "/workspaces/ods-reference-apps",
+	"remoteEnv": {
+		"PNPM_CONFIG_STORE_DIR": "/workspaces/ods-reference-apps/.pnpm-store"
+	},
+	"mounts": [
+		"source=ods-reference-${devcontainerId}-root,target=/workspaces/ods-reference-apps/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-react,target=/workspaces/ods-reference-apps/apps/react/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-nextjs,target=/workspaces/ods-reference-apps/apps/nextjs/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-angular,target=/workspaces/ods-reference-apps/apps/angular/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-api,target=/workspaces/ods-reference-apps/services/api/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-mock-api,target=/workspaces/ods-reference-apps/services/mock-api/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-store,target=/workspaces/ods-reference-apps/.pnpm-store,type=volume,volume-nocopy"
+	],
+	"forwardPorts": [3000, 4200, 5173],
+	"portsAttributes": {
+		"3000": { "label": "Next.js" },
+		"4200": { "label": "Angular" },
+		"5173": { "label": "React" }
+	},
+	"postCreateCommand": "bash .devcontainer/post-create.sh",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"dbaeumer.vscode-eslint",
+				"esbenp.prettier-vscode",
+				"angular.ng-template",
+				"editorconfig.editorconfig"
+			]
+		}
+	}
+}
