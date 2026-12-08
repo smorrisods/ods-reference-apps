@@ -1,0 +1,117 @@
+{
+	"pageCopy": {},
+	"home": {
+		"featuredProgramId": "sample-program",
+		"categoryIds": ["community"]
+	},
+	"categories": [
+		{
+			"id": "community",
+			"name": { "en": "Community activities", "fr": "Activités communautaires" }
+		}
+	],
+	"locations": [
+		{
+			"id": "main-centre",
+			"name": { "en": "Trillium Community Centre", "fr": "Centre communautaire Trillium" },
+			"address": { "en": "100 Example Street, Toronto, ON", "fr": "100, rue Exemple, Toronto (Ontario)" },
+			"accessibility": {
+				"en": "Step-free entrance and accessible washrooms.",
+				"fr": "Entrée sans marches et toilettes accessibles."
+			}
+		}
+	],
+	"programs": [
+		{
+			"id": "sample-program",
+			"name": { "en": "Sample program", "fr": "Programme exemple" },
+			"slugs": { "en": "sample-program", "fr": "programme-exemple" },
+			"summary": {
+				"en": "An illustrative program offered by the community centre.",
+				"fr": "Un programme fictif offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"audience": ["all-ages"],
+			"schedules": [],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [],
+			"recommendedRank": 1,
+			"popularRank": 1
+		},
+		{
+			"id": "sample-program-2",
+			"name": { "en": "Sample program 2", "fr": "Programme exemple 2" },
+			"slugs": { "en": "sample-program-2", "fr": "programme-exemple-2" },
+			"summary": {
+				"en": "A second example program offered by the community centre.",
+				"fr": "Un deuxième programme exemple offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"audience": ["all-ages"],
+			"schedules": [],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [],
+			"recommendedRank": 2,
+			"popularRank": 2
+		},
+		{
+			"id": "sample-program-3",
+			"name": { "en": "Sample program 3", "fr": "Programme exemple 3" },
+			"slugs": { "en": "sample-program-3", "fr": "programme-exemple-3" },
+			"summary": {
+				"en": "A third example program offered by the community centre.",
+				"fr": "Un troisième programme exemple offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"audience": ["all-ages"],
+			"schedules": [],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [],
+			"recommendedRank": 3,
+			"popularRank": 3
+		}
+	],
+	"notices": [
+		{
+			"id": "sample-notice",
+			"active": true,
+			"severity": "information",
+			"title": { "en": "Welcome to the community centre", "fr": "Bienvenue au centre communautaire" },
+			"content": {
+				"en": "This is a fictional notice for the API diagnostics demo.",
+				"fr": "Cet avis fictif est présenté dans la démonstration de diagnostic de l’API."
+			}
+		}
+	],
+	"donationOptions": {
+		"amountPresets": [10, 25, 50],
+		"frequencies": [
+			{ "value": "one-time", "label": { "en": "One-time", "fr": "Un seul don" } },
+			{ "value": "monthly", "label": { "en": "Monthly", "fr": "Mensuel" } }
+		],
+		"spendingPreferences": [
+			{
+				"value": "general",
+				"label": { "en": "Where it is needed most", "fr": "Là où le besoin est le plus grand" }
+			},
+			{ "value": "programs", "label": { "en": "Community programs", "fr": "Programmes communautaires" } },
+			{ "value": "facilities", "label": { "en": "Centre facilities", "fr": "Installations du centre" } }
+		],
+		"howHeard": [
+			{ "value": "friend", "label": { "en": "Friend or family", "fr": "Ami ou membre de la famille" } },
+			{
+				"value": "website",
+				"label": { "en": "Community centre website", "fr": "Site Web du centre communautaire" }
+			}
+		]
+	}
+}

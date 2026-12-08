@@ -1,0 +1,166 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["pageCopy", "home", "categories", "locations", "programs", "notices", "donationOptions"],
+	"properties": {
+		"pageCopy": {
+			"type": "object",
+			"propertyNames": { "pattern": "\\S" },
+			"additionalProperties": { "$ref": "#/definitions/localised" }
+		},
+		"home": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["featuredProgramId", "categoryIds"],
+			"properties": {
+				"featuredProgramId": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
+				"categoryIds": { "type": "array", "items": { "$ref": "#/definitions/text" }, "uniqueItems": true }
+			}
+		},
+		"categories": { "type": "array", "items": { "$ref": "#/definitions/category" } },
+		"locations": { "type": "array", "items": { "$ref": "#/definitions/location" } },
+		"programs": { "type": "array", "items": { "$ref": "#/definitions/program" } },
+		"notices": { "type": "array", "items": { "$ref": "#/definitions/notice" } },
+		"donationOptions": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["amountPresets", "frequencies", "spendingPreferences", "howHeard"],
+			"properties": {
+				"amountPresets": {
+					"type": "array",
+					"items": { "type": "integer", "minimum": 1 }
+				},
+				"frequencies": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 2,
+					"items": { "$ref": "#/definitions/frequency" }
+				},
+				"spendingPreferences": { "type": "array", "items": { "$ref": "#/definitions/choice" } },
+				"howHeard": { "type": "array", "items": { "$ref": "#/definitions/choice" } }
+			}
+		}
+	},
+	"definitions": {
+		"text": { "type": "string", "pattern": "\\S" },
+		"localised": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["en", "fr"],
+			"properties": {
+				"en": { "$ref": "#/definitions/text" },
+				"fr": { "$ref": "#/definitions/text" }
+			}
+		},
+		"category": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "name"],
+			"properties": {
+				"id": { "$ref": "#/definitions/text" },
+				"name": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"location": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "name", "address", "accessibility"],
+			"properties": {
+				"id": { "$ref": "#/definitions/text" },
+				"name": { "$ref": "#/definitions/localised" },
+				"address": { "$ref": "#/definitions/localised" },
+				"accessibility": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"schedule": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["days", "description"],
+			"properties": {
+				"days": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+					}
+				},
+				"description": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"detail": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["heading", "content"],
+			"properties": {
+				"heading": { "$ref": "#/definitions/localised" },
+				"content": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"program": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"id",
+				"name",
+				"slugs",
+				"summary",
+				"categoryId",
+				"audience",
+				"schedules",
+				"locationId",
+				"availability",
+				"cost",
+				"details",
+				"recommendedRank",
+				"popularRank"
+			],
+			"properties": {
+				"id": { "$ref": "#/definitions/text" },
+				"name": { "$ref": "#/definitions/localised" },
+				"slugs": { "$ref": "#/definitions/localised" },
+				"summary": { "$ref": "#/definitions/localised" },
+				"categoryId": { "$ref": "#/definitions/text" },
+				"audience": { "type": "array", "items": { "$ref": "#/definitions/text" } },
+				"schedules": { "type": "array", "items": { "$ref": "#/definitions/schedule" } },
+				"locationId": { "$ref": "#/definitions/text" },
+				"availability": { "type": "string", "enum": ["registration-open", "drop-in", "waitlist"] },
+				"spacesRemaining": { "type": "integer", "minimum": 0 },
+				"cost": { "type": "number", "minimum": 0 },
+				"details": { "type": "array", "items": { "$ref": "#/definitions/detail" } },
+				"recommendedRank": { "type": "integer" },
+				"popularRank": { "type": "integer" }
+			}
+		},
+		"notice": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "active", "severity", "title", "content"],
+			"properties": {
+				"id": { "$ref": "#/definitions/text" },
+				"active": { "type": "boolean" },
+				"severity": { "type": "string", "enum": ["critical", "information"] },
+				"title": { "$ref": "#/definitions/localised" },
+				"content": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"choice": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["value", "label"],
+			"properties": {
+				"value": { "$ref": "#/definitions/text" },
+				"label": { "$ref": "#/definitions/localised" }
+			}
+		},
+		"frequency": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["value", "label"],
+			"properties": {
+				"value": { "type": "string", "enum": ["one-time", "monthly"] },
+				"label": { "$ref": "#/definitions/localised" }
+			}
+		}
+	}
+}

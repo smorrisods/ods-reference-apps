@@ -12,6 +12,8 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract and typed client with shared MSW examples for all contract operations. Each app includes an API diagnostics view that displays request summaries and mock responses, including bilingual sample strings and simulated donation success and decline. The API package is not a running server; program filters are illustrative only, translations are limited to sample content, and donations do not process or persist payment data. See the [API package README](./services/api/README.md).
 
+The provisional shared content source and its validation are in [`content/`](./content/README.md). Apps and MSW do not yet consume it, and Sveltia integration remains planned.
+
 ## Workspace
 
 Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by `packageManager` in [`package.json`](./package.json). The supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands; the pnpm executable on `PATH` must also be version `11.25.0` for nested workspace scripts. Install workspace dependencies with `pnpm install --frozen-lockfile`.
@@ -30,6 +32,8 @@ An optional [development container](./.devcontainer/README.md) provides the pinn
 | `tooling/playwright` | `@ods-reference/playwright` | Shared production browser smoke tests                            |
 
 `examples/playwright/` is reserved for future use and is not a workspace package or test runner.
+
+Run `pnpm lint:content` to validate the shared content and `pnpm test:content` to exercise its validator; these also run in root lint and unit tests respectively.
 
 Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in the five app and service packages. Root unit tests also include the Playwright tooling's target validation, but not its browser tests. The API package validates its contract, checks generated-type drift and type-checks its client; generate types explicitly after contract changes with `pnpm --filter @ods-reference/api generate:types`. The mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
 
