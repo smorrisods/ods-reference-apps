@@ -3,6 +3,7 @@
 import { OntarioButton } from '@ongov/ontario-design-system-component-library-react';
 import type { components, paths } from '@ods-reference/api';
 import { useEffect, useState } from 'react';
+import ApiDiagnostics from './ApiDiagnostics';
 
 type Program = components['schemas']['Program'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
@@ -10,6 +11,7 @@ type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['
 export default function App() {
 	const [programs, setPrograms] = useState<Program[]>([]);
 	const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+	const [showDiagnostics, setShowDiagnostics] = useState(false);
 
 	async function loadPrograms(signal?: AbortSignal) {
 		setStatus('loading');
@@ -41,23 +43,45 @@ export default function App() {
 
 	return (
 		<main>
-			<h1>Community programs</h1>
-			<OntarioButton type="primary" onClick={() => void loadPrograms()}>
-				Refresh programs
-			</OntarioButton>
+			<nav aria-label="Application views" className="app-navigation">
+				<button
+					type="button"
+					aria-current={!showDiagnostics ? 'page' : undefined}
+					onClick={() => setShowDiagnostics(false)}
+				>
+					Community programs
+				</button>
+				<button
+					type="button"
+					aria-current={showDiagnostics ? 'page' : undefined}
+					onClick={() => setShowDiagnostics(true)}
+				>
+					API diagnostics
+				</button>
+			</nav>
+			{showDiagnostics ? (
+				<ApiDiagnostics />
+			) : (
+				<>
+					<h1>Community programs</h1>
+					<OntarioButton type="primary" onClick={() => void loadPrograms()}>
+						Refresh programs
+					</OntarioButton>
 
-			{status === 'loading' && <p role="status">Loading programs...</p>}
-			{status === 'error' && <p role="alert">Unable to load programs. Try again.</p>}
-			{status === 'loaded' && programs.length === 0 && <p>No programs are available right now.</p>}
-			{status === 'loaded' && programs.length > 0 && (
-				<ul aria-label="Available programs">
-					{programs.map((program) => (
-						<li key={program.id}>
-							<h2>{program.name}</h2>
-							<p>{program.summary}</p>
-						</li>
-					))}
-				</ul>
+					{status === 'loading' && <p role="status">Loading programs...</p>}
+					{status === 'error' && <p role="alert">Unable to load programs. Try again.</p>}
+					{status === 'loaded' && programs.length === 0 && <p>No programs are available right now.</p>}
+					{status === 'loaded' && programs.length > 0 && (
+						<ul aria-label="Available programs">
+							{programs.map((program) => (
+								<li key={program.id}>
+									<h2>{program.name}</h2>
+									<p>{program.summary}</p>
+								</li>
+							))}
+						</ul>
+					)}
+				</>
 			)}
 		</main>
 	);

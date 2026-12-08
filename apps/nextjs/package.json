@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build:mock-api": "pnpm --filter @ods-reference/mock-api build",
+		"build:mock-api": "pnpm --filter @ods-reference/api build && pnpm --filter @ods-reference/mock-api build",
 		"copy:ods-assets": "node scripts/copy-ods-assets.mjs",
 		"mock:worker": "msw init public --save",
 		"dev": "pnpm run build:mock-api && pnpm run copy:ods-assets && next dev --hostname 127.0.0.1",
@@ -13,12 +13,12 @@
 	},
 	"dependencies": {
 		"@ongov/ontario-design-system-component-library-react": "9.2.2",
+		"@ods-reference/api": "workspace:*",
 		"next": "16.4.6",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
-		"@ods-reference/api": "workspace:*",
 		"@ods-reference/mock-api": "workspace:*",
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/react": "16.3.3",

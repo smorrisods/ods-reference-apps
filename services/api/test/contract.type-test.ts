@@ -41,7 +41,7 @@ void client.GET('/registration');
 
 void client.POST('/donations', {
 	body: {
-		amountCad: 25,
+		amount: 25,
 		frequency: 'one-time',
 		spendingPreference: 'general',
 		contact: { firstName: 'Example', email: 'example@example.test' },
@@ -55,6 +55,6 @@ void client.POST('/donations', {
 	},
 });
 // @ts-expect-error Donation requests require payment and contact information.
-void client.POST('/donations', { body: { amountCad: 25, frequency: 'monthly', spendingPreference: 'general' } });
+void client.POST('/donations', { body: { amount: 25, frequency: 'monthly', spendingPreference: 'general' } });
 
 void program;
