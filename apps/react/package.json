@@ -4,12 +4,13 @@
 	"type": "module",
 	"scripts": {
 		"build:mock-api": "pnpm --filter @ods-reference/api build && pnpm --filter @ods-reference/mock-api build",
+		"build:content": "node ../../tooling/content/build-app-copy.mjs react",
 		"copy:ods-assets": "node scripts/copy-ods-assets.mjs",
 		"mock:worker": "msw init public --save",
-		"dev": "pnpm run build:mock-api && pnpm run copy:ods-assets && vite --host 127.0.0.1",
-		"lint": "pnpm run build:mock-api && eslint src && tsc -b --pretty false",
-		"test:unit": "pnpm run build:mock-api && vitest run",
-		"build": "pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build"
+		"dev": "pnpm run build:content && pnpm run build:mock-api && pnpm run copy:ods-assets && vite --host 127.0.0.1",
+		"lint": "pnpm run build:content && pnpm run build:mock-api && eslint src && tsc -b --pretty false",
+		"test:unit": "pnpm run build:content && pnpm run build:mock-api && vitest run",
+		"build": "pnpm run build:content && pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build"
 	},
 	"dependencies": {
 		"@ongov/ontario-design-system-component-library-react": "9.2.2",

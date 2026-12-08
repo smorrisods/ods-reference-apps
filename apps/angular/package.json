@@ -4,10 +4,11 @@
 	"type": "module",
 	"scripts": {
 		"build:mock-api": "pnpm --filter @ods-reference/api build && pnpm --filter @ods-reference/mock-api build",
-		"dev": "pnpm run build:mock-api && ng serve --host 127.0.0.1",
-		"lint": "pnpm run build:mock-api && eslint src && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
-		"test:unit": "pnpm run build:mock-api && ng test --watch=false",
-		"build": "pnpm run build:mock-api && node scripts/build.mjs"
+		"build:content": "node ../../tooling/content/build-app-copy.mjs angular",
+		"dev": "pnpm run build:content && pnpm run build:mock-api && ng serve --host 127.0.0.1",
+		"lint": "pnpm run build:content && pnpm run build:mock-api && eslint src && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
+		"test:unit": "pnpm run build:content && pnpm run build:mock-api && ng test --watch=false",
+		"build": "pnpm run build:content && pnpm run build:mock-api && node scripts/build.mjs"
 	},
 	"dependencies": {
 		"@angular/common": "22.1.8",

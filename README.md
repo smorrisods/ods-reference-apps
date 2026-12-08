@@ -12,7 +12,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract and typed client with shared MSW examples for all contract operations. Each app includes an API diagnostics view that displays request summaries and mock responses, including bilingual sample strings and simulated donation success and decline. The API package is not a running server; program filters are illustrative only, translations are limited to sample content, and donations do not process or persist payment data. See the [API package README](./services/api/README.md).
 
-The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume this source for all contract operations; apps still have no content build integration, and Sveltia remains planned.
+The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume it for all contract operations, and each app bundles bilingual page copy with one locale selection shared by the program view and API diagnostics. Sveltia and shared-asset handling remain planned.
 
 ## Workspace
 

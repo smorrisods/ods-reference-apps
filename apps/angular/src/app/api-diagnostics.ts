@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from '@angular/core';
 import { createApiClient } from '@ods-reference/api/client';
 import type { components } from '@ods-reference/api';
 
@@ -48,20 +48,20 @@ function createDonation(cardNumber: string): DonationRequest {
 	selector: 'app-api-diagnostics',
 	templateUrl: './api-diagnostics.html',
 })
-export class ApiDiagnostics implements OnInit {
-	readonly locale = signal<Locale>('en');
+export class ApiDiagnostics implements OnChanges {
+	@Input() locale: Locale = 'en';
+	@Output() localeChange = new EventEmitter<Locale>();
 	readonly endpoints = endpointExamples;
 	readonly results = signal<Record<string, DiagnosticResult>>({});
 
-	ngOnInit() {
-		this.runAll();
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes['locale']) this.runAll();
 	}
 
 	changeLocale(event: Event) {
 		const value = (event.currentTarget as HTMLSelectElement).value;
 		if (value === 'en' || value === 'fr') {
-			this.locale.set(value);
-			this.runAll();
+			this.localeChange.emit(value);
 		}
 	}
 
@@ -74,7 +74,7 @@ export class ApiDiagnostics implements OnInit {
 	}
 
 	async run(endpoint: EndpointId, example: 'success' | 'error') {
-		const locale = this.locale();
+		const locale = this.locale;
 		const headerLocale =
 			endpoint === 'donations' ? locale : example === 'error' && endpoint !== 'program' ? 'es' : locale;
 		const path =
