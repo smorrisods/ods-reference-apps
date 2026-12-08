@@ -9,6 +9,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
 	server.resetHandlers();
 	TestBed.resetTestingModule();
+	document.documentElement.lang = 'en';
 });
 afterAll(() => server.close());
 
@@ -22,6 +23,57 @@ describe('program list', () => {
 			const element: HTMLElement = fixture.nativeElement;
 			expect(element.querySelector('h2')?.textContent).toContain('Sample program');
 			expect(element.textContent).toContain('An illustrative program offered by the community centre.');
+		});
+	});
+
+	it('uses the shared French page copy and locale-aware API response', async () => {
+		const fixture = TestBed.createComponent(App);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.nativeElement.textContent).toContain('Sample program');
+		});
+
+		const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement | null;
+		if (!select) throw new Error('Language selector was not rendered.');
+		select.value = 'fr';
+		select.dispatchEvent(new Event('change', { bubbles: true }));
+		fixture.detectChanges();
+
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.nativeElement.textContent).toContain('Programme exemple');
+		});
+		expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Programmes communautaires');
+		expect(document.documentElement.lang).toBe('fr');
+
+		const buttons = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
+		const diagnosticsButton = Array.from(buttons).find((button) =>
+			button.textContent?.includes('Diagnostics de l’API'),
+		);
+		if (!diagnosticsButton) throw new Error('Diagnostics navigation was not rendered.');
+		diagnosticsButton.click();
+		fixture.detectChanges();
+
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			const selects = fixture.nativeElement.querySelectorAll('select') as NodeListOf<HTMLSelectElement>;
+			expect(selects.length).toBe(2);
+			expect(selects[1].value).toBe('fr');
+			expect(fixture.nativeElement.textContent).toContain('"Programme exemple"');
+		});
+
+		const diagnosticsLocale: HTMLSelectElement = fixture.nativeElement.querySelectorAll('select')[1];
+		diagnosticsLocale.value = 'en';
+		diagnosticsLocale.dispatchEvent(new Event('change', { bubbles: true }));
+		fixture.detectChanges();
+
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			const selects = fixture.nativeElement.querySelectorAll('select') as NodeListOf<HTMLSelectElement>;
+			expect(selects[0].value).toBe('en');
+			expect(selects[1].value).toBe('en');
+			expect(fixture.nativeElement.textContent).toContain('"Sample program"');
 		});
 	});
 

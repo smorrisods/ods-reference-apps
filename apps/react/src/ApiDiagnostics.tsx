@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 type Locale = components['parameters']['Locale'];
 type DonationRequest = components['schemas']['DonationRequest'];
+type ApiDiagnosticsProps = { locale: Locale; onLocaleChange: (locale: Locale) => void };
 type DiagnosticResult = {
 	request: string;
 	status: number | null;
@@ -52,8 +53,7 @@ function requestPreview(method: string, path: string, locale: string, body?: unk
 	);
 }
 
-export default function ApiDiagnostics() {
-	const [locale, setLocale] = useState<Locale>('en');
+export default function ApiDiagnostics({ locale, onLocaleChange }: ApiDiagnosticsProps) {
 	const apiBaseUrl = useMemo(
 		() => new URL(import.meta.env.BASE_URL, window.location.origin).toString().replace(/\/$/, ''),
 		[],
@@ -159,8 +159,8 @@ export default function ApiDiagnostics() {
 				<div>
 					<h1 id="api-diagnostics-title">API diagnostics</h1>
 					<p>
-						Mock responses cover the contract examples only. Program search filters are illustrative and do not alter
-						the sample list.
+						Mock responses cover the contract examples only. Program data and filtering use the shared provisional
+						content.
 					</p>
 					<p>
 						Donations are simulated with the documented fictional test cards. Payment details are redacted here and are
@@ -173,7 +173,7 @@ export default function ApiDiagnostics() {
 						value={locale}
 						onChange={(event) => {
 							if (event.currentTarget.value === 'en' || event.currentTarget.value === 'fr') {
-								setLocale(event.currentTarget.value);
+								onLocaleChange(event.currentTarget.value);
 							}
 						}}
 					>

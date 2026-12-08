@@ -3,8 +3,7 @@
 		<div>
 			<h1 id="api-diagnostics-title">API diagnostics</h1>
 			<p>
-				Mock responses cover the contract examples only. Program search filters are illustrative and do not alter the
-				sample list.
+				Mock responses cover the contract examples only. Program data and filtering use the shared provisional content.
 			</p>
 			<p>
 				Donations are simulated with the documented fictional test cards. Payment details are redacted here and are
@@ -13,7 +12,7 @@
 		</div>
 		<label class="api-diagnostics__locale">
 			Response locale
-			<select [value]="locale()" (change)="changeLocale($event)">
+			<select [value]="locale" (change)="changeLocale($event)">
 				<option value="en">English (en)</option>
 				<option value="fr">French (fr)</option>
 			</select>
