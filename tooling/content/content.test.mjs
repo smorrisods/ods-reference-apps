@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { chmod, copyFile, lstat, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { parse } from 'yaml';
+import { buildAppAssets, sanitizeSvg, validateAssetFiles } from './asset-pipeline.mjs';
+import { createEditorServer } from './serve-editor.mjs';
+import { validateEditorConfig } from './editor-config.mjs';
 import { validateContent } from './validate.mjs';
 import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
 import { createPageCopyModule } from './page-copy-module.mjs';
+import { assetSyncDiagnostics, planAssetSync, syncAssets } from './sync-assets.mjs';
 
 const sample = JSON.parse(await readFile(new URL('../../content/data.json', import.meta.url), 'utf8'));
+const garden = sample.assets.find(({ id }) => id === 'community-garden-illustration');
+if (!garden) throw new Error('The community garden test asset is missing.');
+const assetSample = { ...sample, assets: [garden] };
+const execFileAsync = promisify(execFile);
 
 function expectError(content, text) {
 	assert.ok(
@@ -76,6 +89,353 @@ test('rejects duplicate home categories and permits only one active critical not
 	expectError(content, '/notices: at most one active critical notice');
 });
 
+test('validates single-day and weekly schedules in the selected timezone', () => {
+	const content = structuredClone(sample);
+	content.programs[0].schedules = [
+		{
+			type: 'single-day',
+			date: '2027-01-15',
+			startTime: '09:00',
+			timeZone: 'America/Toronto',
+			description: { en: 'One day', fr: 'Une journée' },
+		},
+		{
+			type: 'weekly',
+			days: ['monday', 'wednesday'],
+			startDate: '2027-01-11',
+			endDate: '2027-03-31',
+			startTime: '09:00',
+			endTime: '10:00',
+			timeZone: 'America/Toronto',
+			description: { en: 'Weekly', fr: 'Chaque semaine' },
+		},
+	];
+	assert.deepEqual(validateContent(content), []);
+
+	const invalidSingleDate = structuredClone(content);
+	invalidSingleDate.programs[0].schedules[0].date = '2027-02-29';
+	expectError(invalidSingleDate, '/programs/0/schedules/0/date: invalid calendar date');
+
+	const reversedWeeklyRange = structuredClone(content);
+	reversedWeeklyRange.programs[0].schedules[1].endDate = '2027-01-10';
+	expectError(reversedWeeklyRange, '/programs/0/schedules/1/endDate: must not be before startDate');
+
+	const missingDateFacet = structuredClone(content);
+	missingDateFacet.filters.days = missingDateFacet.filters.days.filter(({ value }) => value !== 'friday');
+	expectError(missingDateFacet, '/programs/0/schedules/0/date: weekday friday is not configured');
+
+	const missingStartTime = structuredClone(content);
+	delete missingStartTime.programs[0].schedules[0].startTime;
+	expectError(missingStartTime, "must have required property 'startTime'");
+
+	const wrongTimeZone = structuredClone(content);
+	wrongTimeZone.programs[0].schedules[0].timeZone = 'UTC';
+	expectError(wrongTimeZone, 'must be equal to constant');
+});
+
+test('requires unique asset IDs and paths and validates program image references', () => {
+	const content = structuredClone(assetSample);
+	content.programs[0].imageAssetIds = [];
+	assert.deepEqual(validateContent(content), []);
+	content.assets.push(structuredClone(content.assets[0]));
+	content.assets[1].id = content.assets[0].id;
+	expectError(content, '/assets/1/id');
+	expectError(content, '/assets/1/src');
+
+	content.assets[1].id = 'another-asset';
+	content.assets[1].src = '/media/another.svg';
+	content.programs[0].imageAssetIds = ['missing-asset'];
+	expectError(content, '/programs/0/imageAssetIds: unknown asset');
+
+	delete content.assets[0].source;
+	content.assets[0].rights = '';
+	assert.ok(
+		!validateContent(content).some((error) => error.includes('/assets/0/source') || error.includes('/assets/0/rights')),
+	);
+	content.assets[0].alt.fr = '';
+	expectError(content, '/assets/0/alt/fr');
+});
+
+test('synchronises uploaded assets and metadata without losing program associations', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-sync-'));
+	const assetsDirectory = join(directory, 'assets');
+	const metadataDirectory = join(directory, 'metadata');
+	const contentPath = join(directory, 'data.json');
+	await mkdir(assetsDirectory);
+	await mkdir(metadataDirectory);
+	const image = await readFile(new URL('../../content/assets/community-garden.svg', import.meta.url));
+	const metadata = JSON.parse(
+		await readFile(new URL('../../.sveltia/media/content/assets/community-garden.svg.json', import.meta.url), 'utf8'),
+	);
+	await writeFile(join(assetsDirectory, 'community-garden.svg'), image);
+	await writeFile(join(metadataDirectory, 'community-garden.svg.json'), JSON.stringify(metadata));
+	await writeFile(contentPath, JSON.stringify(assetSample));
+	await chmod(contentPath, 0o600);
+
+	try {
+		const options = { assetsDirectory, metadataDirectory, contentPath };
+		assert.equal(await syncAssets(options), false);
+		assert.deepEqual(assetSyncDiagnostics(await planAssetSync(assetSample, options)), []);
+		await writeFile(join(assetsDirectory, 'new.svg'), image);
+		const before = await readFile(contentPath, 'utf8');
+		const missingMetadata = assetSyncDiagnostics(await planAssetSync(assetSample, options)).join('\n');
+		assert.match(missingMetadata, /new\.svg: cannot read Sveltia metadata/);
+		assert.match(missingMetadata, /Resolve the asset errors above, then run pnpm content:sync-assets/);
+		await assert.rejects(syncAssets(options), /new.svg: cannot read Sveltia metadata/);
+		assert.equal(await readFile(contentPath, 'utf8'), before);
+
+		const newMetadata = structuredClone(metadata);
+		newMetadata.fields.assetId = 'new-image';
+		newMetadata.fields.altEn = 'New image';
+		newMetadata.fields.altFr = 'Nouvelle image';
+		delete newMetadata.fields.source;
+		delete newMetadata.fields.rights;
+		await writeFile(join(metadataDirectory, 'new.svg.json'), JSON.stringify(newMetadata));
+		metadata.fields.altEn = 'Updated illustration';
+		await writeFile(join(metadataDirectory, 'community-garden.svg.json'), JSON.stringify(metadata));
+		assert.equal(await syncAssets(options), true);
+		assert.equal((await lstat(contentPath)).mode & 0o777, 0o600);
+		const result = JSON.parse(await readFile(contentPath, 'utf8'));
+		assert.equal(result.assets[0].alt.en, 'Updated illustration');
+		assert.equal(Object.hasOwn(result.assets[0], 'programIds'), false);
+		assert.equal(Object.hasOwn(result.assets[1], 'programIds'), false);
+		assert.equal(result.assets[1].src, '/media/new.svg');
+		assert.equal(result.assets[1].source, '');
+		assert.equal(result.assets[1].rights, '');
+		assert.equal(result.assets[0].rights, assetSample.assets[0].rights);
+		assert.deepEqual(result.programs, assetSample.programs);
+		assert.match(createPageCopyModule(result), /Updated illustration/);
+		assert.deepEqual(
+			(await buildAppAssets(result, 'react', { assetsDirectory, outputDirectory: join(directory, 'output') })).files,
+			['community-garden.svg', 'new.svg'],
+		);
+		assert.equal(await syncAssets(options), false);
+		newMetadata.fields.source = 'Updated source';
+		newMetadata.fields.rights = 'Licence details';
+		await writeFile(join(metadataDirectory, 'new.svg.json'), JSON.stringify(newMetadata));
+		assert.match(
+			assetSyncDiagnostics(await planAssetSync(result, options)).join('\n'),
+			/Shared asset metadata differs.*run pnpm content:sync-assets/,
+		);
+		assert.equal(await syncAssets(options), true);
+		const updated = JSON.parse(await readFile(contentPath, 'utf8'));
+		assert.equal(updated.assets[1].source, 'Updated source');
+		assert.equal(updated.assets[1].rights, 'Licence details');
+
+		await writeFile(join(assetsDirectory, 'new.svg'), 'not an SVG');
+		const validRegistry = await readFile(contentPath, 'utf8');
+		await assert.rejects(syncAssets(options), /invalid|SVG/i);
+		assert.equal(await readFile(contentPath, 'utf8'), validRegistry);
+		await writeFile(join(assetsDirectory, 'new.svg'), image);
+
+		newMetadata.fields.rights = 42;
+		await writeFile(join(metadataDirectory, 'new.svg.json'), JSON.stringify(newMetadata));
+		await assert.rejects(syncAssets(options), /optional metadata fields must be strings: rights/);
+		delete newMetadata.fields.rights;
+		newMetadata.fields.assetId = metadata.fields.assetId;
+		await writeFile(join(metadataDirectory, 'new.svg.json'), JSON.stringify(newMetadata));
+		await assert.rejects(syncAssets(options), /duplicate asset ID/);
+		newMetadata.fields.assetId = 'new-image';
+		newMetadata.fields.altFr = '';
+		await writeFile(join(metadataDirectory, 'new.svg.json'), JSON.stringify(newMetadata));
+		await assert.rejects(syncAssets(options), /missing metadata fields: altFr/);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('reports renamed and removed assets without changing the registry', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-rename-'));
+	const assetsDirectory = join(directory, 'assets');
+	const metadataDirectory = join(directory, 'metadata');
+	const contentPath = join(directory, 'data.json');
+	await mkdir(assetsDirectory);
+	await mkdir(metadataDirectory);
+	const image = await readFile(new URL('../../content/assets/community-garden.svg', import.meta.url));
+	const metadata = await readFile(
+		new URL('../../.sveltia/media/content/assets/community-garden.svg.json', import.meta.url),
+	);
+	const options = { assetsDirectory, metadataDirectory, contentPath };
+	try {
+		await writeFile(join(assetsDirectory, 'renamed.svg'), image);
+		await writeFile(join(metadataDirectory, 'renamed.svg.json'), metadata);
+		assert.match((await planAssetSync(assetSample, options)).errors.join('\n'), /path changed.*review/);
+		await rm(join(assetsDirectory, 'renamed.svg'));
+		await writeFile(contentPath, JSON.stringify(assetSample));
+		const before = await readFile(contentPath, 'utf8');
+		await assert.rejects(
+			syncAssets({ ...options, removeIds: [garden.id] }),
+			/missing image is used by programs sample-program/,
+		);
+		assert.equal(await readFile(contentPath, 'utf8'), before);
+		const unlinked = structuredClone(assetSample);
+		unlinked.programs[0].imageAssetIds = [];
+		await writeFile(contentPath, JSON.stringify(unlinked));
+		const plan = await planAssetSync(unlinked, { ...options, previewRemovals: true });
+		assert.deepEqual(plan.errors, []);
+		assert.deepEqual(
+			plan.removed.map(({ id }) => id),
+			[garden.id],
+		);
+		await assert.rejects(syncAssets(options), /preview removal/);
+		await assert.rejects(syncAssets({ ...options, previewRemovals: true }), /preview removal/);
+		await assert.rejects(syncAssets({ ...options, removeIds: ['wrong-id'] }), /no missing registered asset matches/);
+		assert.equal(await syncAssets({ ...options, removeIds: [garden.id] }), true);
+		assert.deepEqual(JSON.parse(await readFile(contentPath, 'utf8')).assets, []);
+		await rm(assetsDirectory, { recursive: true });
+		await rm(metadataDirectory, { recursive: true });
+		const empty = JSON.parse(await readFile(contentPath, 'utf8'));
+		assert.deepEqual(assetSyncDiagnostics(await planAssetSync(empty, options)), []);
+		assert.deepEqual((await validateAssetFiles(empty, options)).errors, []);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('previews and explicitly removes only named missing assets through the CLI', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-cli-'));
+	const toolingDirectory = join(directory, 'tooling/content');
+	const contentPath = join(directory, 'content/data.json');
+	await mkdir(toolingDirectory, { recursive: true });
+	await mkdir(join(directory, 'content'));
+	await symlink(new URL('../../node_modules', import.meta.url), join(directory, 'node_modules'), 'dir');
+	for (const file of ['sync-assets.mjs', 'asset-pipeline.mjs', 'validate.mjs', 'schema.json']) {
+		await copyFile(new URL(`./${file}`, import.meta.url), join(toolingDirectory, file));
+	}
+	const content = structuredClone(assetSample);
+	content.programs[0].imageAssetIds = [];
+	await writeFile(contentPath, JSON.stringify(content));
+	const original = await readFile(contentPath, 'utf8');
+	const script = await realpath(join(toolingDirectory, 'sync-assets.mjs'));
+	try {
+		const preview = await execFileAsync(process.execPath, [script, '--preview-removals']);
+		assert.match(preview.stdout, /community-garden-illustration: \/media\/community-garden\.svg/);
+		assert.equal(await readFile(contentPath, 'utf8'), original);
+		await assert.rejects(execFileAsync(process.execPath, [script, '--remove-missing', 'wrong-id']), /wrong-id/);
+		assert.equal(await readFile(contentPath, 'utf8'), original);
+		await execFileAsync(process.execPath, [script, '--remove-missing', garden.id]);
+		assert.deepEqual(JSON.parse(await readFile(contentPath, 'utf8')).assets, []);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('sanitizes active SVG markup and rejects external paint references', () => {
+	const unsafe = `<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)" viewBox="0 0 10 10"><script>alert(1)</script><foreignObject><p>unsafe</p></foreignObject><rect width="10" height="10" fill="#ffffff"/></svg>`;
+	const sanitized = sanitizeSvg(unsafe);
+	assert.equal(sanitized.changed, true);
+	assert.doesNotMatch(sanitized.content, /script|foreignObject|onload/i);
+	assert.match(sanitized.content, /<rect\b/);
+
+	assert.throws(
+		() =>
+			sanitizeSvg(
+				'<svg xmlns="http://www.w3.org/2000/svg"><rect fill="url(https://example.test/paint.svg#paint)"/></svg>',
+			),
+		/unsupported paint value/,
+	);
+});
+
+test('checks asset files and copies sanitized assets for every app target', async () => {
+	const temporaryDirectory = await mkdtemp(join(tmpdir(), 'ods-content-assets-'));
+	const assetsDirectory = join(temporaryDirectory, 'source');
+	await mkdir(assetsDirectory);
+	const svg = await readFile(new URL('../../content/assets/community-garden.svg', import.meta.url));
+	await writeFile(join(assetsDirectory, 'community-garden.svg'), svg);
+
+	try {
+		assert.deepEqual((await validateAssetFiles(assetSample, { assetsDirectory })).errors, []);
+		for (const appName of ['react', 'nextjs', 'angular']) {
+			const outputDirectory = join(temporaryDirectory, appName, 'public', 'media');
+			const result = await buildAppAssets(assetSample, appName, { assetsDirectory, outputDirectory });
+			assert.deepEqual(result.files, ['community-garden.svg']);
+			assert.deepEqual(result.warnings, []);
+			assert.deepEqual(
+				await readFile(join(outputDirectory, 'community-garden.svg'), 'utf8'),
+				sanitizeSvg(svg.toString()).content,
+			);
+		}
+
+		const unsafeSvg = '<svg xmlns="http://www.w3.org/2000/svg"><script>unsafe</script><rect width="1"/></svg>';
+		await writeFile(join(assetsDirectory, 'community-garden.svg'), unsafeSvg);
+		const sanitizedBuild = await buildAppAssets(assetSample, 'react', {
+			assetsDirectory,
+			outputDirectory: join(temporaryDirectory, 'react', 'public', 'media'),
+		});
+		assert.equal(sanitizedBuild.warnings.length, 1);
+		assert.match(sanitizedBuild.warnings[0], /SVG markup was removed/);
+		assert.doesNotMatch(
+			await readFile(join(temporaryDirectory, 'react', 'public', 'media', 'community-garden.svg'), 'utf8'),
+			/<script\b/i,
+		);
+
+		await writeFile(join(assetsDirectory, 'community-garden.svg'), svg);
+		await writeFile(join(assetsDirectory, 'unregistered.png'), Buffer.from([1, 2, 3]));
+		assert.ok(
+			(await validateAssetFiles(assetSample, { assetsDirectory })).errors.some((error) =>
+				error.includes('not registered'),
+			),
+		);
+		const unsafePathContent = structuredClone(assetSample);
+		unsafePathContent.assets[0].src = '/media/%2e%2e/package.json';
+		assert.ok(
+			(await validateAssetFiles(unsafePathContent, { assetsDirectory })).errors.some((error) =>
+				error.includes('unsafe path segment'),
+			),
+		);
+	} finally {
+		await rm(temporaryDirectory, { recursive: true, force: true });
+	}
+});
+
+test('rejects oversized, missing and incorrectly typed assets', async () => {
+	const temporaryDirectory = await mkdtemp(join(tmpdir(), 'ods-content-invalid-assets-'));
+	const content = structuredClone(assetSample);
+	content.assets[0].src = '/media/too-large.png';
+	await writeFile(join(temporaryDirectory, 'too-large.png'), Buffer.alloc(1024 * 1024 + 1));
+
+	try {
+		assert.ok((await validateAssetFiles(content, { assetsDirectory: temporaryDirectory })).errors[0].includes('1 MB'));
+		content.assets[0].src = '/media/missing.webp';
+		assert.ok(
+			(await validateAssetFiles(content, { assetsDirectory: temporaryDirectory })).errors[0].includes('does not exist'),
+		);
+		await writeFile(join(temporaryDirectory, 'wrong.png'), Buffer.from('not a PNG'));
+		content.assets[0].src = '/media/wrong.png';
+		assert.ok(
+			(await validateAssetFiles(content, { assetsDirectory: temporaryDirectory })).errors[0].includes('do not match'),
+		);
+	} finally {
+		await rm(temporaryDirectory, { recursive: true, force: true });
+	}
+});
+
+test('validates the local Sveltia config and serves only its admin files', async () => {
+	assert.deepEqual(await validateEditorConfig(), []);
+	const server = createEditorServer();
+	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+	const address = server.address();
+	if (!address || typeof address === 'string') throw new Error('Editor server did not bind to a TCP port.');
+	const baseUrl = `http://127.0.0.1:${address.port}`;
+
+	try {
+		const admin = await fetch(`${baseUrl}/admin/index.html`);
+		assert.equal(admin.status, 200);
+		assert.match(await admin.text(), /@sveltia\/cms/);
+		const config = await fetch(`${baseUrl}/admin/config.yml`);
+		assert.equal(config.status, 200);
+		const configText = await config.text();
+		assert.match(configText, /media_folder: \/content\/assets/);
+		const editorConfig = parse(configText);
+		const assets = editorConfig.collections[0].files[0].fields.find((field) => field.name === 'assets');
+		assert.equal(assets.widget, 'hidden');
+		assert.equal((await fetch(`${baseUrl}/package.json`)).status, 404);
+		assert.equal((await fetch(`${baseUrl}/admin/%2e%2e%2f..%2fpackage.json`)).status, 404);
+	} finally {
+		await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+	}
+});
+
 test('validates program and donation fields without treating presets as a whitelist', () => {
 	const content = structuredClone(sample);
 	content.programs[0].cost = -1;
@@ -111,6 +471,8 @@ test('app page-copy module includes validated bilingual copy and refuses invalid
 	const module = createPageCopyModule(sample);
 	assert.match(module, /Community programs/);
 	assert.match(module, /Programmes communautaires/);
+	assert.match(module, /"sample-program": \[\s*\{\s*"src": "\/media\/community-garden\.svg"/);
+	assert.match(module, /"sample-program-2": \[\]/);
 
 	const content = structuredClone(sample);
 	content.pageCopy.programTitle.fr = '';

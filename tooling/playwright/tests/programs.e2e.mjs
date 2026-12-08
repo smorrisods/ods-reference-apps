@@ -34,6 +34,17 @@ test('loads and refreshes programs through the browser mock worker', async ({ pa
 	const list = page.getByRole('list', { name: 'Available programs' });
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	for (const name of names) await expect(list.getByRole('heading', { name, exact: true })).toBeVisible();
+	const image = page.getByRole('img', { name: 'Illustration of a green leaf growing in a community garden.' });
+	await expect
+		.poll(() => image.evaluate((element) => new URL(element.src).pathname))
+		.toBe(`${base}media/community-garden.svg`);
+	await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth === 160)).toBe(true);
+
+	await page.getByLabel('Language').selectOption('fr');
+	await expect(
+		page.getByRole('img', { name: 'Illustration d’une feuille verte qui pousse dans un jardin communautaire.' }),
+	).toBeVisible();
+	await page.getByLabel('Langue').selectOption('en');
 
 	const refreshResponse = waitForPrograms();
 	await page.getByRole('button', { name: 'Refresh programs' }).click();

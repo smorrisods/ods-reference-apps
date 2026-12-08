@@ -19,6 +19,72 @@ describe('program list', () => {
 		render(<ProgramList />);
 		expect(await screen.findByRole('heading', { name: 'Sample program' })).toBeTruthy();
 		expect(screen.getByText('An illustrative program offered by the community centre.')).toBeTruthy();
+		expect(
+			new URL(
+				(
+					screen.getByRole('img', {
+						name: 'Illustration of a green leaf growing in a community garden.',
+					}) as HTMLImageElement
+				).src,
+			).pathname,
+		).toBe('/media/community-garden.svg');
+	});
+
+	it('displays single-day and weekly schedule dates and times in the selected locale', async () => {
+		server.use(
+			http.get(/\/programs$/, ({ request }) => {
+				const locale = request.headers.get('X-Locale');
+				return HttpResponse.json({
+					items: [
+						{
+							id: 'sample-program',
+							name: locale === 'fr' ? 'Programme exemple' : 'Sample program',
+							summary: 'An illustrative program offered by the community centre.',
+							schedules: [
+								{
+									type: 'single-day',
+									date: '2027-01-15',
+									startTime: '09:00',
+									endTime: '10:30',
+									timeZone: 'America/Toronto',
+									description: locale === 'fr' ? 'Séance ponctuelle' : 'One-day session',
+								},
+								{
+									type: 'weekly',
+									days: ['monday', 'wednesday'],
+									startDate: '2027-01-11',
+									endDate: '2027-03-31',
+									startTime: '18:00',
+									timeZone: 'America/Toronto',
+									description: locale === 'fr' ? 'Séance hebdomadaire' : 'Weekly session',
+								},
+							],
+						},
+					],
+				});
+			}),
+		);
+		render(<ProgramList />);
+
+		expect(
+			await screen.findByText('One-day session · January 15, 2027 · 9:00 a.m.–10:30 a.m. (Toronto time)'),
+		).toBeTruthy();
+		expect(
+			screen.getByText(
+				'Weekly session · Monday and Wednesday · January 11, 2027 – March 31, 2027 · 6:00 p.m. (Toronto time)',
+			),
+		).toBeTruthy();
+
+		fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
+
+		expect(
+			await screen.findByText(/^Séance ponctuelle · 15 janvier 2027 · 0?9 h 00–10 h 30 \(heure de Toronto\)$/),
+		).toBeTruthy();
+		expect(
+			screen.getByText(
+				'Séance hebdomadaire · lundi et mercredi · 11 janvier 2027 – 31 mars 2027 · 18 h 00 (heure de Toronto)',
+			),
+		).toBeTruthy();
 	});
 
 	it('uses the shared French page copy and locale-aware API response', async () => {
@@ -28,6 +94,9 @@ describe('program list', () => {
 		fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
 
 		expect(await screen.findByRole('heading', { name: 'Programme exemple' })).toBeTruthy();
+		expect(
+			screen.getByRole('img', { name: 'Illustration d’une feuille verte qui pousse dans un jardin communautaire.' }),
+		).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Programmes communautaires' })).toBeTruthy();
 		expect(screen.getByText('Actualiser les programmes')).toBeTruthy();
 		expect(document.documentElement.lang).toBe('fr');
@@ -54,11 +123,22 @@ describe('program list', () => {
 		server.use(
 			http.get(/\/programs$/, ({ request }) => {
 				requestPath = new URL(request.url).pathname;
-				return HttpResponse.json({ items: [{ id: 'one', name: 'Example', summary: 'Example program' }] });
+				return HttpResponse.json({
+					items: [{ id: 'sample-program', name: 'Example', summary: 'Example program', schedules: [] }],
+				});
 			}),
 		);
 		render(<ProgramList />);
 		expect(await screen.findByRole('heading', { name: 'Example' })).toBeTruthy();
 		expect(requestPath).toBe('/examples/nextjs/programs');
+		expect(
+			new URL(
+				(
+					screen.getByRole('img', {
+						name: 'Illustration of a green leaf growing in a community garden.',
+					}) as HTMLImageElement
+				).src,
+			).pathname,
+		).toBe('/examples/nextjs/media/community-garden.svg');
 	});
 });

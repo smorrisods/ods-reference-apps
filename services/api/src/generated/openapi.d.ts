@@ -152,8 +152,47 @@ export interface components {
         Day: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
         /** @enum {string} */
         Availability: "registration-open" | "drop-in" | "waitlist";
-        Schedule: {
+        Schedule: components["schemas"]["SingleDaySchedule"] | components["schemas"]["WeeklySchedule"];
+        SingleDaySchedule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "single-day";
+            /** Format: date */
+            date: string;
+            /** @description Required local wall-clock time in America/Toronto, in 24-hour HH:mm format. */
+            startTime: string;
+            /** @description Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format. */
+            endTime?: string;
+            /** @enum {string} */
+            timeZone: "America/Toronto";
+            /** @description Localised schedule text. */
+            description: string;
+        };
+        WeeklySchedule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "weekly";
             days: components["schemas"]["Day"][];
+            /**
+             * Format: date
+             * @description First local recurrence date.
+             */
+            startDate: string;
+            /**
+             * Format: date
+             * @description Last local recurrence date, inclusive.
+             */
+            endDate: string;
+            /** @description Required local wall-clock time in America/Toronto, in 24-hour HH:mm format. */
+            startTime: string;
+            /** @description Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format. */
+            endTime?: string;
+            /** @enum {string} */
+            timeZone: "America/Toronto";
             /** @description Localised schedule text. */
             description: string;
         };
@@ -354,6 +393,7 @@ export interface operations {
                 category?: string;
                 /** @description Audience identifier. */
                 audience?: string;
+                /** @description Matches weekly weekdays and the weekday of single-day schedules in America/Toronto. */
                 day?: components["schemas"]["Day"];
                 /** @description Location identifier. */
                 location?: string;

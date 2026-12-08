@@ -12,7 +12,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract and typed client with shared MSW examples for all contract operations. Each app includes an API diagnostics view that displays request summaries and mock responses, including bilingual sample strings and simulated donation success and decline. The API package is not a running server; program filters are illustrative only, translations are limited to sample content, and donations do not process or persist payment data. See the [API package README](./services/api/README.md).
 
-The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume it for all contract operations, and each app bundles bilingual page copy with one locale selection shared by the program view and API diagnostics. Sveltia and shared-asset handling remain planned.
+The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume it for all contract operations, and each app bundles bilingual page copy and a shared program illustration with base-path-aware asset URLs. Sveltia is available as a local-only editor; it is not included in production apps.
 
 ## Workspace
 
@@ -34,6 +34,8 @@ An optional [development container](./.devcontainer/README.md) provides the pinn
 `examples/playwright/` is reserved for future use and is not a workspace package or test runner.
 
 Run `pnpm lint:content` to validate the shared content and `pnpm test:content` to exercise its validator; these also run in root lint and unit tests respectively.
+
+Run `pnpm content:editor` to serve the local Sveltia editor at `http://127.0.0.1:4177/admin/index.html`. Open it in Chrome, Edge or another Chromium-based browser, choose **Work with Local Repository**, and select this repository's root folder. The editor saves `content/data.json`, media files and their metadata locally without committing or pushing. After adding or editing images, run `pnpm content:sync-assets`, review the Git diff, validate with `pnpm lint:content`, and commit manually when ready. See [shared content](./content/README.md#registering-shared-images) for metadata fields and handling renames or removals. The CMS interface is served only by this loopback command and is not copied into app builds. It loads Sveltia from its CDN, so the editor needs an internet connection.
 
 Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in the five app and service packages. Root unit tests also include the Playwright tooling's target validation, but not its browser tests. The API package validates its contract, checks generated-type drift and type-checks its client; generate types explicitly after contract changes with `pnpm --filter @ods-reference/api generate:types`. The mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
 

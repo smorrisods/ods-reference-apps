@@ -3,6 +3,17 @@ import type { components } from '@ods-reference/api';
 type Locale = components['parameters']['Locale'];
 type Localized = Record<Locale, string>;
 type Choice = { value: string; label: Localized };
+type LocalizedSchedule<T> = T extends { description: string }
+	? Omit<T, 'description'> & { description: Localized }
+	: never;
+type ContentSchedule = LocalizedSchedule<components['schemas']['Schedule']>;
+type ContentAsset = {
+	id: string;
+	src: string;
+	alt: Localized;
+	source: string;
+	rights: string;
+};
 
 export type ContentProgram = Omit<
 	components['schemas']['Program'],
@@ -10,7 +21,8 @@ export type ContentProgram = Omit<
 > & {
 	name: Localized;
 	summary: Localized;
-	schedules: Array<{ days: components['schemas']['Day'][]; description: Localized }>;
+	imageAssetIds?: string[];
+	schedules: ContentSchedule[];
 	details: Array<{ heading: Localized; content: Localized }>;
 };
 
@@ -32,6 +44,7 @@ export type ContentData = {
 		}
 	>;
 	programs: ContentProgram[];
+	assets: ContentAsset[];
 	notices: Array<
 		Omit<components['schemas']['Notice'], 'title' | 'content'> & {
 			active: boolean;
