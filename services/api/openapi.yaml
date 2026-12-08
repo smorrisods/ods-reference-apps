@@ -8,6 +8,9 @@ info:
     Localised response strings are selected by X-Locale; both English and French
     slugs are returned for programs and identify resources, not response language.
     Cacheable responses that vary by locale must include X-Locale in Vary.
+    Schedule dates and wall-clock times are interpreted in America/Toronto.
+    Weekly recurrences apply on selected weekdays between startDate and endDate,
+    inclusive. Every schedule requires startTime; endTime is optional.
 paths:
   /programs:
     get:
@@ -23,7 +26,12 @@ paths:
         - { name: q, in: query, schema: { type: string }, description: Search keywords. }
         - { name: category, in: query, schema: { type: string }, description: Category identifier. }
         - { name: audience, in: query, schema: { type: string }, description: Audience identifier. }
-        - { name: day, in: query, schema: { $ref: '#/components/schemas/Day' } }
+        - {
+            name: day,
+            in: query,
+            schema: { $ref: '#/components/schemas/Day' },
+            description: Matches weekly weekdays and the weekday of single-day schedules in America/Toronto.,
+          }
         - { name: location, in: query, schema: { type: string }, description: Location identifier. }
         - { name: cost, in: query, schema: { type: string, enum: [free, paid] } }
         - { name: availability, in: query, schema: { $ref: '#/components/schemas/Availability' } }
@@ -194,10 +202,64 @@ components:
       type: string
       enum: [registration-open, drop-in, waitlist]
     Schedule:
+      oneOf:
+        - { $ref: '#/components/schemas/SingleDaySchedule' }
+        - { $ref: '#/components/schemas/WeeklySchedule' }
+      discriminator:
+        propertyName: type
+        mapping:
+          single-day: '#/components/schemas/SingleDaySchedule'
+          weekly: '#/components/schemas/WeeklySchedule'
+    SingleDaySchedule:
       type: object
-      required: [days, description]
+      additionalProperties: false
+      required: [type, date, startTime, timeZone, description]
       properties:
-        days: { type: array, items: { $ref: '#/components/schemas/Day' } }
+        type: { type: string, enum: [single-day] }
+        date: { type: string, format: date, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        startTime:
+          {
+            type: string,
+            pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'Required local wall-clock time in America/Toronto, in 24-hour HH:mm format.',
+          }
+        endTime:
+          {
+            type: string,
+            pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format.',
+          }
+        timeZone: { type: string, enum: [America/Toronto] }
+        description: { type: string, description: Localised schedule text. }
+    WeeklySchedule:
+      type: object
+      additionalProperties: false
+      required: [type, days, startDate, endDate, startTime, timeZone, description]
+      properties:
+        type: { type: string, enum: [weekly] }
+        days: { type: array, minItems: 1, uniqueItems: true, items: { $ref: '#/components/schemas/Day' } }
+        startDate:
+          { type: string, format: date, pattern: '^\d{4}-\d{2}-\d{2}$', description: First local recurrence date. }
+        endDate:
+          {
+            type: string,
+            format: date,
+            pattern: '^\d{4}-\d{2}-\d{2}$',
+            description: 'Last local recurrence date, inclusive.',
+          }
+        startTime:
+          {
+            type: string,
+            pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'Required local wall-clock time in America/Toronto, in 24-hour HH:mm format.',
+          }
+        endTime:
+          {
+            type: string,
+            pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format.',
+          }
+        timeZone: { type: string, enum: [America/Toronto] }
         description: { type: string, description: Localised schedule text. }
     DetailSection:
       type: object

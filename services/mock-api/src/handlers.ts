@@ -2,6 +2,7 @@ import { HttpResponse, http } from 'msw';
 import type { components } from '@ods-reference/api';
 import type { ContentProgram } from './content-types.js';
 import content from './generated/content.js';
+import { getScheduleDays } from './schedule-days.js';
 
 type Locale = components['parameters']['Locale'];
 type Program = components['schemas']['Program'];
@@ -24,7 +25,7 @@ function localized(value: { en: string; fr: string }, locale: Locale) {
 }
 
 function getPrograms(locale: Locale): Program[] {
-	return content.programs.map((program: ContentProgram): Program => ({
+	return content.programs.map(({ imageAssetIds: _imageAssetIds, ...program }: ContentProgram): Program => ({
 		...program,
 		name: localized(program.name, locale),
 		summary: localized(program.summary, locale),
@@ -129,7 +130,7 @@ function selectedPrograms(programs: Program[], query: Query) {
 		if (query.audience && !program.audience.includes(query.audience)) return false;
 		if (
 			query.day &&
-			!program.schedules.some((schedule) => schedule.days.includes(query.day as (typeof days)[number]))
+			!program.schedules.some((schedule) => getScheduleDays(schedule).includes(query.day as (typeof days)[number]))
 		) {
 			return false;
 		}
@@ -165,9 +166,7 @@ function valueCounts(values: string[][]) {
 function getFacets(programs: Program[], locale: Locale): components['schemas']['ProgramFacets'] {
 	const categoryCounts = valueCounts(programs.map(({ categoryId }) => [categoryId]));
 	const audienceCounts = valueCounts(programs.map(({ audience }) => audience));
-	const dayCounts = valueCounts(
-		programs.map((program) => program.schedules.flatMap(({ days: scheduleDays }) => scheduleDays)),
-	);
+	const dayCounts = valueCounts(programs.map((program) => program.schedules.flatMap(getScheduleDays)));
 	const locationCounts = valueCounts(programs.map(({ locationId }) => [locationId]));
 	const costCounts = valueCounts(programs.map(({ cost }) => [cost === 0 ? 'free' : 'paid']));
 	const availabilityCounts = valueCounts(programs.map(({ availability }) => [availability]));

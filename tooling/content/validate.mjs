@@ -3,6 +3,12 @@ import Ajv from 'ajv';
 
 const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8'));
 const validateSchema = new Ajv({ allErrors: true }).compile(schema);
+const weekdaysByDateIndex = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+function isValidScheduleDate(value) {
+	const parsed = new Date(`${value}T00:00:00.000Z`);
+	return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
 
 export function validateContent(content) {
 	if (!validateSchema(content)) {
@@ -14,7 +20,7 @@ export function validateContent(content) {
 
 	const errors = [];
 	const ids = {};
-	for (const collection of ['programs', 'categories', 'locations', 'notices']) {
+	for (const collection of ['programs', 'categories', 'locations', 'assets', 'notices']) {
 		ids[collection] = new Set();
 		for (const [index, item] of content[collection].entries()) {
 			if (ids[collection].has(item.id)) errors.push(`/${collection}/${index}/id: duplicate identifier`);
@@ -29,15 +35,35 @@ export function validateContent(content) {
 	for (const [index, program] of content.programs.entries()) {
 		if (!ids.categories.has(program.categoryId)) errors.push(`/programs/${index}/categoryId: unknown category`);
 		if (!ids.locations.has(program.locationId)) errors.push(`/programs/${index}/locationId: unknown location`);
+		for (const assetId of program.imageAssetIds ?? []) {
+			if (!ids.assets.has(assetId)) errors.push(`/programs/${index}/imageAssetIds: unknown asset ${assetId}`);
+		}
 		for (const audience of program.audience) {
 			if (!filterValues.audiences.has(audience)) {
 				errors.push(`/programs/${index}/audience: unknown audience ${audience}`);
 			}
 		}
 		for (const [scheduleIndex, schedule] of program.schedules.entries()) {
-			for (const day of schedule.days) {
-				if (!filterValues.days.has(day)) {
-					errors.push(`/programs/${index}/schedules/${scheduleIndex}/days: unknown day ${day}`);
+			if (schedule.type === 'weekly') {
+				for (const day of schedule.days) {
+					if (!filterValues.days.has(day)) {
+						errors.push(`/programs/${index}/schedules/${scheduleIndex}/days: unknown day ${day}`);
+					}
+				}
+				if (!isValidScheduleDate(schedule.startDate)) {
+					errors.push(`/programs/${index}/schedules/${scheduleIndex}/startDate: invalid calendar date`);
+				}
+				if (!isValidScheduleDate(schedule.endDate)) {
+					errors.push(`/programs/${index}/schedules/${scheduleIndex}/endDate: invalid calendar date`);
+				} else if (schedule.startDate > schedule.endDate) {
+					errors.push(`/programs/${index}/schedules/${scheduleIndex}/endDate: must not be before startDate`);
+				}
+			} else if (!isValidScheduleDate(schedule.date)) {
+				errors.push(`/programs/${index}/schedules/${scheduleIndex}/date: invalid calendar date`);
+			} else {
+				const weekday = weekdaysByDateIndex[new Date(`${schedule.date}T00:00:00.000Z`).getUTCDay()];
+				if (!filterValues.days.has(weekday)) {
+					errors.push(`/programs/${index}/schedules/${scheduleIndex}/date: weekday ${weekday} is not configured`);
 				}
 			}
 		}
@@ -52,6 +78,12 @@ export function validateContent(content) {
 				slugs.set(slug, index);
 			}
 		}
+	}
+
+	const assetPaths = new Set();
+	for (const [index, asset] of content.assets.entries()) {
+		if (assetPaths.has(asset.src)) errors.push(`/assets/${index}/src: duplicate asset path`);
+		assetPaths.add(asset.src);
 	}
 
 	if (content.home.featuredProgramId !== null && !ids.programs.has(content.home.featuredProgramId)) {

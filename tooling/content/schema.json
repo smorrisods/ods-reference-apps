@@ -2,7 +2,17 @@
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"additionalProperties": false,
-	"required": ["pageCopy", "home", "filters", "categories", "locations", "programs", "notices", "donationOptions"],
+	"required": [
+		"pageCopy",
+		"home",
+		"filters",
+		"categories",
+		"locations",
+		"programs",
+		"assets",
+		"notices",
+		"donationOptions"
+	],
 	"properties": {
 		"pageCopy": {
 			"type": "object",
@@ -74,6 +84,7 @@
 		"categories": { "type": "array", "items": { "$ref": "#/definitions/category" } },
 		"locations": { "type": "array", "items": { "$ref": "#/definitions/location" } },
 		"programs": { "type": "array", "items": { "$ref": "#/definitions/program" } },
+		"assets": { "type": "array", "items": { "$ref": "#/definitions/asset" } },
 		"notices": { "type": "array", "items": { "$ref": "#/definitions/notice" } },
 		"donationOptions": {
 			"type": "object",
@@ -126,20 +137,53 @@
 				"accessibility": { "$ref": "#/definitions/localised" }
 			}
 		},
+		"scheduleDate": {
+			"type": "string",
+			"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+		},
+		"scheduleTime": {
+			"type": "string",
+			"pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+		},
 		"schedule": {
-			"type": "object",
-			"additionalProperties": false,
-			"required": ["days", "description"],
-			"properties": {
-				"days": {
-					"type": "array",
-					"items": {
-						"type": "string",
-						"enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+			"oneOf": [
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["type", "date", "startTime", "timeZone", "description"],
+					"properties": {
+						"type": { "const": "single-day" },
+						"date": { "$ref": "#/definitions/scheduleDate" },
+						"startTime": { "$ref": "#/definitions/scheduleTime" },
+						"endTime": { "$ref": "#/definitions/scheduleTime" },
+						"timeZone": { "const": "America/Toronto" },
+						"description": { "$ref": "#/definitions/localised" }
 					}
 				},
-				"description": { "$ref": "#/definitions/localised" }
-			}
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["type", "days", "startDate", "endDate", "startTime", "timeZone", "description"],
+					"properties": {
+						"type": { "const": "weekly" },
+						"days": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": {
+								"type": "string",
+								"enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+							}
+						},
+						"startDate": { "$ref": "#/definitions/scheduleDate" },
+						"endDate": { "$ref": "#/definitions/scheduleDate" },
+						"startTime": { "$ref": "#/definitions/scheduleTime" },
+						"endTime": { "$ref": "#/definitions/scheduleTime" },
+						"timeZone": { "const": "America/Toronto" },
+						"description": { "$ref": "#/definitions/localised" }
+					}
+				}
+			]
 		},
 		"detail": {
 			"type": "object",
@@ -174,6 +218,7 @@
 				"slugs": { "$ref": "#/definitions/localised" },
 				"summary": { "$ref": "#/definitions/localised" },
 				"categoryId": { "$ref": "#/definitions/text" },
+				"imageAssetIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
 				"audience": { "type": "array", "items": { "$ref": "#/definitions/text" } },
 				"schedules": { "type": "array", "items": { "$ref": "#/definitions/schedule" } },
 				"locationId": { "$ref": "#/definitions/text" },
@@ -183,6 +228,18 @@
 				"details": { "type": "array", "items": { "$ref": "#/definitions/detail" } },
 				"recommendedRank": { "type": "integer" },
 				"popularRank": { "type": "integer" }
+			}
+		},
+		"asset": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "src", "alt"],
+			"properties": {
+				"id": { "$ref": "#/definitions/text" },
+				"src": { "type": "string", "pattern": "^/media/[^\\s?#]+$" },
+				"alt": { "$ref": "#/definitions/localised" },
+				"source": { "type": "string" },
+				"rights": { "type": "string" }
 			}
 		},
 		"notice": {

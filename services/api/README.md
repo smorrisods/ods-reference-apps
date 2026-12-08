@@ -4,6 +4,8 @@
 
 Program `cost` is a non-negative number of Canadian dollars, including fractional amounts. Donation `amount` and `amountPresets` are positive whole Canadian dollars; presets are suggestions, not a restriction.
 
+Program schedules are either single-day occurrences or weekly recurrences with selected weekdays and an inclusive start/end date range. Both variants require a start time; end time is optional. Dates and 24-hour `HH:mm` wall-clock times use the fixed `America/Toronto` timezone. The mock derives a single-day schedule's weekday for the `day` filter and facets, and app program cards display the localized dates and times when schedules are present.
+
 After changing the contract, run `pnpm --filter @ods-reference/api generate:types` and include the updated `src/generated/openapi.d.ts` in the same change. `pnpm --filter @ods-reference/api lint` validates the contract, checks that generated types match and type-checks the package. `pnpm --filter @ods-reference/api test:unit` also runs the client and drift tests. `pnpm --filter @ods-reference/api build` checks for drift without rewriting generated types and compiles the client to ignored `dist/`; build the package before importing `@ods-reference/api/client`.
 
 ```ts

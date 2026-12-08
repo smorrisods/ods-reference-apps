@@ -4,11 +4,56 @@ import { OntarioButton } from '@ongov/ontario-design-system-component-library-re
 import type { components, paths } from '@ods-reference/api';
 import { useEffect, useRef, useState } from 'react';
 import ApiDiagnostics from './ApiDiagnostics';
-import pageCopy from './generated/page-copy';
+import pageCopy, { programAssets } from './generated/page-copy';
 
 type Locale = components['parameters']['Locale'];
 type Program = components['schemas']['Program'];
+type Schedule = components['schemas']['Schedule'];
+type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
+
+const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+function localeTag(locale: Locale) {
+	return locale === 'fr' ? 'fr-CA' : 'en-CA';
+}
+
+function formatScheduleDate(value: string, locale: Locale) {
+	return new Intl.DateTimeFormat(localeTag(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(
+		new Date(`${value}T00:00:00.000Z`),
+	);
+}
+
+function formatScheduleTime(value: string, locale: Locale) {
+	const [hour, minute] = value.split(':').map(Number);
+	const time = new Date(Date.UTC(2020, 0, 1, hour, minute));
+	return new Intl.DateTimeFormat(localeTag(locale), {
+		hour: 'numeric',
+		minute: '2-digit',
+		hourCycle: locale === 'fr' ? 'h23' : 'h12',
+		timeZone: 'UTC',
+	}).format(time);
+}
+
+function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel: string) {
+	const date =
+		schedule.type === 'single-day'
+			? formatScheduleDate(schedule.date, locale)
+			: `${formatScheduleDate(schedule.startDate, locale)} – ${formatScheduleDate(schedule.endDate, locale)}`;
+	const days =
+		schedule.type === 'weekly'
+			? `${new Intl.ListFormat(localeTag(locale), { style: 'long', type: 'conjunction' }).format(
+					schedule.days.map((day) => {
+						const date = new Date(Date.UTC(2021, 0, 4 + weekdays.indexOf(day)));
+						return new Intl.DateTimeFormat(localeTag(locale), { weekday: 'long', timeZone: 'UTC' }).format(date);
+					}),
+				)} · `
+			: '';
+	const time = schedule.endTime
+		? `${formatScheduleTime(schedule.startTime, locale)}–${formatScheduleTime(schedule.endTime, locale)}`
+		: formatScheduleTime(schedule.startTime, locale);
+	return `${days}${date} · ${time} (${timeZoneLabel})`;
+}
 
 export default function App() {
 	const [programs, setPrograms] = useState<Program[]>([]);
@@ -106,8 +151,23 @@ export default function App() {
 						<ul aria-label={pageCopy.availablePrograms[locale]}>
 							{programs.map((program) => (
 								<li key={program.id}>
+									{programAssets[program.id].map((asset) => (
+										<img
+											key={asset.src}
+											src={`${import.meta.env.BASE_URL}${asset.src.slice(1)}`}
+											alt={asset.alt[locale]}
+											width="160"
+											height="100"
+										/>
+									))}
 									<h2>{program.name}</h2>
 									<p>{program.summary}</p>
+									{program.schedules.map((schedule, index) => (
+										<p key={`${schedule.type}-${index}`}>
+											{schedule.description} ·{' '}
+											{formatProgramSchedule(schedule, locale, pageCopy.scheduleTimeZone[locale])}
+										</p>
+									))}
 								</li>
 							))}
 						</ul>

@@ -31,8 +31,14 @@
 			<ul [attr.aria-label]="pageCopy.availablePrograms[locale()]">
 				@for (program of programs(); track program.id) {
 					<li>
+						@for (asset of programAssets[program.id]; track asset.src) {
+							<img [src]="contentAssetUrl(asset.src)" [alt]="asset.alt[locale()]" width="160" height="100" />
+						}
 						<h2>{{ program.name }}</h2>
 						<p>{{ program.summary }}</p>
+						@for (schedule of program.schedules; track $index) {
+							<p>{{ schedule.description }} · {{ formatSchedule(schedule) }}</p>
+						}
 					</li>
 				}
 			</ul>

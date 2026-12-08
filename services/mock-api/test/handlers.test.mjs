@@ -1,12 +1,38 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { createMockServer } from '../dist/testing.js';
+import { getScheduleDays } from '../dist/schedule-days.js';
 
 const server = createMockServer();
 
 before(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());
 after(() => server.close());
+
+test('maps single-day dates and weekly selections to filter weekdays', () => {
+	assert.deepEqual(
+		getScheduleDays({
+			type: 'single-day',
+			date: '2027-01-15',
+			startTime: '09:00',
+			timeZone: 'America/Toronto',
+			description: 'One day',
+		}),
+		['friday'],
+	);
+	assert.deepEqual(
+		getScheduleDays({
+			type: 'weekly',
+			days: ['monday', 'wednesday'],
+			startDate: '2027-01-11',
+			endDate: '2027-03-31',
+			startTime: '09:00',
+			timeZone: 'America/Toronto',
+			description: 'Weekly',
+		}),
+		['monday', 'wednesday'],
+	);
+});
 
 test('GET /programs returns the contract-shaped sample programs', async () => {
 	const response = await fetch('http://localhost/programs');
@@ -22,6 +48,7 @@ test('GET /programs returns the contract-shaped sample programs', async () => {
 	assert.equal(result.items[0].summary, 'An illustrative program offered by the community centre.');
 	assert.equal(result.items[0].cost, 0);
 	assert.equal(Object.hasOwn(result.items[0], 'costCad'), false);
+	assert.equal(Object.hasOwn(result.items[0], 'imageAssetIds'), false);
 	assert.deepEqual(result.facets.categories, [{ value: 'community', label: 'Community activities', count: 3 }]);
 	assert.deepEqual(result.facets.audiences, [{ value: 'all-ages', label: 'All ages', count: 3 }]);
 	assert.deepEqual(result.facets.locations, [{ value: 'main-centre', label: 'Trillium Community Centre', count: 3 }]);
@@ -30,9 +57,9 @@ test('GET /programs returns the contract-shaped sample programs', async () => {
 		[
 			['monday', 0],
 			['tuesday', 0],
-			['wednesday', 0],
-			['thursday', 0],
-			['friday', 0],
+			['wednesday', 1],
+			['thursday', 1],
+			['friday', 1],
 			['saturday', 0],
 			['sunday', 0],
 		],

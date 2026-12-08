@@ -28,6 +28,31 @@ const response: ProgramsResponse = {
 };
 
 const program: Program = response.items[0];
+const singleDaySchedule: components['schemas']['Schedule'] = {
+	type: 'single-day',
+	date: '2027-01-15',
+	startTime: '09:00',
+	timeZone: 'America/Toronto',
+	description: 'One day',
+};
+const weeklySchedule: components['schemas']['Schedule'] = {
+	type: 'weekly',
+	days: ['monday', 'wednesday'],
+	startDate: '2027-01-11',
+	endDate: '2027-03-31',
+	startTime: '09:00',
+	endTime: '10:00',
+	timeZone: 'America/Toronto',
+	description: 'Weekly',
+};
+const invalidTimeZoneSchedule: components['schemas']['Schedule'] = {
+	type: 'single-day',
+	date: '2027-01-15',
+	startTime: '09:00',
+	// @ts-expect-error Schedules use the configured America/Toronto timezone.
+	timeZone: 'UTC',
+	description: 'Invalid timezone',
+};
 const client = createApiClient({ baseUrl: 'https://example.test/api' });
 void client.GET('/programs', { params: { query: { page: 1 }, header: { 'X-Locale': 'fr' } } });
 // @ts-expect-error Unsupported locales are not accepted by the contract.
@@ -58,3 +83,6 @@ void client.POST('/donations', {
 void client.POST('/donations', { body: { amount: 25, frequency: 'monthly', spendingPreference: 'general' } });
 
 void program;
+void singleDaySchedule;
+void weeklySchedule;
+void invalidTimeZoneSchedule;

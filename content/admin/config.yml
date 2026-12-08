@@ -1,0 +1,382 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: smorrisods/ods-reference-apps
+
+media_folder: /content/assets
+public_folder: /media
+
+media_libraries:
+  default:
+    config:
+      metadata: true
+      max_file_size: 1048576
+      fields:
+        - { name: assetId, label: Asset ID }
+        - { name: altEn, label: Alternative Text in English }
+        - { name: altFr, label: Alternative Text in French }
+        - { name: source, label: Source or Creator (optional) }
+        - { name: rights, label: Licence or Rights (optional) }
+
+collections:
+  - name: shared-content
+    label: Shared Reference Content
+    files:
+      - name: service-data
+        label: Service Content
+        file: content/data.json
+        format: json
+        fields:
+          - name: pageCopy
+            label: Page Copy
+            widget: object
+            fields:
+              - name: applicationViews
+                label: Application Views
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: programTitle
+                label: Program Title
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: apiDiagnostics
+                label: API Diagnostics
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: languageLabel
+                label: Language Label
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: scheduleTimeZone
+                label: Schedule Time Zone
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: refreshPrograms
+                label: Refresh Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: loadingPrograms
+                label: Loading Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: loadError
+                label: Program Load Error
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: emptyPrograms
+                label: Empty Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: availablePrograms
+                label: Available Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+          - { name: assets, widget: hidden, default: [] }
+          - name: home
+            label: Home Page
+            widget: object
+            fields:
+              - { name: featuredProgramId, label: Featured Program ID, widget: string }
+              - name: categoryIds
+                label: Home Category IDs
+                widget: list
+                field: { name: categoryId, label: Category ID, widget: string }
+          - name: filters
+            label: Program Filters
+            widget: object
+            fields:
+              - name: audiences
+                label: Audiences
+                widget: list
+                fields:
+                  - { name: value, label: Value, widget: string }
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - name: days
+                label: Days
+                widget: list
+                fields:
+                  - name: value
+                    label: Day
+                    widget: select
+                    options: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - name: costs
+                label: Costs
+                widget: list
+                fields:
+                  - name: value
+                    label: Cost Type
+                    widget: select
+                    options: [free, paid]
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - name: availability
+                label: Availability
+                widget: list
+                fields:
+                  - name: value
+                    label: Availability
+                    widget: select
+                    options: [registration-open, drop-in, waitlist]
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+          - name: categories
+            label: Categories
+            widget: list
+            fields:
+              - { name: id, label: Category ID, widget: string }
+              - name: name
+                label: Name
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+          - name: locations
+            label: Locations
+            widget: list
+            fields:
+              - { name: id, label: Location ID, widget: string }
+              - name: name
+                label: Name
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: address
+                label: Address
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: accessibility
+                label: Accessibility
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+          - name: programs
+            label: Programs
+            widget: list
+            summary: '{{name.en}}'
+            fields:
+              - { name: id, label: Program ID, widget: string }
+              - name: name
+                label: Name
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: slugs
+                label: Slugs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: summary
+                label: Summary
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - { name: categoryId, label: Category ID, widget: string }
+              - name: imageAssetIds
+                label: Image Asset IDs
+                widget: list
+                required: false
+                hint: Use registered asset IDs. Remove references before deleting an image.
+                field: { name: assetId, label: Asset ID, widget: string }
+              - name: audience
+                label: Audience IDs
+                widget: list
+                field: { name: audienceId, label: Audience ID, widget: string }
+              - name: schedules
+                label: Schedules
+                widget: list
+                typeKey: type
+                types:
+                  - name: single-day
+                    label: Single occurrence
+                    widget: object
+                    fields:
+                      - { name: date, label: Date, widget: datetime, type: date }
+                      - name: startTime
+                        label: Start Time
+                        widget: datetime
+                        type: time
+                        format: 'HH:mm'
+                        hint: Local time in America/Toronto.
+                      - name: endTime
+                        label: End Time
+                        widget: datetime
+                        type: time
+                        format: 'HH:mm'
+                        required: false
+                        hint: Optional; local time in America/Toronto.
+                      - { name: timeZone, widget: hidden, default: America/Toronto }
+                      - name: description
+                        label: Description
+                        widget: object
+                        fields:
+                          - { name: en, label: English, widget: string }
+                          - { name: fr, label: French, widget: string }
+                  - name: weekly
+                    label: Weekly recurrence
+                    widget: object
+                    fields:
+                      - name: days
+                        label: Days of the Week
+                        widget: select
+                        multiple: true
+                        options: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+                      - { name: startDate, label: First Date, widget: datetime, type: date }
+                      - { name: endDate, label: Last Date, widget: datetime, type: date }
+                      - name: startTime
+                        label: Start Time
+                        widget: datetime
+                        type: time
+                        format: 'HH:mm'
+                        hint: Local time in America/Toronto.
+                      - name: endTime
+                        label: End Time
+                        widget: datetime
+                        type: time
+                        format: 'HH:mm'
+                        required: false
+                        hint: Optional; local time in America/Toronto.
+                      - { name: timeZone, widget: hidden, default: America/Toronto }
+                      - name: description
+                        label: Description
+                        widget: object
+                        fields:
+                          - { name: en, label: English, widget: string }
+                          - { name: fr, label: French, widget: string }
+              - { name: locationId, label: Location ID, widget: string }
+              - name: availability
+                label: Availability
+                widget: select
+                options: [registration-open, drop-in, waitlist]
+              - { name: spacesRemaining, label: Spaces Remaining, widget: number, value_type: int, required: false }
+              - { name: cost, label: Cost, widget: number, value_type: float }
+              - name: details
+                label: Details
+                widget: list
+                fields:
+                  - name: heading
+                    label: Heading
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+                  - name: content
+                    label: Content
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - { name: recommendedRank, label: Recommended Rank, widget: number, value_type: int }
+              - { name: popularRank, label: Popular Rank, widget: number, value_type: int }
+          - name: notices
+            label: Notices
+            widget: list
+            fields:
+              - { name: id, label: Notice ID, widget: string }
+              - { name: active, label: Active, widget: boolean, default: false }
+              - name: severity
+                label: Severity
+                widget: select
+                options: [critical, information]
+              - name: title
+                label: Title
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: content
+                label: Content
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: text }
+                  - { name: fr, label: French, widget: text }
+          - name: donationOptions
+            label: Donation Options
+            widget: object
+            fields:
+              - name: amountPresets
+                label: Suggested Amounts
+                widget: list
+                field: { name: amount, label: Amount, widget: number, value_type: int }
+              - name: frequencies
+                label: Frequencies
+                widget: list
+                fields:
+                  - name: value
+                    label: Frequency
+                    widget: select
+                    options: [one-time, monthly]
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - name: spendingPreferences
+                label: Spending Preferences
+                widget: list
+                fields:
+                  - { name: value, label: Value, widget: string }
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
+              - name: howHeard
+                label: How Donors Heard About Us
+                widget: list
+                fields:
+                  - { name: value, label: Value, widget: string }
+                  - name: label
+                    label: Label
+                    widget: object
+                    fields:
+                      - { name: en, label: English, widget: string }
+                      - { name: fr, label: French, widget: string }
