@@ -17,6 +17,7 @@
 		"source=ods-reference-${devcontainerId}-angular,target=/workspaces/ods-reference-apps/apps/angular/node_modules,type=volume,volume-nocopy",
 		"source=ods-reference-${devcontainerId}-api,target=/workspaces/ods-reference-apps/services/api/node_modules,type=volume,volume-nocopy",
 		"source=ods-reference-${devcontainerId}-mock-api,target=/workspaces/ods-reference-apps/services/mock-api/node_modules,type=volume,volume-nocopy",
+		"source=ods-reference-${devcontainerId}-playwright,target=/workspaces/ods-reference-apps/tooling/playwright/node_modules,type=volume,volume-nocopy",
 		"source=ods-reference-${devcontainerId}-store,target=/workspaces/ods-reference-apps/.pnpm-store,type=volume,volume-nocopy"
 	],
 	"forwardPorts": [3000, 4200, 5173],
