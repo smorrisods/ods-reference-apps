@@ -33,7 +33,7 @@ The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` 
 
 Root lint also runs `pnpm lint:tags` to validate and count ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. The formats and scan scope are documented in `CONTRIBUTING.md`.
 
-Root lint also runs `pnpm lint:content` to validate the shared content source; `pnpm test:content` exercises the validator and runs as part of root unit tests. Apps and MSW do not consume this source yet, and no content build or Sveltia integration is implemented.
+Root lint also runs `pnpm lint:content` to validate the shared content source; `pnpm test:content` exercises the validator and runs as part of root unit tests. The mock API validates and compiles this source before building its handlers; apps do not yet bundle shared content, and no Sveltia integration is implemented.
 
 ## Coding Style & Naming Conventions
 

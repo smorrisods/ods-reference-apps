@@ -1,6 +1,6 @@
 # API contract and client
 
-`@ods-reference/api` defines the OpenAPI 3.1 contract in `openapi.yaml` and exports generated TypeScript types and a typed client. It is not a running server. The shared MSW package implements contract-shaped examples for all seven operations, including English/French sample strings and simulated donation outcomes. The three proof apps expose these examples through API diagnostics views.
+`@ods-reference/api` defines the OpenAPI 3.1 contract in `openapi.yaml` and exports generated TypeScript types and a typed client. It is not a running server. The shared MSW package validates and compiles `content/data.json` before building contract-shaped responses for all seven operations, including English/French sample strings and simulated donation outcomes. The three proof apps expose these examples through API diagnostics views.
 
 Program `cost` is a non-negative number of Canadian dollars, including fractional amounts. Donation `amount` and `amountPresets` are positive whole Canadian dollars; presets are suggestions, not a restriction.
 
@@ -26,6 +26,6 @@ Non-2xx responses are returned as `error` with the original `response`; network 
 
 The donation contract and mock are simulation only. Never use real payment information. The only test card numbers specified are `4242 4242 4242 4242` for success and `4000 0000 0000 0000` for decline; valid unexpired expiry and a 3–4 digit security code are also required. Payment details must never be persisted, logged or echoed in responses; the diagnostics view redacts the payment object from its request preview. No payment is processed or persisted.
 
-The diagnostics are proof examples, not a production API. `GET /programs` returns the same small sample list regardless of search filters or pagination; locale selection applies to fixture strings only. The mock does not provide a server, CMS, advanced filtering, production-localised content or donation processing.
+The diagnostics are proof examples, not a production API. `GET /programs` supports the contract's localised substring search, exact-match filters, rank ordering, pagination and pre-pagination facet counts against the shared provisional content. Locale selection applies to the source strings. The mock does not provide a server, CMS, production-localised content or donation processing.
 
 App source may import the runtime client from `@ods-reference/api/client` only in its diagnostic page; other app runtime imports remain prohibited by the boundary checker. The apps depend on the API package at runtime for that page, and their build scripts compile the client before bundling.
