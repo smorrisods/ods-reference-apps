@@ -1,4 +1,5 @@
 pnpm-lock.yaml
 .devcontainer/devcontainer-lock.json
+.sveltia/media/
 apps/*/public/mockServiceWorker.js
 services/api/src/generated/

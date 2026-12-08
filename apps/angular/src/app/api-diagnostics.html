@@ -1,0 +1,57 @@
+<section class="api-diagnostics" aria-labelledby="api-diagnostics-title">
+	<header class="api-diagnostics__header">
+		<div>
+			<h1 id="api-diagnostics-title">API diagnostics</h1>
+			<p>
+				Mock responses cover the contract examples only. Program data and filtering use the shared provisional content.
+			</p>
+			<p>
+				Donations are simulated with the documented fictional test cards. Payment details are redacted here and are
+				never stored or logged.
+			</p>
+		</div>
+		<label class="api-diagnostics__locale">
+			Response locale
+			<select [value]="locale" (change)="changeLocale($event)">
+				<option value="en">English (en)</option>
+				<option value="fr">French (fr)</option>
+			</select>
+		</label>
+		<button type="button" (click)="runAll()">Run all success examples</button>
+	</header>
+
+	<div class="api-diagnostics__endpoints">
+		@for (endpoint of endpoints; track endpoint.id) {
+			<section class="api-diagnostics__endpoint" [attr.aria-labelledby]="'endpoint-' + endpoint.id">
+				<header class="api-diagnostics__endpoint-header">
+					<h2 [id]="'endpoint-' + endpoint.id">{{ endpoint.method }} {{ endpoint.path }}</h2>
+					<div class="api-diagnostics__actions">
+						<button type="button" [disabled]="results()[endpoint.id]?.pending" (click)="run(endpoint.id, 'success')">
+							Run success example
+						</button>
+						<button type="button" [disabled]="results()[endpoint.id]?.pending" (click)="run(endpoint.id, 'error')">
+							{{ endpoint.errorLabel }}
+						</button>
+					</div>
+				</header>
+				@if (results()[endpoint.id]?.pending) {
+					<p role="status">Request in progress...</p>
+				} @else if (results()[endpoint.id]; as result) {
+					<p class="api-diagnostics__status" role="status">
+						{{ result.status === null ? 'No HTTP response' : 'HTTP ' + result.status }}
+					</p>
+					<div class="api-diagnostics__exchange">
+						<div>
+							<h3>Request</h3>
+							<pre>{{ result.request }}</pre>
+						</div>
+						<div>
+							<h3>Response</h3>
+							<pre>{{ pretty(result.body) }}</pre>
+						</div>
+					</div>
+				}
+			</section>
+		}
+	</div>
+</section>

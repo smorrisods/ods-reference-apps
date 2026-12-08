@@ -11,7 +11,7 @@ async function checkResponse(response) {
 	expect(response.status()).toBe(200);
 	expect(response.fromServiceWorker()).toBe(true);
 	const body = await response.json();
-	expect(body.programs.map((program) => program.id)).toEqual(ids);
+	expect(body.items.map((program) => program.id)).toEqual(ids);
 }
 
 test('loads and refreshes programs through the browser mock worker', async ({ page, request }) => {
@@ -34,10 +34,68 @@ test('loads and refreshes programs through the browser mock worker', async ({ pa
 	const list = page.getByRole('list', { name: 'Available programs' });
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	for (const name of names) await expect(list.getByRole('heading', { name, exact: true })).toBeVisible();
+	const image = page.getByRole('img', { name: 'Illustration of a green leaf growing in a community garden.' });
+	await expect
+		.poll(() => image.evaluate((element) => new URL(element.src).pathname))
+		.toBe(`${base}media/community-garden.svg`);
+	await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth === 160)).toBe(true);
+
+	await page.getByLabel('Language').selectOption('fr');
+	await expect(
+		page.getByRole('img', { name: 'Illustration d’une feuille verte qui pousse dans un jardin communautaire.' }),
+	).toBeVisible();
+	await page.getByLabel('Langue').selectOption('en');
 
 	const refreshResponse = waitForPrograms();
 	await page.getByRole('button', { name: 'Refresh programs' }).click();
 	await checkResponse(await refreshResponse);
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	for (const name of names) await expect(list.getByRole('heading', { name, exact: true })).toBeVisible();
+});
+
+test('diagnoses every API operation with localised and safe simulated responses', async ({ page }) => {
+	await page.goto(base);
+	await page.getByRole('button', { name: 'API diagnostics' }).click();
+
+	const endpointHeadings = [
+		'GET /programs',
+		'GET /programs/{slug}',
+		'GET /categories',
+		'GET /locations',
+		'GET /notices',
+		'GET /donation-options',
+		'POST /donations',
+	];
+	for (const heading of endpointHeadings) {
+		const endpoint = page.getByRole('region', { name: heading, exact: true });
+		await expect(endpoint).toContainText(heading.startsWith('POST ') ? 'HTTP 201' : 'HTTP 200');
+		await expect(endpoint.getByRole('heading', { name: 'Request' })).toBeVisible();
+		await expect(endpoint.getByRole('heading', { name: 'Response' })).toBeVisible();
+	}
+
+	const options = page.getByRole('region', { name: 'GET /donation-options', exact: true });
+	await expect(options).toContainText('"amountPresets"');
+	await expect(options).not.toContainText('amountPresetsCad');
+	const donations = page.getByRole('region', { name: 'POST /donations', exact: true });
+	await expect(donations).toContainText('"amount": 25');
+	await expect(donations).not.toContainText('amountCad');
+
+	const program = page.getByRole('region', { name: 'GET /programs/{slug}', exact: true });
+	await program.getByRole('button', { name: 'Run 404 example' }).click();
+	await expect(program).toContainText('HTTP 404');
+
+	const categories = page.getByRole('region', { name: 'GET /categories', exact: true });
+	await categories.getByRole('button', { name: 'Run 400 example' }).click();
+	await expect(categories).toContainText('HTTP 400');
+
+	await donations.getByRole('button', { name: 'Run decline example' }).click();
+	await expect(donations).toContainText('HTTP 400');
+	await expect(donations).toContainText('payment_declined');
+	await expect(page.locator('body')).not.toContainText('4242 4242 4242 4242');
+	await expect(page.locator('body')).not.toContainText('4000 0000 0000 0000');
+	await expect(page.locator('body')).not.toContainText('Alex Example');
+
+	await page.getByLabel('Response locale').selectOption('fr');
+	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('Programme exemple');
+	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "fr"');
 });

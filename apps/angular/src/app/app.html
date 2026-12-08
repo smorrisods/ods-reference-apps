@@ -1,20 +1,47 @@
 <main>
-	<h1>Community programs</h1>
-	<ontario-button type="primary" (click)="loadPrograms()">Refresh programs</ontario-button>
-	@if (status() === 'loading') {
-		<p role="status">Loading programs...</p>
-	} @else if (status() === 'error') {
-		<p role="alert">Unable to load programs. Try again.</p>
-	} @else if (programs().length === 0) {
-		<p>No programs are available right now.</p>
+	<label>
+		{{ pageCopy.languageLabel[locale()] }}&nbsp;
+		<select [value]="locale()" (change)="changeLocale($event)">
+			<option value="en">English</option>
+			<option value="fr">Français</option>
+		</select>
+	</label>
+	<nav [attr.aria-label]="pageCopy.applicationViews[locale()]" class="app-navigation">
+		<button type="button" [attr.aria-current]="showDiagnostics() ? null : 'page'" (click)="showProgramList()">
+			{{ pageCopy.programTitle[locale()] }}
+		</button>
+		<button type="button" [attr.aria-current]="showDiagnostics() ? 'page' : null" (click)="showApiDiagnostics()">
+			{{ pageCopy.apiDiagnostics[locale()] }}
+		</button>
+	</nav>
+	@if (showDiagnostics()) {
+		<app-api-diagnostics [locale]="locale()" (localeChange)="changeLocaleValue($event)" />
 	} @else {
-		<ul aria-label="Available programs">
-			@for (program of programs(); track program.id) {
-				<li>
-					<h2>{{ program.name }}</h2>
-					<p>{{ program.description }}</p>
-				</li>
-			}
-		</ul>
+		<h1>{{ pageCopy.programTitle[locale()] }}</h1>
+		<ontario-button type="primary" (click)="loadPrograms(locale())">
+			{{ pageCopy.refreshPrograms[locale()] }}
+		</ontario-button>
+		@if (status() === 'loading') {
+			<p role="status">{{ pageCopy.loadingPrograms[locale()] }}</p>
+		} @else if (status() === 'error') {
+			<p role="alert">{{ pageCopy.loadError[locale()] }}</p>
+		} @else if (programs().length === 0) {
+			<p>{{ pageCopy.emptyPrograms[locale()] }}</p>
+		} @else {
+			<ul [attr.aria-label]="pageCopy.availablePrograms[locale()]">
+				@for (program of programs(); track program.id) {
+					<li>
+						@for (asset of programAssets[program.id]; track asset.src) {
+							<img [src]="contentAssetUrl(asset.src)" [alt]="asset.alt[locale()]" width="160" height="100" />
+						}
+						<h2>{{ program.name }}</h2>
+						<p>{{ program.summary }}</p>
+						@for (schedule of program.schedules; track $index) {
+							<p>{{ schedule.description }} · {{ formatSchedule(schedule) }}</p>
+						}
+					</li>
+				}
+			</ul>
+		}
 	}
 </main>

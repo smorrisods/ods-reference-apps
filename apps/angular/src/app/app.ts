@@ -3,21 +3,74 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
+import { ApiDiagnostics } from './api-diagnostics';
+import sharedPageCopy, { programAssets } from '../generated/page-copy';
 
+type Locale = components['parameters']['Locale'];
 type Program = components['schemas']['Program'];
+type Schedule = components['schemas']['Schedule'];
+type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
+
+const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+function localeTag(locale: Locale) {
+	return locale === 'fr' ? 'fr-CA' : 'en-CA';
+}
+
+function formatScheduleDate(value: string, locale: Locale) {
+	return new Intl.DateTimeFormat(localeTag(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(
+		new Date(`${value}T00:00:00.000Z`),
+	);
+}
+
+function formatScheduleTime(value: string, locale: Locale) {
+	const [hour, minute] = value.split(':').map(Number);
+	const time = new Date(Date.UTC(2020, 0, 1, hour, minute));
+	return new Intl.DateTimeFormat(localeTag(locale), {
+		hour: 'numeric',
+		minute: '2-digit',
+		hourCycle: locale === 'fr' ? 'h23' : 'h12',
+		timeZone: 'UTC',
+	}).format(time);
+}
+
+function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel: string) {
+	const date =
+		schedule.type === 'single-day'
+			? formatScheduleDate(schedule.date, locale)
+			: `${formatScheduleDate(schedule.startDate, locale)} – ${formatScheduleDate(schedule.endDate, locale)}`;
+	const days =
+		schedule.type === 'weekly'
+			? `${new Intl.ListFormat(localeTag(locale), { style: 'long', type: 'conjunction' }).format(
+					schedule.days.map((day) => {
+						const date = new Date(Date.UTC(2021, 0, 4 + weekdays.indexOf(day)));
+						return new Intl.DateTimeFormat(localeTag(locale), { weekday: 'long', timeZone: 'UTC' }).format(date);
+					}),
+				)} · `
+			: '';
+	const time = schedule.endTime
+		? `${formatScheduleTime(schedule.startTime, locale)}–${formatScheduleTime(schedule.endTime, locale)}`
+		: formatScheduleTime(schedule.startTime, locale);
+	return `${days}${date} · ${time} (${timeZoneLabel})`;
+}
 
 @Component({
 	selector: 'app-root',
-	imports: [ComponentLibraryModule],
+	imports: [ComponentLibraryModule, ApiDiagnostics],
 	templateUrl: './app.html',
 })
 export class App implements OnInit, OnDestroy {
 	readonly programs = signal<Program[]>([]);
 	readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
+	readonly showDiagnostics = signal(false);
+	readonly locale = signal<Locale>('en');
+	readonly pageCopy = sharedPageCopy;
+	readonly programAssets = programAssets;
 	private controller = new AbortController();
 
 	ngOnInit() {
+		document.documentElement.lang = this.locale();
 		void this.loadPrograms();
 	}
 
@@ -25,18 +78,48 @@ export class App implements OnInit, OnDestroy {
 		this.controller.abort();
 	}
 
-	async loadPrograms() {
+	showProgramList() {
+		this.showDiagnostics.set(false);
+	}
+
+	showApiDiagnostics() {
+		this.showDiagnostics.set(true);
+	}
+
+	changeLocale(event: Event) {
+		const value = (event.currentTarget as HTMLSelectElement).value;
+		if (value === 'en' || value === 'fr') this.changeLocaleValue(value);
+	}
+
+	changeLocaleValue(value: Locale) {
+		this.locale.set(value);
+		document.documentElement.lang = value;
+		void this.loadPrograms(value);
+	}
+
+	contentAssetUrl(src: string) {
+		return new URL(src.slice(1), document.baseURI).toString();
+	}
+
+	formatSchedule(schedule: Schedule) {
+		return formatProgramSchedule(schedule, this.locale(), this.pageCopy.scheduleTimeZone[this.locale()]);
+	}
+
+	async loadPrograms(requestLocale: Locale = this.locale()) {
 		this.controller.abort();
 		this.controller = new AbortController();
 		const signal = this.controller.signal;
 		this.status.set('loading');
 
 		try {
-			const response = await fetch(new URL('programs', document.baseURI), { signal });
+			const response = await fetch(new URL('programs', document.baseURI), {
+				signal,
+				headers: { 'X-Locale': requestLocale },
+			});
 			if (!response.ok) throw new Error(`Program request failed with status ${response.status}`);
 			const result: ProgramsResponse = await response.json();
 			if (!signal.aborted) {
-				this.programs.set(result.programs);
+				this.programs.set(result.items);
 				this.status.set('loaded');
 			}
 		} catch {

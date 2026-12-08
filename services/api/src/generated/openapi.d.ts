@@ -11,10 +11,129 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List community-centre programs */
+        /**
+         * Search community-centre programs
+         * @description Results default to recommended order, with smaller editorial ranks first.
+         *     The featured filter returns at most one editor-selected program. When used
+         *     without other filters and with default pagination, an empty result means no
+         *     featured program is selected.
+         */
         get: operations["listPrograms"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/programs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a program by its English or French slug */
+        get: operations["getProgram"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List program categories */
+        get: operations["listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List community-centre locations */
+        get: operations["listLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List active notices
+         * @description Notices are manually activated; at most one active notice may be critical.
+         */
+        get: operations["listNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/donation-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get configured donation choices */
+        get: operations["getDonationOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/donations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a simulated donation
+         * @description Never send real payment data. Only 4242 4242 4242 4242 (success) and
+         *     4000 0000 0000 0000 (simulated decline) are accepted as test cards.
+         *     Spaces in card numbers may be omitted. The decline card is accepted
+         *     without a Luhn check. Payment details are transient and must never be
+         *     persisted, logged, or echoed in any response, including errors.
+         *     A valid unexpired expiry and security code are required.
+         */
+        post: operations["createDonation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25,38 +144,455 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Program: {
-            id: string;
-            name: string;
+        Slugs: {
+            en: string;
+            fr: string;
+        };
+        /** @enum {string} */
+        Day: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+        /** @enum {string} */
+        Availability: "registration-open" | "drop-in" | "waitlist";
+        Schedule: components["schemas"]["SingleDaySchedule"] | components["schemas"]["WeeklySchedule"];
+        SingleDaySchedule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "single-day";
+            /** Format: date */
+            date: string;
+            /** @description Required local wall-clock time in America/Toronto, in 24-hour HH:mm format. */
+            startTime: string;
+            /** @description Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format. */
+            endTime?: string;
+            /** @enum {string} */
+            timeZone: "America/Toronto";
+            /** @description Localised schedule text. */
             description: string;
         };
+        WeeklySchedule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "weekly";
+            days: components["schemas"]["Day"][];
+            /**
+             * Format: date
+             * @description First local recurrence date.
+             */
+            startDate: string;
+            /**
+             * Format: date
+             * @description Last local recurrence date, inclusive.
+             */
+            endDate: string;
+            /** @description Required local wall-clock time in America/Toronto, in 24-hour HH:mm format. */
+            startTime: string;
+            /** @description Optional local wall-clock end time in America/Toronto, in 24-hour HH:mm format. */
+            endTime?: string;
+            /** @enum {string} */
+            timeZone: "America/Toronto";
+            /** @description Localised schedule text. */
+            description: string;
+        };
+        DetailSection: {
+            heading: string;
+            /** @description Localised Markdown content. */
+            content: string;
+        };
+        Program: {
+            id: string;
+            /** @description Name in the selected locale. */
+            name: string;
+            slugs: components["schemas"]["Slugs"];
+            /** @description Summary in the selected locale. */
+            summary: string;
+            categoryId: string;
+            /** @description Audience identifiers. */
+            audience: string[];
+            schedules: components["schemas"]["Schedule"][];
+            locationId: string;
+            availability: components["schemas"]["Availability"];
+            spacesRemaining?: number;
+            /** @description Cost in Canadian dollars. */
+            cost: number;
+            /** @description Ordered localised detail sections. */
+            details: components["schemas"]["DetailSection"][];
+            /** @description Editor-set rank; lower values appear first. */
+            recommendedRank: number;
+            /** @description Editor-set rank; lower values appear first. */
+            popularRank: number;
+            /** @description Editor-selected home page feature. */
+            featured: boolean;
+        };
+        FacetOption: {
+            value: string;
+            /** @description Label in the selected locale. */
+            label: string;
+            count: number;
+        };
+        ProgramFacets: {
+            categories: components["schemas"]["FacetOption"][];
+            audiences: components["schemas"]["FacetOption"][];
+            days: components["schemas"]["FacetOption"][];
+            locations: components["schemas"]["FacetOption"][];
+            costs: components["schemas"]["FacetOption"][];
+            availability: components["schemas"]["FacetOption"][];
+        };
+        ProgramSearchResult: {
+            items: components["schemas"]["Program"][];
+            total: number;
+            facets: components["schemas"]["ProgramFacets"];
+        };
+        Category: {
+            id: string;
+            /** @description Name in the selected locale. */
+            name: string;
+            showOnHome: boolean;
+        };
+        Location: {
+            id: string;
+            /** @description Name in the selected locale. */
+            name: string;
+            /** @description Address in the selected locale. */
+            address: string;
+            /** @description Accessibility information in the selected locale. */
+            accessibility: string;
+        };
+        Notice: {
+            id: string;
+            /** @enum {string} */
+            severity: "critical" | "information";
+            title: string;
+            content: string;
+        };
+        Choice: {
+            value: string;
+            /** @description Label in the selected locale. */
+            label: string;
+        };
+        DonationOptions: {
+            /** @description Suggested whole Canadian dollars, not a whitelist. */
+            amountPresets: number[];
+            frequencies: components["schemas"]["FrequencyChoice"][];
+            spendingPreferences: components["schemas"]["Choice"][];
+            howHeard: components["schemas"]["Choice"][];
+        };
+        FrequencyChoice: {
+            value: components["schemas"]["Frequency"];
+            label: string;
+        };
+        /** @enum {string} */
+        Frequency: "one-time" | "monthly";
+        DonationRequest: {
+            /** @description Positive whole Canadian dollars; presets are optional. */
+            amount: number;
+            frequency: components["schemas"]["Frequency"];
+            /** @description Value from donation options. */
+            spendingPreference: string;
+            /** @description Optional value from donation options. */
+            howHeard?: string;
+            contact: {
+                firstName: string;
+                lastName?: string;
+                /** Format: email */
+                email: string;
+                phone?: string;
+                phoneExtension?: string;
+            };
+            /** @description Transient test payment data; never persist or log. */
+            payment: {
+                nameOnCard: string;
+                /** @description Only the two documented test card numbers are accepted. */
+                cardNumber: string;
+                expiryMonth: number;
+                /** @description Four-digit year; the expiry must not be in the past. */
+                expiryYear: number;
+                securityCode: string;
+            };
+            /** @description Do not display the donor name publicly. */
+            hideName?: boolean;
+            /** @description Opt in to occasional email updates. */
+            emailUpdates?: boolean;
+        };
+        DonationConfirmation: {
+            confirmationNumber: string;
+            /** Format: date-time */
+            date: string;
+        };
+        /** @description RFC 9457 Problem Details. */
+        Problem: {
+            /** Format: uri-reference */
+            type: string;
+            title: string;
+            status: number;
+            detail?: string;
+            /** Format: uri-reference */
+            instance?: string;
+        };
+        FieldError: {
+            /** @description Dot-separated request body field path or X-Locale for the request header. */
+            field: string;
+            /** @enum {string} */
+            code: "required" | "invalid_format" | "invalid_value" | "invalid_choice" | "expired" | "not_a_test_card" | "payment_declined";
+        };
+        /**
+         * @description For required fields, use required when missing. Use invalid_format for
+         *     malformed email, card number or security code; invalid_value for
+         *     an invalid amount or expiry; invalid_choice for unknown frequency,
+         *     spending preference or how-heard values; expired for a past expiry;
+         *     not_a_test_card for any other card number; and payment_declined for
+         *     the documented decline card. Field paths identify the affected request
+         *     field; payment_declined and not_a_test_card refer to payment.cardNumber.
+         *     Use invalid_choice with field X-Locale for an unsupported locale header.
+         */
+        DonationProblem: components["schemas"]["Problem"] & {
+            errors: components["schemas"]["FieldError"][];
+        };
     };
-    responses: never;
-    parameters: never;
+    responses: {
+        /** @description Invalid request. */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Resource not found. */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
+    parameters: {
+        /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+        Locale: "en" | "fr";
+    };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description Cacheable responses that vary by locale include X-Locale, alongside any other Vary values. */
+        LocaleVary: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
     listPrograms: {
         parameters: {
-            query?: never;
-            header?: never;
+            query?: {
+                /** @description Search keywords. */
+                q?: string;
+                /** @description Category identifier. */
+                category?: string;
+                /** @description Audience identifier. */
+                audience?: string;
+                /** @description Matches weekly weekdays and the weekday of single-day schedules in America/Toronto. */
+                day?: components["schemas"]["Day"];
+                /** @description Location identifier. */
+                location?: string;
+                cost?: "free" | "paid";
+                availability?: components["schemas"]["Availability"];
+                /** @description Select the home page feature. */
+                featured?: true;
+                sort?: "recommended" | "popular";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The available community-centre programs. */
+            /** @description Matching programs, total count and filter facets. */
             200: {
                 headers: {
+                    Vary: components["headers"]["LocaleVary"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramSearchResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getProgram: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested program, with strings in the selected locale. */
+            200: {
+                headers: {
+                    Vary: components["headers"]["LocaleVary"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Categories, including the editor-selected home page choices. */
+            200: {
+                headers: {
+                    Vary: components["headers"]["LocaleVary"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        programs: components["schemas"]["Program"][];
+                        items: components["schemas"]["Category"][];
                     };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    listLocations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Locations with localised names, addresses and accessibility information. */
+            200: {
+                headers: {
+                    Vary: components["headers"]["LocaleVary"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Location"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    listNotices: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active notices. */
+            200: {
+                headers: {
+                    Vary: components["headers"]["LocaleVary"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Notice"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getDonationOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Localised choices and suggested whole-dollar amounts in CAD. */
+            200: {
+                headers: {
+                    Vary: components["headers"]["LocaleVary"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationOptions"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    createDonation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language; defaults to English when omitted. Unsupported values return 400. */
+                "X-Locale"?: components["parameters"]["Locale"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonationRequest"];
+            };
+        };
+        responses: {
+            /** @description Simulated donation confirmation. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationConfirmation"];
+                };
+            };
+            /** @description Invalid fields or simulated payment decline. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["DonationProblem"];
                 };
             };
         };

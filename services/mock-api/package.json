@@ -16,7 +16,7 @@
 		"typecheck": "tsc --noEmit -p tsconfig.json",
 		"lint": "pnpm run typecheck",
 		"test:unit": "pnpm run build && node --test test/*.test.mjs",
-		"build": "tsc -p tsconfig.json"
+		"build": "node scripts/build-content.mjs && tsc -p tsconfig.json"
 	},
 	"dependencies": {
 		"@ods-reference/api": "workspace:*",
