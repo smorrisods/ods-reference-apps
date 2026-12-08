@@ -231,3 +231,11 @@ The first root command attempt used Corepack for the outer command while a diffe
 **Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm exec prettier --check docs/implementation-log.md docs/adr/*.md` and `git diff --check` passed; the three linked ADR files exist.
 
 **Limitations:** ADRs document decisions, not implementation or deployment. Shared-content boundaries and app adoption of the runtime API client remain to be resolved.
+
+## Shared content assets
+
+**Scope and decisions:** Extend the proposed [shared content ADR](./adr/0001-shared-content-and-locale.md) to cover Sveltia-managed shared assets, included separately in each app build with app-specific base paths. App-specific framework and ODS assets remain outside this shared source.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm exec prettier --check docs/adr/0001-shared-content-and-locale.md docs/implementation-log.md` and `git diff --check` passed.
+
+**Limitations:** Asset management, build integration and validation remain unimplemented; accessibility, licensing and validation rules remain to be determined.
