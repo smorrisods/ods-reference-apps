@@ -235,3 +235,13 @@ Rename donation fields to `amount` and `amountPresets` without changing their me
 **User verification:** Start any proof app with its documented `dev` script, select `API diagnostics`, and inspect the seven endpoint examples. Change `Response locale` to French and run either donation action; verify responses update and payment values remain redacted. The 400/404 controls intentionally show unsupported-locale, missing-program and simulated-decline responses.
 
 **Limitations:** Responses are fictional MSW examples, not a running server. Program search filters do not alter the sample list, translations cover only sample fixtures, and donations are neither charged nor persisted. CMS integration and production localization remain out of scope.
+
+## Shared content foundation
+
+**Scope and decisions:** For [DS-2955](https://ontariodotca.atlassian.net/browse/DS-2955), add a framework- and ODS-independent JSON content source with provisional English and French strings copied from the existing mock fixtures. Keep page copy initially empty and represent the home feature and ordered category selection with IDs. Add deterministic schema and cross-reference validation, including non-blank translations, unambiguous slugs, editorial selections and at most one active critical notice. Root lint and unit tests run the content checks; no app or mock integration is introduced.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm lint:content`, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries` and `pnpm build` passed. Tests cover missing translations, duplicate identifiers and slugs, invalid references, home selection, notice activation, amount and rank validation, and malformed content.
+
+**User verification:** Run `pnpm lint:content` and `pnpm test:content`; both should pass. Changes to `content/data.json` must pass validation before a future content build.
+
+**Limitations:** The mock still has separate fixtures; the JSON source and its French translations are provisional and are not used by apps or MSW. No content build, Sveltia configuration, asset integration, CMS hosting or production content is implemented. The independently maintained content schema is not automatically checked for API contract drift. The API's `showOnHome` category flag does not specify the source's home category order; projection needs a later decision. Browser tests were not rerun because no browser or mock behaviour changed. Workspace builds replaced ignored app and service outputs and Next.js `.next`.

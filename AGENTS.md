@@ -6,6 +6,7 @@ This repository is a monorepo for the Ontario Design System reference apps: one 
 
 - `apps/`: the framework implementations (React, Next.js and Angular).
 - `services/`: the independently owned OpenAPI contract and shared MSW mock API.
+- `content/`: provisional framework-independent shared content; see `content/README.md` for validation and limitations.
 - `examples/playwright/`: a reserved directory, not a package or test runner.
 - `tooling/`: shared tooling and configuration.
 - `docs/`: repository documentation.
@@ -31,6 +32,8 @@ Run `pnpm release:preview` to dry-run a repository-wide semantic-release version
 The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps, tests and diagnostic pages' API client imports. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained. All three apps register `@ods-reference/mock-api/browser` in development and production builds and use `@ods-reference/mock-api/testing` in Node tests. Pass `--base=/examples/react/` to React's `build`, `--base=/examples/nextjs` to Next.js's `build`, or `--base-href=/examples/angular/` to Angular's `build`. Angular's supported build wrapper accepts only the optional `--base-href`; it rebases ODS assets after the Angular build. Next.js's build is a webpack static export, not a `next start` server. Deployments need separate origins or non-overlapping paths because browser service-worker registrations persist. React and Next.js copy ODS runtime assets into their ignored `public/assets/` directories; Angular copies its ODS assets through the CLI build configuration. All three builds adjust ODS 9.2.2 asset paths; other ODS components and hosting configurations remain unverified. Record foundation scope, decisions, limitations and validation in `docs/implementation-log.md`.
 
 Root lint also runs `pnpm lint:tags` to validate and count ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. The formats and scan scope are documented in `CONTRIBUTING.md`.
+
+Root lint also runs `pnpm lint:content` to validate the shared content source; `pnpm test:content` exercises the validator and runs as part of root unit tests. Apps and MSW do not consume this source yet, and no content build or Sveltia integration is implemented.
 
 ## Coding Style & Naming Conventions
 
