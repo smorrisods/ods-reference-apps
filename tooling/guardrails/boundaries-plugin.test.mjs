@@ -7,6 +7,9 @@ import { boundaryLintConfig } from '../../eslint.config.mjs';
 
 const fixturesRoot = resolve('tooling/guardrails/fixtures');
 const reactFile = resolve(fixturesRoot, 'apps/react/src/source.ts');
+const reactDiagnosticsFile = resolve('apps/react/src/ApiDiagnostics.tsx');
+const nextDiagnosticsFile = resolve('apps/nextjs/src/app/api-diagnostics.tsx');
+const angularDiagnosticsFile = resolve('apps/angular/src/app/api-diagnostics.ts');
 const reactMockBootstrapFile = resolve('apps/react/src/mocks/browser.ts');
 const reactTestFile = resolve('apps/react/src/App.test.tsx');
 const nextMockBootstrapFile = resolve('apps/nextjs/src/mocks/browser.ts');
@@ -78,6 +81,18 @@ test('eslint-plugin-boundaries rejects runtime API imports', () => {
 		lint(`import { createApi } from '@ods-reference/api';`)[0],
 		/Apps may import the API contract only as types\./,
 	);
+	assert.match(
+		lint(`import { createApiClient } from '@ods-reference/api/client';`)[0],
+		/Apps may import the API contract only as types\./,
+	);
+});
+
+test('only app diagnostic pages may import the runtime API client', () => {
+	const importClient = `import { createApiClient } from '@ods-reference/api/client';`;
+	assert.deepEqual(lint(importClient, reactDiagnosticsFile), []);
+	assert.deepEqual(lint(importClient, nextDiagnosticsFile), []);
+	assert.deepEqual(lint(importClient, angularDiagnosticsFile), []);
+	assert.match(lint(importClient, reactFile)[0], /Apps may import the API contract only as types\./);
 });
 
 test('TypeScript path aliases resolve to the owning app element', () => {

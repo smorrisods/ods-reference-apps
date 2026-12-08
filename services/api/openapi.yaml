@@ -300,10 +300,14 @@ components:
         label: { type: string, description: Label in the selected locale. }
     DonationOptions:
       type: object
-      required: [amountPresetsCad, frequencies, spendingPreferences, howHeard]
+      required: [amountPresets, frequencies, spendingPreferences, howHeard]
       properties:
-        amountPresetsCad:
-          { type: array, items: { type: integer, minimum: 1 }, description: 'Suggestions, not a whitelist.' }
+        amountPresets:
+          {
+            type: array,
+            items: { type: integer, minimum: 1 },
+            description: 'Suggested whole Canadian dollars, not a whitelist.',
+          }
         frequencies: { type: array, items: { $ref: '#/components/schemas/FrequencyChoice' } }
         spendingPreferences: { type: array, items: { $ref: '#/components/schemas/Choice' } }
         howHeard: { type: array, items: { $ref: '#/components/schemas/Choice' } }
@@ -318,9 +322,9 @@ components:
       enum: [one-time, monthly]
     DonationRequest:
       type: object
-      required: [amountCad, frequency, spendingPreference, contact, payment]
+      required: [amount, frequency, spendingPreference, contact, payment]
       properties:
-        amountCad: { type: integer, minimum: 1, description: Positive whole Canadian dollars; presets are optional. }
+        amount: { type: integer, minimum: 1, description: Positive whole Canadian dollars; presets are optional. }
         frequency: { $ref: '#/components/schemas/Frequency' }
         spendingPreference: { type: string, description: Value from donation options. }
         howHeard: { type: string, description: Optional value from donation options. }

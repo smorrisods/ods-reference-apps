@@ -234,8 +234,8 @@ export interface components {
             label: string;
         };
         DonationOptions: {
-            /** @description Suggestions, not a whitelist. */
-            amountPresetsCad: number[];
+            /** @description Suggested whole Canadian dollars, not a whitelist. */
+            amountPresets: number[];
             frequencies: components["schemas"]["FrequencyChoice"][];
             spendingPreferences: components["schemas"]["Choice"][];
             howHeard: components["schemas"]["Choice"][];
@@ -248,7 +248,7 @@ export interface components {
         Frequency: "one-time" | "monthly";
         DonationRequest: {
             /** @description Positive whole Canadian dollars; presets are optional. */
-            amountCad: number;
+            amount: number;
             frequency: components["schemas"]["Frequency"];
             /** @description Value from donation options. */
             spendingPreference: string;

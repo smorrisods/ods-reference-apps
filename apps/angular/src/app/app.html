@@ -1,20 +1,32 @@
 <main>
-	<h1>Community programs</h1>
-	<ontario-button type="primary" (click)="loadPrograms()">Refresh programs</ontario-button>
-	@if (status() === 'loading') {
-		<p role="status">Loading programs...</p>
-	} @else if (status() === 'error') {
-		<p role="alert">Unable to load programs. Try again.</p>
-	} @else if (programs().length === 0) {
-		<p>No programs are available right now.</p>
+	<nav aria-label="Application views" class="app-navigation">
+		<button type="button" [attr.aria-current]="showDiagnostics() ? null : 'page'" (click)="showProgramList()">
+			Community programs
+		</button>
+		<button type="button" [attr.aria-current]="showDiagnostics() ? 'page' : null" (click)="showApiDiagnostics()">
+			API diagnostics
+		</button>
+	</nav>
+	@if (showDiagnostics()) {
+		<app-api-diagnostics />
 	} @else {
-		<ul aria-label="Available programs">
-			@for (program of programs(); track program.id) {
-				<li>
-					<h2>{{ program.name }}</h2>
-					<p>{{ program.summary }}</p>
-				</li>
-			}
-		</ul>
+		<h1>Community programs</h1>
+		<ontario-button type="primary" (click)="loadPrograms()">Refresh programs</ontario-button>
+		@if (status() === 'loading') {
+			<p role="status">Loading programs...</p>
+		} @else if (status() === 'error') {
+			<p role="alert">Unable to load programs. Try again.</p>
+		} @else if (programs().length === 0) {
+			<p>No programs are available right now.</p>
+		} @else {
+			<ul aria-label="Available programs">
+				@for (program of programs(); track program.id) {
+					<li>
+						<h2>{{ program.name }}</h2>
+						<p>{{ program.summary }}</p>
+					</li>
+				}
+			</ul>
+		}
 	}
 </main>

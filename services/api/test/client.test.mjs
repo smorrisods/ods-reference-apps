@@ -64,7 +64,7 @@ test('serializes a donation and exposes problem responses', async () => {
 		},
 	});
 	const body = {
-		amountCad: 25,
+		amount: 25,
 		frequency: 'one-time',
 		spendingPreference: 'general',
 		contact: { firstName: 'Example', email: 'example@example.test' },
@@ -110,7 +110,7 @@ test('default locale is sent on donation requests', async () => {
 	});
 	await client.POST('/donations', {
 		body: {
-			amountCad: 25,
+			amount: 25,
 			frequency: 'one-time',
 			spendingPreference: 'general',
 			contact: { firstName: 'Example', email: 'example@example.test' },
