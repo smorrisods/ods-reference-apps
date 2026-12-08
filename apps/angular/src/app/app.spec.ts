@@ -46,7 +46,7 @@ describe('program list', () => {
 		server.use(
 			http.get(/\/programs$/, ({ request }) => {
 				requestPath = new URL(request.url).pathname;
-				return HttpResponse.json({ programs: [{ id: 'one', name: 'Example', description: 'Example program' }] });
+				return HttpResponse.json({ items: [{ id: 'one', name: 'Example', summary: 'Example program' }] });
 			}),
 		);
 		try {
