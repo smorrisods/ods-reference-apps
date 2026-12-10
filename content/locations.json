@@ -1,0 +1,13 @@
+{
+	"locations": [
+		{
+			"id": "main-centre",
+			"name": { "en": "Trillium Community Centre", "fr": "Centre communautaire Trillium" },
+			"address": { "en": "100 Example Street, Toronto, ON", "fr": "100, rue Exemple, Toronto (Ontario)" },
+			"accessibility": {
+				"en": "Step-free entrance and accessible washrooms.",
+				"fr": "Entrée sans marches et toilettes accessibles."
+			}
+		}
+	]
+}

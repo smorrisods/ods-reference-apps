@@ -1,0 +1,106 @@
+{
+	"programs": [
+		{
+			"id": "sample-program",
+			"name": { "en": "Sample program", "fr": "Programme exemple" },
+			"slugs": { "en": "sample-program", "fr": "programme-exemple" },
+			"summary": {
+				"en": "An illustrative program offered by the community centre.",
+				"fr": "Un programme fictif offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"imageAssetIds": ["community-garden-illustration"],
+			"audience": ["all-ages"],
+			"schedules": [
+				{
+					"type": "weekly",
+					"startTime": "19:00",
+					"endTime": "21:30",
+					"timeZone": "America/Toronto",
+					"description": { "en": "Thursday schedule", "fr": "Thursday schedule" },
+					"days": ["thursday"],
+					"startDate": "2026-12-08",
+					"endDate": "2026-12-29"
+				}
+			],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [
+				{
+					"heading": { "en": "Program Details", "fr": "Program Details" },
+					"content": { "en": "Program Details content", "fr": "Program Details content" }
+				}
+			],
+			"recommendedRank": 1,
+			"popularRank": 1
+		},
+		{
+			"id": "sample-program-2",
+			"name": { "en": "Sample program 2", "fr": "Programme exemple 2" },
+			"slugs": { "en": "sample-program-2", "fr": "programme-exemple-2" },
+			"summary": {
+				"en": "A second example program offered by the community centre.",
+				"fr": "Un deuxième programme exemple offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"audience": ["all-ages"],
+			"schedules": [
+				{
+					"type": "single-day",
+					"date": "2026-12-16",
+					"startTime": "14:00",
+					"endTime": "17:00",
+					"timeZone": "America/Toronto",
+					"description": { "en": "Single day time schedule", "fr": "Single day time schedule" }
+				}
+			],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [
+				{
+					"heading": { "en": "details", "fr": "details" },
+					"content": { "en": "details content", "fr": "details content" }
+				}
+			],
+			"recommendedRank": 2,
+			"popularRank": 2
+		},
+		{
+			"id": "sample-program-3",
+			"name": { "en": "Sample program 3", "fr": "Programme exemple 3" },
+			"slugs": { "en": "sample-program-3", "fr": "programme-exemple-3" },
+			"summary": {
+				"en": "A third example program offered by the community centre.",
+				"fr": "Un troisième programme exemple offert par le centre communautaire."
+			},
+			"categoryId": "community",
+			"audience": ["all-ages"],
+			"schedules": [
+				{
+					"type": "single-day",
+					"date": "2026-12-11",
+					"startTime": "17:30",
+					"endTime": "19:31",
+					"timeZone": "America/Toronto",
+					"description": { "en": "single time schedule", "fr": "single time schedule" }
+				}
+			],
+			"locationId": "main-centre",
+			"availability": "registration-open",
+			"spacesRemaining": 8,
+			"cost": 0,
+			"details": [
+				{
+					"heading": { "en": "More details heading", "fr": "More details heading" },
+					"content": { "en": "More details content", "fr": "More details content" }
+				}
+			],
+			"recommendedRank": 3,
+			"popularRank": 3
+		}
+	]
+}

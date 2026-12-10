@@ -244,7 +244,7 @@ export async function validateAssetFiles(content, { assetsDirectory = sourceDire
 		if (file.error) {
 			errors.push(`/content/assets/${file.relativePath}: ${file.error}`);
 		} else if (!referencedPaths.has(file.path)) {
-			errors.push(`/content/assets/${file.relativePath}: asset is not registered in content/data.json.`);
+			errors.push(`/content/assets/${file.relativePath}: asset is not registered in content/assets.json.`);
 		}
 	}
 

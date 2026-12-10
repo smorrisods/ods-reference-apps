@@ -1,0 +1,18 @@
+{
+	"donationOptions": {
+		"amountPresets": [10, 25, 50],
+		"frequencies": [
+			{ "value": "one-time", "label": { "en": "One-time", "fr": "Un seul don" } },
+			{ "value": "monthly", "label": { "en": "Monthly", "fr": "Mensuel" } }
+		],
+		"spendingPreferences": [
+			{ "value": "general", "label": { "en": "Where it is needed most", "fr": "Là où le besoin est le plus grand" } },
+			{ "value": "programs", "label": { "en": "Community programs", "fr": "Programmes communautaires" } },
+			{ "value": "facilities", "label": { "en": "Centre facilities", "fr": "Installations du centre" } }
+		],
+		"howHeard": [
+			{ "value": "friend", "label": { "en": "Friend or family", "fr": "Ami ou membre de la famille" } },
+			{ "value": "website", "label": { "en": "Community centre website", "fr": "Site Web du centre communautaire" } }
+		]
+	}
+}

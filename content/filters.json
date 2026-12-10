@@ -1,0 +1,103 @@
+{
+	"filters": {
+		"audiences": [
+			{
+				"value": "all-ages",
+				"label": {
+					"en": "All ages",
+					"fr": "Tous les âges"
+				}
+			}
+		],
+		"days": [
+			{
+				"value": "monday",
+				"label": {
+					"en": "Monday",
+					"fr": "Lundi"
+				}
+			},
+			{
+				"value": "tuesday",
+				"label": {
+					"en": "Tuesday",
+					"fr": "Mardi"
+				}
+			},
+			{
+				"value": "wednesday",
+				"label": {
+					"en": "Wednesday",
+					"fr": "Mercredi"
+				}
+			},
+			{
+				"value": "thursday",
+				"label": {
+					"en": "Thursday",
+					"fr": "Jeudi"
+				}
+			},
+			{
+				"value": "friday",
+				"label": {
+					"en": "Friday",
+					"fr": "Vendredi"
+				}
+			},
+			{
+				"value": "saturday",
+				"label": {
+					"en": "Saturday",
+					"fr": "Samedi"
+				}
+			},
+			{
+				"value": "sunday",
+				"label": {
+					"en": "Sunday",
+					"fr": "Dimanche"
+				}
+			}
+		],
+		"costs": [
+			{
+				"value": "free",
+				"label": {
+					"en": "Free",
+					"fr": "Gratuit"
+				}
+			},
+			{
+				"value": "paid",
+				"label": {
+					"en": "Paid",
+					"fr": "Payant"
+				}
+			}
+		],
+		"availability": [
+			{
+				"value": "registration-open",
+				"label": {
+					"en": "Registration open",
+					"fr": "Inscription ouverte"
+				}
+			},
+			{
+				"value": "drop-in",
+				"label": {
+					"en": "Drop-in",
+					"fr": "Sans inscription"
+				}
+			},
+			{
+				"value": "waitlist",
+				"label": {
+					"en": "Waitlist",
+					"fr": "Liste d’attente"
+				}
+			}
+		]
+	}
+}

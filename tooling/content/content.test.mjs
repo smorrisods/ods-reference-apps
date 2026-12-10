@@ -5,20 +5,93 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { parse } from 'yaml';
+import { parse, stringify } from 'yaml';
 import { buildAppAssets, sanitizeSvg, validateAssetFiles } from './asset-pipeline.mjs';
 import { createEditorServer } from './serve-editor.mjs';
 import { validateEditorConfig } from './editor-config.mjs';
+import { assertContentUnchanged, contentSections, loadContent } from './load-content.mjs';
 import { validateContent } from './validate.mjs';
 import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
 import { createPageCopyModule } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync, syncAssets } from './sync-assets.mjs';
 
-const sample = JSON.parse(await readFile(new URL('../../content/data.json', import.meta.url), 'utf8'));
+const { content: sample } = await loadContent();
 const garden = sample.assets.find(({ id }) => id === 'community-garden-illustration');
 if (!garden) throw new Error('The community garden test asset is missing.');
 const assetSample = { ...sample, assets: [garden] };
 const execFileAsync = promisify(execFile);
+
+async function writeContentFiles(directory, content) {
+	const pageCopy = { ...content.pageCopy };
+	const apiDiagnostics = pageCopy.apiDiagnostics;
+	delete pageCopy.apiDiagnostics;
+	for (const [file, key] of Object.entries(contentSections)) {
+		const value = key === 'pageCopy' ? pageCopy : key === 'apiDiagnostics' ? apiDiagnostics : content[key];
+		await writeFile(join(directory, file), JSON.stringify({ [key]: value }));
+	}
+}
+
+test('assembles distinct editor files without losing content and rejects misplaced or missing fields', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-content-sections-'));
+	try {
+		await writeContentFiles(directory, sample);
+		assert.deepEqual((await loadContent(directory)).content, sample);
+		const pageCopy = structuredClone(sample.pageCopy);
+		await writeFile(join(directory, 'page-copy.json'), JSON.stringify({ pageCopy }));
+		await assert.rejects(loadContent(directory), /apiDiagnostics belongs in temporary-api-diagnostics/);
+		await writeContentFiles(directory, sample);
+		await writeFile(join(directory, 'programs.json'), JSON.stringify({ programs: sample.programs, assets: [] }));
+		await assert.rejects(loadContent(directory), /must contain exactly the programs field/);
+		await rm(join(directory, 'programs.json'));
+		await assert.rejects(loadContent(directory), /Cannot read .*programs\.json/);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('detects changes to any source section before asset sync writes', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-content-snapshot-'));
+	try {
+		await writeContentFiles(directory, sample);
+		const { snapshots } = await loadContent(directory);
+		await assertContentUnchanged(snapshots);
+		await writeFile(join(directory, 'programs.json'), '{}');
+		await assert.rejects(assertContentUnchanged(snapshots), /programs\.json changed during synchronisation/);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('preserves independent sequential and concurrent section edits', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-content-edits-'));
+	try {
+		await writeContentFiles(directory, sample);
+		const pageCopy = structuredClone(sample.pageCopy);
+		const diagnostics = pageCopy.apiDiagnostics;
+		delete pageCopy.apiDiagnostics;
+		pageCopy.programTitle.en = 'Updated programs';
+		await writeFile(join(directory, 'page-copy.json'), JSON.stringify({ pageCopy }));
+		diagnostics.en = 'Updated diagnostics';
+		await writeFile(join(directory, 'temporary-api-diagnostics.json'), JSON.stringify({ apiDiagnostics: diagnostics }));
+		let { content } = await loadContent(directory);
+		assert.equal(content.pageCopy.programTitle.en, 'Updated programs');
+		assert.equal(content.pageCopy.apiDiagnostics.en, 'Updated diagnostics');
+
+		pageCopy.programTitle.en = 'Concurrent programs';
+		diagnostics.en = 'Concurrent diagnostics';
+		await Promise.all([
+			writeFile(join(directory, 'page-copy.json'), JSON.stringify({ pageCopy })),
+			writeFile(join(directory, 'temporary-api-diagnostics.json'), JSON.stringify({ apiDiagnostics: diagnostics })),
+		]);
+		({ content } = await loadContent(directory));
+		assert.equal(content.pageCopy.programTitle.en, 'Concurrent programs');
+		assert.equal(content.pageCopy.apiDiagnostics.en, 'Concurrent diagnostics');
+		assert.deepEqual(content.assets, sample.assets);
+		assert.deepEqual(content.programs, sample.programs);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
 
 function expectError(content, text) {
 	assert.ok(
@@ -160,7 +233,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-sync-'));
 	const assetsDirectory = join(directory, 'assets');
 	const metadataDirectory = join(directory, 'metadata');
-	const contentPath = join(directory, 'data.json');
+	const contentPath = join(directory, 'assets.json');
 	await mkdir(assetsDirectory);
 	await mkdir(metadataDirectory);
 	const image = await readFile(new URL('../../content/assets/community-garden.svg', import.meta.url));
@@ -169,7 +242,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 	);
 	await writeFile(join(assetsDirectory, 'community-garden.svg'), image);
 	await writeFile(join(metadataDirectory, 'community-garden.svg.json'), JSON.stringify(metadata));
-	await writeFile(contentPath, JSON.stringify(assetSample));
+	await writeContentFiles(directory, assetSample);
 	await chmod(contentPath, 0o600);
 
 	try {
@@ -195,7 +268,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 		await writeFile(join(metadataDirectory, 'community-garden.svg.json'), JSON.stringify(metadata));
 		assert.equal(await syncAssets(options), true);
 		assert.equal((await lstat(contentPath)).mode & 0o777, 0o600);
-		const result = JSON.parse(await readFile(contentPath, 'utf8'));
+		const { content: result } = await loadContent(directory);
 		assert.equal(result.assets[0].alt.en, 'Updated illustration');
 		assert.equal(Object.hasOwn(result.assets[0], 'programIds'), false);
 		assert.equal(Object.hasOwn(result.assets[1], 'programIds'), false);
@@ -218,7 +291,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 			/Shared asset metadata differs.*run pnpm content:sync-assets/,
 		);
 		assert.equal(await syncAssets(options), true);
-		const updated = JSON.parse(await readFile(contentPath, 'utf8'));
+		const { content: updated } = await loadContent(directory);
 		assert.equal(updated.assets[1].source, 'Updated source');
 		assert.equal(updated.assets[1].rights, 'Licence details');
 
@@ -248,7 +321,7 @@ test('reports renamed and removed assets without changing the registry', async (
 	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-rename-'));
 	const assetsDirectory = join(directory, 'assets');
 	const metadataDirectory = join(directory, 'metadata');
-	const contentPath = join(directory, 'data.json');
+	const contentPath = join(directory, 'assets.json');
 	await mkdir(assetsDirectory);
 	await mkdir(metadataDirectory);
 	const image = await readFile(new URL('../../content/assets/community-garden.svg', import.meta.url));
@@ -261,7 +334,7 @@ test('reports renamed and removed assets without changing the registry', async (
 		await writeFile(join(metadataDirectory, 'renamed.svg.json'), metadata);
 		assert.match((await planAssetSync(assetSample, options)).errors.join('\n'), /path changed.*review/);
 		await rm(join(assetsDirectory, 'renamed.svg'));
-		await writeFile(contentPath, JSON.stringify(assetSample));
+		await writeContentFiles(directory, assetSample);
 		const before = await readFile(contentPath, 'utf8');
 		await assert.rejects(
 			syncAssets({ ...options, removeIds: [garden.id] }),
@@ -270,7 +343,7 @@ test('reports renamed and removed assets without changing the registry', async (
 		assert.equal(await readFile(contentPath, 'utf8'), before);
 		const unlinked = structuredClone(assetSample);
 		unlinked.programs[0].imageAssetIds = [];
-		await writeFile(contentPath, JSON.stringify(unlinked));
+		await writeContentFiles(directory, unlinked);
 		const plan = await planAssetSync(unlinked, { ...options, previewRemovals: true });
 		assert.deepEqual(plan.errors, []);
 		assert.deepEqual(
@@ -284,7 +357,7 @@ test('reports renamed and removed assets without changing the registry', async (
 		assert.deepEqual(JSON.parse(await readFile(contentPath, 'utf8')).assets, []);
 		await rm(assetsDirectory, { recursive: true });
 		await rm(metadataDirectory, { recursive: true });
-		const empty = JSON.parse(await readFile(contentPath, 'utf8'));
+		const { content: empty } = await loadContent(directory);
 		assert.deepEqual(assetSyncDiagnostics(await planAssetSync(empty, options)), []);
 		assert.deepEqual((await validateAssetFiles(empty, options)).errors, []);
 	} finally {
@@ -295,16 +368,28 @@ test('reports renamed and removed assets without changing the registry', async (
 test('previews and explicitly removes only named missing assets through the CLI', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-cli-'));
 	const toolingDirectory = join(directory, 'tooling/content');
-	const contentPath = join(directory, 'content/data.json');
+	const contentPath = join(directory, 'content/assets.json');
 	await mkdir(toolingDirectory, { recursive: true });
 	await mkdir(join(directory, 'content'));
 	await symlink(new URL('../../node_modules', import.meta.url), join(directory, 'node_modules'), 'dir');
-	for (const file of ['sync-assets.mjs', 'asset-pipeline.mjs', 'validate.mjs', 'schema.json']) {
+	for (const file of [
+		'sync-assets.mjs',
+		'asset-pipeline.mjs',
+		'validate.mjs',
+		'load-content.mjs',
+		'contract-choices.mjs',
+		'schema.json',
+	]) {
 		await copyFile(new URL(`./${file}`, import.meta.url), join(toolingDirectory, file));
 	}
+	await mkdir(join(directory, 'services/api'), { recursive: true });
+	await copyFile(
+		new URL('../../services/api/openapi.yaml', import.meta.url),
+		join(directory, 'services/api/openapi.yaml'),
+	);
 	const content = structuredClone(assetSample);
 	content.programs[0].imageAssetIds = [];
-	await writeFile(contentPath, JSON.stringify(content));
+	await writeContentFiles(join(directory, 'content'), content);
 	const original = await readFile(contentPath, 'utf8');
 	const script = await realpath(join(toolingDirectory, 'sync-assets.mjs'));
 	try {
@@ -427,12 +512,36 @@ test('validates the local Sveltia config and serves only its admin files', async
 		const configText = await config.text();
 		assert.match(configText, /media_folder: \/content\/assets/);
 		const editorConfig = parse(configText);
-		const assets = editorConfig.collections[0].files[0].fields.find((field) => field.name === 'assets');
-		assert.equal(assets.widget, 'hidden');
+		const files = editorConfig.collections[0].files;
+		assert.equal(
+			files.some(({ file }) => file === 'content/assets.json'),
+			false,
+		);
+		assert.match(files.find(({ file }) => file === 'content/temporary-api-diagnostics.json').label, /temporary/i);
 		assert.equal((await fetch(`${baseUrl}/package.json`)).status, 404);
 		assert.equal((await fetch(`${baseUrl}/admin/%2e%2e%2f..%2fpackage.json`)).status, 404);
 	} finally {
 		await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+	}
+});
+
+test('rejects editor views sharing a file or exposing diagnostics in page copy', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-editor-config-'));
+	const path = join(directory, 'config.yml');
+	try {
+		const config = parse(await readFile(new URL('../../content/admin/config.yml', import.meta.url), 'utf8'));
+		const files = config.collections[0].files;
+		const pageCopy = files.find(({ file }) => file === 'content/page-copy.json');
+		const diagnostics = files.find(({ file }) => file === 'content/temporary-api-diagnostics.json');
+		pageCopy.fields[0].fields.push(diagnostics.fields[0]);
+		diagnostics.file = pageCopy.file;
+		await writeFile(path, stringify(config));
+		const errors = (await validateEditorConfig(path)).join('\n');
+		assert.match(errors, /page-copy\.json must have exactly one JSON editor view/);
+		assert.match(errors, /temporary-api-diagnostics\.json must have exactly one JSON editor view/);
+		assert.match(errors, /API diagnostics must not appear in the page-copy view/);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
 	}
 });
 

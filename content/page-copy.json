@@ -1,0 +1,19 @@
+{
+	"pageCopy": {
+		"applicationViews": { "en": "Application views", "fr": "Vues de l’application" },
+		"programTitle": { "en": "Community programs", "fr": "Programmes communautaires" },
+		"languageLabel": { "en": "Language", "fr": "Langue" },
+		"scheduleTimeZone": { "en": "Toronto time", "fr": "heure de Toronto" },
+		"refreshPrograms": { "en": "Refresh programs", "fr": "Actualiser les programmes" },
+		"loadingPrograms": { "en": "Loading programs...", "fr": "Chargement des programmes..." },
+		"loadError": {
+			"en": "Unable to load programs. Try again.",
+			"fr": "Impossible de charger les programmes. Réessayez."
+		},
+		"emptyPrograms": {
+			"en": "No programs are available right now.",
+			"fr": "Aucun programme n’est offert pour le moment."
+		},
+		"availablePrograms": { "en": "Available programs", "fr": "Programmes disponibles" }
+	}
+}

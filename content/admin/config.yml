@@ -23,9 +23,9 @@ collections:
   - name: shared-content
     label: Shared Reference Content
     files:
-      - name: service-data
-        label: Service Content
-        file: content/data.json
+      - name: page-copy
+        label: Page Copy
+        file: content/page-copy.json
         format: json
         fields:
           - name: pageCopy
@@ -40,12 +40,6 @@ collections:
                   - { name: fr, label: French, widget: string }
               - name: programTitle
                 label: Program Title
-                widget: object
-                fields:
-                  - { name: en, label: English, widget: string }
-                  - { name: fr, label: French, widget: string }
-              - name: apiDiagnostics
-                label: API Diagnostics
                 widget: object
                 fields:
                   - { name: en, label: English, widget: string }
@@ -92,7 +86,22 @@ collections:
                 fields:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
-          - { name: assets, widget: hidden, default: [] }
+      - name: temporary-api-diagnostics
+        label: Temporary API Diagnostics
+        file: content/temporary-api-diagnostics.json
+        format: json
+        fields:
+          - name: apiDiagnostics
+            label: API Diagnostics
+            widget: object
+            fields:
+              - { name: en, label: English, widget: string }
+              - { name: fr, label: French, widget: string }
+      - name: home
+        label: Home Page
+        file: content/home.json
+        format: json
+        fields:
           - name: home
             label: Home Page
             widget: object
@@ -102,6 +111,11 @@ collections:
                 label: Home Category IDs
                 widget: list
                 field: { name: categoryId, label: Category ID, widget: string }
+      - name: filters
+        label: Program Filters
+        file: content/filters.json
+        format: json
+        fields:
           - name: filters
             label: Program Filters
             widget: object
@@ -109,8 +123,13 @@ collections:
               - name: audiences
                 label: Audiences
                 widget: list
+                allow_add: false
+                allow_remove: false
+                allow_duplicate: false
+                summary: '{{label.en}} ({{value}})'
+                hint: Edit labels here. Use pnpm content:edit-collection-ids to add or rename stable IDs.
                 fields:
-                  - { name: value, label: Value, widget: string }
+                  - { name: value, label: Audience ID, widget: string, readonly: true }
                   - name: label
                     label: Label
                     widget: object
@@ -120,10 +139,14 @@ collections:
               - name: days
                 label: Days
                 widget: list
+                allow_add: false
+                allow_remove: false
+                allow_duplicate: false
                 fields:
                   - name: value
                     label: Day
                     widget: select
+                    readonly: true
                     options: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
                   - name: label
                     label: Label
@@ -134,10 +157,14 @@ collections:
               - name: costs
                 label: Costs
                 widget: list
+                allow_add: false
+                allow_remove: false
+                allow_duplicate: false
                 fields:
                   - name: value
                     label: Cost Type
                     widget: select
+                    readonly: true
                     options: [free, paid]
                   - name: label
                     label: Label
@@ -148,10 +175,14 @@ collections:
               - name: availability
                 label: Availability
                 widget: list
+                allow_add: false
+                allow_remove: false
+                allow_duplicate: false
                 fields:
                   - name: value
                     label: Availability
                     widget: select
+                    readonly: true
                     options: [registration-open, drop-in, waitlist]
                   - name: label
                     label: Label
@@ -159,6 +190,11 @@ collections:
                     fields:
                       - { name: en, label: English, widget: string }
                       - { name: fr, label: French, widget: string }
+      - name: categories
+        label: Categories
+        file: content/categories.json
+        format: json
+        fields:
           - name: categories
             label: Categories
             widget: list
@@ -170,6 +206,11 @@ collections:
                 fields:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
+      - name: locations
+        label: Locations
+        file: content/locations.json
+        format: json
+        fields:
           - name: locations
             label: Locations
             widget: list
@@ -193,6 +234,11 @@ collections:
                 fields:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
+      - name: programs
+        label: Programs
+        file: content/programs.json
+        format: json
+        fields:
           - name: programs
             label: Programs
             widget: list
@@ -225,9 +271,15 @@ collections:
                 hint: Use registered asset IDs. Remove references before deleting an image.
                 field: { name: assetId, label: Asset ID, widget: string }
               - name: audience
-                label: Audience IDs
-                widget: list
-                field: { name: audienceId, label: Audience ID, widget: string }
+                label: Audiences
+                widget: relation
+                collection: shared-content
+                file: filters
+                multiple: true
+                value_field: filters.audiences.*.value
+                display_fields: ['filters.audiences.*.label.en', 'filters.audiences.*.value']
+                search_fields:
+                  ['filters.audiences.*.label.en', 'filters.audiences.*.label.fr', 'filters.audiences.*.value']
               - name: schedules
                 label: Schedules
                 widget: list
@@ -314,6 +366,11 @@ collections:
                       - { name: fr, label: French, widget: string }
               - { name: recommendedRank, label: Recommended Rank, widget: number, value_type: int }
               - { name: popularRank, label: Popular Rank, widget: number, value_type: int }
+      - name: notices
+        label: Notices
+        file: content/notices.json
+        format: json
+        fields:
           - name: notices
             label: Notices
             widget: list
@@ -336,6 +393,11 @@ collections:
                 fields:
                   - { name: en, label: English, widget: text }
                   - { name: fr, label: French, widget: text }
+      - name: donation-options
+        label: Donation Options
+        file: content/donation-options.json
+        format: json
+        fields:
           - name: donationOptions
             label: Donation Options
             widget: object

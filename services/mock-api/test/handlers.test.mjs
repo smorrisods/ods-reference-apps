@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { createMockServer } from '../dist/testing.js';
 import { getScheduleDays } from '../dist/schedule-days.js';
+import fixture from './fixtures/content.mjs';
+import { validateContent } from '../../../tooling/content/validate.mjs';
 
-const server = createMockServer();
+assert.deepEqual(validateContent(fixture), []);
+const server = createMockServer(fixture);
 
 before(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());
@@ -122,7 +125,7 @@ test('GET routes return localised contract examples and reject unsupported local
 	assert.equal((await invalidFrenchRequest.json()).title, 'Requête non valide');
 });
 
-test('GET routes project the shared content source', async () => {
+test('GET routes project the controlled fixture', async () => {
 	const categories = await fetch('http://localhost/categories');
 	assert.deepEqual(await categories.json(), {
 		items: [{ id: 'community', name: 'Community activities', showOnHome: true }],
