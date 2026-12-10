@@ -1,0 +1,33 @@
+{
+	"name": "@ods-reference/angular",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build:mock-api": "pnpm --filter @ods-reference/mock-api build",
+		"dev": "pnpm run build:mock-api && ng serve --host 127.0.0.1",
+		"lint": "pnpm run build:mock-api && eslint src && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
+		"test:unit": "pnpm run build:mock-api && ng test --watch=false",
+		"build": "pnpm run build:mock-api && node scripts/build.mjs"
+	},
+	"dependencies": {
+		"@angular/common": "22.1.8",
+		"@angular/compiler": "22.1.8",
+		"@angular/core": "22.1.8",
+		"@angular/platform-browser": "22.1.8",
+		"@angular/router": "22.1.8",
+		"@ongov/ontario-design-system-component-library-angular": "9.2.2",
+		"@ongov/ontario-design-system-global-styles": "9.2.2",
+		"rxjs": "7.8.2",
+		"tslib": "2.9.1"
+	},
+	"devDependencies": {
+		"@angular/build": "22.1.9",
+		"@angular/cli": "22.1.9",
+		"@angular/compiler-cli": "22.1.8",
+		"@ods-reference/api": "workspace:*",
+		"@ods-reference/mock-api": "workspace:*",
+		"jsdom": "31.0.1",
+		"typescript": "6.0.3",
+		"vitest": "4.1.12"
+	}
+}
