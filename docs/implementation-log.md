@@ -1,4 +1,13 @@
 # Implementation Log
+
+## Local API explorer
+
+**Scope and decisions:** Provide a loopback-only Swagger UI driven by the OpenAPI contract and the existing browser MSW handlers, with English/French header selection and fictional examples. The dedicated port isolates its persistent service-worker scope. The server fails closed for mock API requests that reach it without interception; request logging is disabled and the UI warns against real payment and personal data. OpenAPI examples are illustrative, not guarantees about editable content.
+
+**Validation:** `pnpm --filter @ods-reference/api lint` and `pnpm test:api-explorer` exercise contract/type drift and Chromium browsing, localised requests, all seven mock operations, simulated donation and worker startup failure.
+
+**Limitations:** The browser and Swagger display request bodies and generated curl commands. This is not a running API or production deployment; content changes require a mock rebuild and restart. Service workers persist and should not share an origin with another app. Browser tests require Chromium and port 4184.
+
 ## Content editing guardrails
 
 **Scope and decisions:** Protect audience IDs and list membership in Sveltia while retaining editable bilingual labels; select program audiences through a nested file-collection relation that stores IDs. Sveltia's schema exposes `readonly` as a boolean, not an existing-item condition. The user selected locked IDs with explicit commands for additions and renames rather than leaving IDs editable. Generalize the ID migration to a collection parameter (`pnpm content:edit-collection-ids`) driven by a declarative registry of audiences, categories, locations, programs and notices with their reference paths; additions are limited to label-only collections, and contract-owned choices and assets are excluded. Require a preview token tied to the collection, operation, arguments and all source snapshots before applying an audience change. Update definitions and program references, reject conflicts, validate before and after, roll back ordinary write failures, and retain a blocking recovery journal if independent edits prevent rollback. Protect contract-owned day/cost/availability choices and check content/schema/editor alignment with OpenAPI. Add a content CI workflow, controlled mock behaviour fixtures and separate bilingual integration assertions against real assembled content. i18n library integrations remain deferred.

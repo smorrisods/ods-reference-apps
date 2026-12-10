@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Trillium API explorer</title>
+	</head>
+	<body>
+		<header>
+			<h1>Local API explorer</h1>
+			<p>
+				Requests use the local browser mock, not a server. Donations are simulated. Never enter real payment or personal
+				information: request bodies and generated curl commands are visible in this page and browser tools.
+			</p>
+			<p>Choose <strong>X-Locale</strong> on each operation for English or French responses.</p>
+			<p id="status" role="status">Starting the mock API…</p>
+		</header>
+		<div id="swagger-ui"></div>
+		<script type="module" src="/main.js"></script>
+	</body>
+</html>

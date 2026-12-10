@@ -23,7 +23,7 @@ paths:
         featured program is selected.
       parameters:
         - $ref: '#/components/parameters/Locale'
-        - { name: q, in: query, schema: { type: string }, description: Search keywords. }
+        - { name: q, in: query, schema: { type: string }, description: Search keywords., example: swimming }
         - { name: category, in: query, schema: { type: string }, description: Category identifier. }
         - { name: audience, in: query, schema: { type: string }, description: Audience identifier. }
         - {
@@ -85,6 +85,9 @@ paths:
                 required: [items]
                 properties:
                   items: { type: array, items: { $ref: '#/components/schemas/Category' } }
+              example:
+                items:
+                  - { id: community, name: Community activities, showOnHome: true }
         '400': { $ref: '#/components/responses/BadRequest' }
   /locations:
     get:
@@ -155,6 +158,17 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/DonationRequest' }
+            example:
+              amount: 25
+              frequency: one-time
+              spendingPreference: general
+              contact: { firstName: Example, email: example@example.test }
+              payment:
+                nameOnCard: Example Person
+                cardNumber: '4242 4242 4242 4242'
+                expiryMonth: 12
+                expiryYear: 2099
+                securityCode: '123'
       responses:
         '201':
           description: Simulated donation confirmation.

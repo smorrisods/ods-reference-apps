@@ -37,6 +37,8 @@ Root lint also runs `pnpm lint:content` to validate the shared content source, r
 
 Audience IDs are read-only in the editor; their bilingual labels remain editable and programs select audiences through a relationship field. Use the preview-first `pnpm content:edit-collection-ids` command (`rename <collection> <old> <new>`, or `add <collection> <id> <en> <fr>` for audiences and categories) for additions or ID migrations; collections and their references are declared in `tooling/content/collection-ids.mjs`, with all content editors closed. Shared loaders reject pending migration locks/journals; follow `content/README.md` for recovery rather than deleting them. Days, cost types and availability must match OpenAPI. `.github/workflows/content.yml` runs content validation, guardrail tests and controlled mock behaviour tests plus real-content integration checks on pull requests and pushes to `main`.
 
+Run `pnpm api:explorer` to browse the OpenAPI contract and execute browser-mocked requests on `127.0.0.1:4178`; it builds the mock content first. Restart after content edits. `pnpm test:api-explorer` uses Chromium and port 4184. The explorer is local only; donation requests are simulated and must not contain real payment or personal data. See `services/api/README.md` for limitations.
+
 ## Coding Style & Naming Conventions
 
 Formatting is enforced with Prettier and `.editorconfig`: tabs for indentation, width `2`, single quotes, semicolons, trailing commas, and `printWidth: 120`. Follow existing patterns in nearby files. Use BEM naming for SCSS classes. Keep changes narrow in scope and update the README or docs when behaviour changes.
