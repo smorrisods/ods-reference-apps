@@ -387,7 +387,10 @@ export interface operations {
     listPrograms: {
         parameters: {
             query?: {
-                /** @description Search keywords. */
+                /**
+                 * @description Search keywords.
+                 * @example swimming
+                 */
                 q?: string;
                 /** @description Category identifier. */
                 category?: string;
@@ -474,6 +477,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "community",
+                     *           "name": "Community activities",
+                     *           "showOnHome": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
                     "application/json": {
                         items: components["schemas"]["Category"][];
                     };
@@ -573,6 +587,24 @@ export interface operations {
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "amount": 25,
+                 *       "frequency": "one-time",
+                 *       "spendingPreference": "general",
+                 *       "contact": {
+                 *         "firstName": "Example",
+                 *         "email": "example@example.test"
+                 *       },
+                 *       "payment": {
+                 *         "nameOnCard": "Example Person",
+                 *         "cardNumber": "4242 4242 4242 4242",
+                 *         "expiryMonth": 12,
+                 *         "expiryYear": 2099,
+                 *         "securityCode": "123"
+                 *       }
+                 *     }
+                 */
                 "application/json": components["schemas"]["DonationRequest"];
             };
         };

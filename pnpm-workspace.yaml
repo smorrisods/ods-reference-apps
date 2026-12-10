@@ -5,6 +5,8 @@ packages:
 
 allowBuilds:
   '@parcel/watcher': true
+  # swagger-ui-dist depends on Scarf for install-time analytics; do not run its install script.
+  '@scarf/scarf': false
   esbuild: true
   lmdb: true
   msgpackr-extract: true
