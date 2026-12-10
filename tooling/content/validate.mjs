@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import Ajv from 'ajv';
+import { validateContractChoices } from './contract-choices.mjs';
 
 const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8'));
 const validateSchema = new Ajv({ allErrors: true }).compile(schema);
@@ -18,7 +19,7 @@ export function validateContent(content) {
 		});
 	}
 
-	const errors = [];
+	const errors = validateContractChoices(content);
 	const ids = {};
 	for (const collection of ['programs', 'categories', 'locations', 'assets', 'notices']) {
 		ids[collection] = new Set();
@@ -41,6 +42,9 @@ export function validateContent(content) {
 		for (const audience of program.audience) {
 			if (!filterValues.audiences.has(audience)) {
 				errors.push(`/programs/${index}/audience: unknown audience ${audience}`);
+			}
+			if (new Set(program.audience).size !== program.audience.length) {
+				errors.push(`/programs/${index}/audience: duplicate audience reference`);
 			}
 		}
 		for (const [scheduleIndex, schedule] of program.schedules.entries()) {

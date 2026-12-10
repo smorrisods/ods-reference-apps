@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { format } from 'prettier';
 import { listSourceFiles, validateAssetFiles } from './asset-pipeline.mjs';
+import { assertContentUnchanged, loadContent } from './load-content.mjs';
 import { validateContent } from './validate.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -14,7 +15,7 @@ export function assetSyncDiagnostics(plan) {
 	if (plan.errors.length) {
 		return [...plan.errors, 'Resolve the asset errors above, then run pnpm content:sync-assets.'];
 	}
-	return plan.changed ? ['Shared asset metadata differs from content/data.json; run pnpm content:sync-assets.'] : [];
+	return plan.changed ? ['Shared asset metadata differs from content/assets.json; run pnpm content:sync-assets.'] : [];
 }
 
 async function readMetadata(metadataDirectory, relativePath) {
@@ -150,27 +151,28 @@ export async function planAssetSync(content, options = {}) {
 }
 
 export async function syncAssets(options = {}) {
-	const contentPath = options.contentPath ?? join(root, 'content/data.json');
+	const contentPath = options.contentPath ?? join(root, 'content/assets.json');
 	const info = await lstat(contentPath);
 	if (!info.isFile() || info.isSymbolicLink())
-		throw new Error('content/data.json must be a regular file, not a symlink');
-	const original = await readFile(contentPath, 'utf8');
-	const content = JSON.parse(original);
+		throw new Error('content/assets.json must be a regular file, not a symlink');
+	const { content, snapshots } = await loadContent(dirname(contentPath));
 	const plan = await planAssetSync(content, { ...options, previewRemovals: false });
 	if (plan.errors.length) throw new Error(`Asset synchronisation failed:\n${plan.errors.join('\n')}`);
 	if (!plan.changed) return false;
 
-	content.assets = plan.assets;
-	const output = await format(JSON.stringify(content), { parser: 'json', useTabs: true, tabWidth: 2, printWidth: 120 });
+	const output = await format(JSON.stringify({ assets: plan.assets }), {
+		parser: 'json',
+		useTabs: true,
+		tabWidth: 2,
+		printWidth: 120,
+	});
 	const temporary = join(dirname(contentPath), `.asset-sync-${randomUUID()}.tmp`);
 	let created = false;
 	try {
 		await writeFile(temporary, output, { flag: 'wx', mode: info.mode & permissionMask });
 		created = true;
 		await chmod(temporary, info.mode & permissionMask);
-		if ((await readFile(contentPath, 'utf8')) !== original) {
-			throw new Error('content/data.json changed during synchronisation; no changes were written');
-		}
+		await assertContentUnchanged(snapshots);
 		await rename(temporary, contentPath);
 	} finally {
 		if (created) await rm(temporary, { force: true });
@@ -190,7 +192,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 	} else {
 		try {
 			if (args[0] === '--preview-removals') {
-				const content = JSON.parse(await readFile(join(root, 'content/data.json'), 'utf8'));
+				const { content } = await loadContent();
 				const plan = await planAssetSync(content, { previewRemovals: true });
 				console.log(
 					plan.removed.length
@@ -201,7 +203,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 			} else {
 				console.log(
 					(await syncAssets({ removeIds: args[0] === '--remove-missing' ? args.slice(1) : [] }))
-						? 'Shared asset registry updated. Review content/data.json.'
+						? 'Shared asset registry updated. Review content/assets.json.'
 						: 'Shared asset registry is up to date.',
 				);
 			}

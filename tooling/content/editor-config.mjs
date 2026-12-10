@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
+import { contentSections } from './load-content.mjs';
+import { contractChoices } from './contract-choices.mjs';
 
 const configPath = new URL('../../content/admin/config.yml', import.meta.url);
 
-export async function validateEditorConfig() {
+export async function validateEditorConfig(path = configPath) {
 	const errors = [];
 	let config;
 	try {
-		config = parse(await readFile(configPath, 'utf8'), { uniqueKeys: true });
+		config = parse(await readFile(path, 'utf8'), { uniqueKeys: true });
 	} catch (error) {
 		return [`content/admin/config.yml: ${error.message}`];
 	}
@@ -27,32 +29,58 @@ export async function validateEditorConfig() {
 		if (!metadataFields.has(name)) errors.push(`content/admin/config.yml: missing asset metadata field ${name}.`);
 	}
 
-	const contentFile = config?.collections
-		?.flatMap((collection) => collection.files ?? [])
-		.find(({ file }) => file === 'content/data.json');
-	if (contentFile?.format !== 'json') {
-		errors.push('content/admin/config.yml: the shared content file must be editable as JSON.');
+	const files = config?.collections?.flatMap((collection) => collection.files ?? []) ?? [];
+	const expected = Object.entries(contentSections).filter(([, key]) => key !== 'assets');
+	if (files.length !== expected.length || files.some(({ file }) => file === 'content/assets.json')) {
+		errors.push('content/admin/config.yml: editor views must exclude the asset registry and use one file per section.');
 	}
-	const fieldNames = new Set((contentFile?.fields ?? []).map(({ name }) => name));
-	for (const name of [
-		'pageCopy',
-		'assets',
-		'home',
-		'filters',
-		'categories',
-		'locations',
-		'programs',
-		'notices',
-		'donationOptions',
-	]) {
-		if (!fieldNames.has(name)) errors.push(`content/admin/config.yml: missing editor field ${name}.`);
+	for (const [file, key] of expected) {
+		const matches = files.filter((entry) => entry.file === `content/${file}`);
+		if (
+			matches.length !== 1 ||
+			matches[0].format !== 'json' ||
+			matches[0].fields?.length !== 1 ||
+			matches[0].fields[0].name !== key
+		) {
+			errors.push(`content/admin/config.yml: ${file} must have exactly one JSON editor view for ${key}.`);
+		}
 	}
-	const assetField = contentFile?.fields?.find(({ name }) => name === 'assets');
-	if (assetField?.widget !== 'hidden') {
-		errors.push('content/admin/config.yml: the synced asset registry must be hidden in the editor.');
+	const pageCopy = files.find(({ file }) => file === 'content/page-copy.json')?.fields?.[0];
+	if (pageCopy?.fields?.some(({ name }) => name === 'apiDiagnostics')) {
+		errors.push('content/admin/config.yml: API diagnostics must not appear in the page-copy view.');
+	}
+	const diagnostics = files.find(({ file }) => file === 'content/temporary-api-diagnostics.json');
+	if (!/temporary/i.test(diagnostics?.label ?? '')) {
+		errors.push('content/admin/config.yml: the API diagnostics view must be labelled temporary.');
 	}
 
-	const programsField = contentFile?.fields?.find(({ name }) => name === 'programs');
+	const programsField = files.find(({ file }) => file === 'content/programs.json')?.fields?.[0];
+	const audience = programsField?.fields?.find(({ name }) => name === 'audience');
+	if (
+		audience?.widget !== 'relation' ||
+		audience.collection !== 'shared-content' ||
+		audience.file !== 'filters' ||
+		audience.multiple !== true ||
+		audience.value_field !== 'filters.audiences.*.value'
+	) {
+		errors.push('content/admin/config.yml: program audiences must select stable IDs from the filters file.');
+	}
+	const filters = files.find(({ file }) => file === 'content/filters.json')?.fields?.[0]?.fields ?? [];
+	for (const name of ['audiences', ...Object.keys(contractChoices)]) {
+		const field = filters.find((field) => field.name === name);
+		const id = field?.fields?.find(({ name }) => name === 'value');
+		if (
+			id?.readonly !== true ||
+			field?.allow_add !== false ||
+			field?.allow_remove !== false ||
+			field?.allow_duplicate !== false
+		) {
+			errors.push(`content/admin/config.yml: ${name} IDs and list membership must be protected.`);
+		}
+		if (name !== 'audiences' && JSON.stringify(id?.options) !== JSON.stringify(contractChoices[name])) {
+			errors.push(`content/admin/config.yml: ${name} options must match OpenAPI.`);
+		}
+	}
 	if (programsField?.fields?.find(({ name }) => name === 'imageAssetIds')?.widget !== 'list') {
 		errors.push('content/admin/config.yml: program image asset IDs must be editable as a list.');
 	}
@@ -93,6 +121,13 @@ export async function validateEditorConfig() {
 	const weeklyDays = scheduleTypes.get('weekly')?.fields?.find(({ name }) => name === 'days');
 	if (weeklyDays?.widget !== 'select' || weeklyDays.multiple !== true) {
 		errors.push('content/admin/config.yml: weekly schedule days must use a multi-select field.');
+	}
+	if (
+		JSON.stringify(weeklyDays?.options) !== JSON.stringify(contractChoices.days) ||
+		JSON.stringify(programsField?.fields?.find(({ name }) => name === 'availability')?.options) !==
+			JSON.stringify(contractChoices.availability)
+	) {
+		errors.push('content/admin/config.yml: program schedule and availability options must match OpenAPI.');
 	}
 	return errors;
 }

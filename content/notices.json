@@ -1,0 +1,14 @@
+{
+	"notices": [
+		{
+			"id": "sample-notice",
+			"active": true,
+			"severity": "information",
+			"title": { "en": "Welcome to the community centre", "fr": "Bienvenue au centre communautaire" },
+			"content": {
+				"en": "This is a fictional notice for the API diagnostics demo.",
+				"fr": "Cet avis fictif est présenté dans la démonstration de diagnostic de l’API."
+			}
+		}
+	]
+}

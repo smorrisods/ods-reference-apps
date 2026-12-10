@@ -1,8 +1,10 @@
 import { setupServer } from 'msw/node';
-import { handlers } from './handlers.js';
+import { createHandlers, handlers } from './handlers.js';
+import type { ContentData } from './content-types.js';
 
 export { HttpResponse, http } from 'msw';
+export type { ContentData } from './content-types.js';
 
-export function createMockServer() {
-	return setupServer(...handlers);
+export function createMockServer(content?: ContentData) {
+	return setupServer(...(content ? createHandlers(content) : handlers));
 }

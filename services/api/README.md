@@ -1,6 +1,6 @@
 # API contract and client
 
-`@ods-reference/api` defines the OpenAPI 3.1 contract in `openapi.yaml` and exports generated TypeScript types and a typed client. It is not a running server. The shared MSW package validates and compiles `content/data.json` before building contract-shaped responses for all seven operations, including English/French sample strings and simulated donation outcomes. The three proof apps expose these examples through API diagnostics views.
+`@ods-reference/api` defines the OpenAPI 3.1 contract in `openapi.yaml` and exports generated TypeScript types and a typed client. It is not a running server. The shared MSW package assembles, validates and compiles the JSON source files in `content/` before building contract-shaped responses for all seven operations, including English/French sample strings and simulated donation outcomes. The three proof apps expose these examples through API diagnostics views.
 
 Program `cost` is a non-negative number of Canadian dollars, including fractional amounts. Donation `amount` and `amountPresets` are positive whole Canadian dollars; presets are suggestions, not a restriction.
 

@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { buildAppAssets } from './asset-pipeline.mjs';
+import { loadContent } from './load-content.mjs';
 import { createPageCopyModule } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync } from './sync-assets.mjs';
 
@@ -15,8 +16,7 @@ if (!outputPath) {
 	throw new Error(`Choose an app to build shared content for: ${Object.keys(appTargets).join(', ')}`);
 }
 
-const sourcePath = new URL('../../content/data.json', import.meta.url);
-const content = JSON.parse(await readFile(sourcePath, 'utf8'));
+const { content } = await loadContent();
 const output = createPageCopyModule(content);
 const errors = assetSyncDiagnostics(await planAssetSync(content));
 if (errors.length) {

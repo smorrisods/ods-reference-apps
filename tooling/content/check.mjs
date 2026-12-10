@@ -1,15 +1,14 @@
-import { readFile } from 'node:fs/promises';
 import { validateAssetFiles } from './asset-pipeline.mjs';
 import { validateEditorConfig } from './editor-config.mjs';
+import { loadContent } from './load-content.mjs';
 import { assetSyncDiagnostics, planAssetSync } from './sync-assets.mjs';
 import { validateContent } from './validate.mjs';
 
-const path = new URL('../../content/data.json', import.meta.url);
 let content;
 try {
-	content = JSON.parse(await readFile(path, 'utf8'));
+	({ content } = await loadContent());
 } catch (error) {
-	console.error(`Cannot read content/data.json: ${error.message}`);
+	console.error(error.message);
 	process.exitCode = 1;
 }
 

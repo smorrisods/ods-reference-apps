@@ -1,0 +1,14 @@
+{
+	"assets": [
+		{
+			"id": "community-garden-illustration",
+			"src": "/media/community-garden.svg",
+			"alt": {
+				"en": "Illustration of a green leaf growing in a community garden.",
+				"fr": "Illustration d’une feuille verte qui pousse dans un jardin communautaire."
+			},
+			"source": "Original vector illustration created for this reference app.",
+			"rights": "Apache-2.0; see the repository LICENSE."
+		}
+	]
+}
