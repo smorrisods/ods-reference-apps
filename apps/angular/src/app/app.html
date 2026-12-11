@@ -31,8 +31,13 @@
 			<ul [attr.aria-label]="'programs.available' | translate">
 				@for (program of programs(); track program.id) {
 					<li>
-						@for (asset of programAssets[program.id]; track asset.src) {
-							<img [src]="contentAssetUrl(asset.src)" [alt]="asset.alt[locale()]" width="160" height="100" />
+						@if (program.id === 'sample-program') {
+							<img
+								[src]="contentAssetUrl(gardenImage.src)"
+								[alt]="gardenImage.alt[locale()]"
+								width="160"
+								height="100"
+							/>
 						}
 						<h2>{{ program.name }}</h2>
 						<p>{{ program.summary }}</p>

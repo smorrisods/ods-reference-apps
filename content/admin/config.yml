@@ -264,12 +264,6 @@ collections:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
               - { name: categoryId, label: Category ID, widget: string }
-              - name: imageAssetIds
-                label: Image Asset IDs
-                widget: list
-                required: false
-                hint: Use registered asset IDs. Remove references before deleting an image.
-                field: { name: assetId, label: Asset ID, widget: string }
               - name: audience
                 label: Audiences
                 widget: relation

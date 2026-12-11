@@ -5,7 +5,7 @@ import type { components, paths } from '@ods-reference/api';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ApiDiagnostics from './ApiDiagnostics';
-import { programAssets } from './generated/program-assets';
+import { requireAsset } from './generated/assets';
 import { i18n } from './i18n';
 
 type Locale = components['parameters']['Locale'];
@@ -15,6 +15,7 @@ type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
 
 const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const gardenImage = requireAsset('community-garden-illustration');
 
 function localeTag(locale: Locale) {
 	return locale === 'fr' ? 'fr-CA' : 'en-CA';
@@ -154,15 +155,14 @@ export default function App() {
 						<ul aria-label={t('programs.available')}>
 							{programs.map((program) => (
 								<li key={program.id}>
-									{programAssets[program.id].map((asset) => (
+									{program.id === 'sample-program' && (
 										<img
-											key={asset.src}
-											src={`${import.meta.env.BASE_URL}${asset.src.slice(1)}`}
-											alt={asset.alt[locale]}
+											src={`${import.meta.env.BASE_URL}${gardenImage.src.slice(1)}`}
+											alt={gardenImage.alt[locale]}
 											width="160"
 											height="100"
 										/>
-									))}
+									)}
 									<h2>{program.name}</h2>
 									<p>{program.summary}</p>
 									{program.schedules.map((schedule, index) => (

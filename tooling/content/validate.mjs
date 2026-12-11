@@ -36,9 +36,6 @@ export function validateContent(content) {
 	for (const [index, program] of content.programs.entries()) {
 		if (!ids.categories.has(program.categoryId)) errors.push(`/programs/${index}/categoryId: unknown category`);
 		if (!ids.locations.has(program.locationId)) errors.push(`/programs/${index}/locationId: unknown location`);
-		for (const assetId of program.imageAssetIds ?? []) {
-			if (!ids.assets.has(assetId)) errors.push(`/programs/${index}/imageAssetIds: unknown asset ${assetId}`);
-		}
 		for (const audience of program.audience) {
 			if (!filterValues.audiences.has(audience)) {
 				errors.push(`/programs/${index}/audience: unknown audience ${audience}`);

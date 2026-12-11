@@ -35,6 +35,13 @@ test('loads and refreshes programs through the browser mock worker', async ({ pa
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	for (const name of names) await expect(list.getByRole('heading', { name, exact: true })).toBeVisible();
 	const image = page.getByRole('img', { name: 'Illustration of a green leaf growing in a community garden.' });
+	await expect(
+		list
+			.getByRole('listitem')
+			.filter({ has: page.getByRole('heading', { name: names[0], exact: true }) })
+			.getByRole('img'),
+	).toHaveCount(1);
+	await expect(list.getByRole('img')).toHaveCount(1);
 	await expect
 		.poll(() => image.evaluate((element) => new URL(element.src).pathname))
 		.toBe(`${base}media/community-garden.svg`);

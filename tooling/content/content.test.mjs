@@ -12,7 +12,7 @@ import { validateEditorConfig } from './editor-config.mjs';
 import { assertContentUnchanged, contentSections, loadContent } from './load-content.mjs';
 import { validateContent } from './validate.mjs';
 import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
-import { createPageCopyDictionaries, createProgramAssetsModule } from './page-copy-module.mjs';
+import { createAssetsModule, createPageCopyDictionaries } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync, syncAssets } from './sync-assets.mjs';
 
 const { content: sample } = await loadContent();
@@ -206,10 +206,12 @@ test('validates single-day and weekly schedules in the selected timezone', () =>
 	expectError(wrongTimeZone, 'must be equal to constant');
 });
 
-test('requires unique asset IDs and paths and validates program image references', () => {
+test('requires unique asset IDs and paths and rejects obsolete program image associations', () => {
 	const content = structuredClone(assetSample);
-	content.programs[0].imageAssetIds = [];
 	assert.deepEqual(validateContent(content), []);
+	const obsolete = structuredClone(content);
+	obsolete.programs[0].imageAssetIds = [garden.id];
+	expectError(obsolete, '/programs/0: must NOT have additional properties');
 	content.assets.push(structuredClone(content.assets[0]));
 	content.assets[1].id = content.assets[0].id;
 	expectError(content, '/assets/1/id');
@@ -217,9 +219,6 @@ test('requires unique asset IDs and paths and validates program image references
 
 	content.assets[1].id = 'another-asset';
 	content.assets[1].src = '/media/another.svg';
-	content.programs[0].imageAssetIds = ['missing-asset'];
-	expectError(content, '/programs/0/imageAssetIds: unknown asset');
-
 	delete content.assets[0].source;
 	content.assets[0].rights = '';
 	assert.ok(
@@ -229,7 +228,7 @@ test('requires unique asset IDs and paths and validates program image references
 	expectError(content, '/assets/0/alt/fr');
 });
 
-test('synchronises uploaded assets and metadata without losing program associations', async () => {
+test('synchronises uploaded assets and metadata without changing programs', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-asset-sync-'));
 	const assetsDirectory = join(directory, 'assets');
 	const metadataDirectory = join(directory, 'metadata');
@@ -277,7 +276,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 		assert.equal(result.assets[1].rights, '');
 		assert.equal(result.assets[0].rights, assetSample.assets[0].rights);
 		assert.deepEqual(result.programs, assetSample.programs);
-		assert.match(createProgramAssetsModule(result), /Updated illustration/);
+		assert.match(createAssetsModule(result), /Updated illustration/);
 		assert.deepEqual(
 			(await buildAppAssets(result, 'react', { assetsDirectory, outputDirectory: join(directory, 'output') })).files,
 			['community-garden.svg', 'new.svg'],
@@ -336,15 +335,7 @@ test('reports renamed and removed assets without changing the registry', async (
 		await rm(join(assetsDirectory, 'renamed.svg'));
 		await writeContentFiles(directory, assetSample);
 		const before = await readFile(contentPath, 'utf8');
-		await assert.rejects(
-			syncAssets({ ...options, removeIds: [garden.id] }),
-			/missing image is used by programs sample-program/,
-		);
-		assert.equal(await readFile(contentPath, 'utf8'), before);
-		const unlinked = structuredClone(assetSample);
-		unlinked.programs[0].imageAssetIds = [];
-		await writeContentFiles(directory, unlinked);
-		const plan = await planAssetSync(unlinked, { ...options, previewRemovals: true });
+		const plan = await planAssetSync(assetSample, { ...options, previewRemovals: true });
 		assert.deepEqual(plan.errors, []);
 		assert.deepEqual(
 			plan.removed.map(({ id }) => id),
@@ -353,6 +344,7 @@ test('reports renamed and removed assets without changing the registry', async (
 		await assert.rejects(syncAssets(options), /preview removal/);
 		await assert.rejects(syncAssets({ ...options, previewRemovals: true }), /preview removal/);
 		await assert.rejects(syncAssets({ ...options, removeIds: ['wrong-id'] }), /no missing registered asset matches/);
+		assert.equal(await readFile(contentPath, 'utf8'), before);
 		assert.equal(await syncAssets({ ...options, removeIds: [garden.id] }), true);
 		assert.deepEqual(JSON.parse(await readFile(contentPath, 'utf8')).assets, []);
 		await rm(assetsDirectory, { recursive: true });
@@ -388,7 +380,6 @@ test('previews and explicitly removes only named missing assets through the CLI'
 		join(directory, 'services/api/openapi.yaml'),
 	);
 	const content = structuredClone(assetSample);
-	content.programs[0].imageAssetIds = [];
 	await writeContentFiles(join(directory, 'content'), content);
 	const original = await readFile(contentPath, 'utf8');
 	const script = await realpath(join(toolingDirectory, 'sync-assets.mjs'));
@@ -576,17 +567,18 @@ test('mock build refuses invalid source content', () => {
 	assert.throws(() => createContentModule(content), /Refusing to build mock API with invalid shared content/);
 });
 
-test('program asset module retains image associations and bilingual alt text without page copy', () => {
-	const module = createProgramAssetsModule(sample);
-	const json = module.slice(module.indexOf(' = ') + 3, -2);
-	const actual = JSON.parse(json);
-	assert.deepEqual(actual['sample-program'], [{ src: garden.src, alt: garden.alt }]);
-	assert.deepEqual(actual['sample-program-2'], []);
+test('asset module includes all registered images by ID and bilingual alt text without page copy', () => {
+	const content = structuredClone(sample);
+	content.assets.push({ id: 'another-image', src: '/media/another.svg', alt: { en: 'Another', fr: 'Autre' } });
+	const module = createAssetsModule(content);
+	const json = module.slice(module.indexOf('Object.fromEntries(') + 'Object.fromEntries('.length, module.indexOf(');'));
+	const actual = Object.fromEntries(JSON.parse(json));
+	assert.deepEqual(actual[garden.id], { src: garden.src, alt: garden.alt });
+	assert.deepEqual(actual['another-image'], { src: '/media/another.svg', alt: { en: 'Another', fr: 'Autre' } });
 	assert.doesNotMatch(module, /pageCopy|export default/);
 
-	const content = structuredClone(sample);
 	content.pageCopy.programTitle.fr = '';
-	assert.throws(() => createProgramAssetsModule(content), /Refusing to build app with invalid shared content/);
+	assert.throws(() => createAssetsModule(content), /Refusing to build app with invalid shared content/);
 });
 
 test('generates identical semantic keys and preserves every page-copy value for both locales', () => {
@@ -629,7 +621,7 @@ test('rejects invalid, missing or unmapped page copy instead of emitting incompl
 	assert.throws(() => createPageCopyDictionaries(unmapped), /Unmapped: newText/);
 });
 
-test('each app content build writes local dictionaries and its program asset module', async () => {
+test('each app content build writes local dictionaries and its asset registry module', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-page-copy-cli-'));
 	try {
 		const toolingDirectory = join(directory, 'tooling/content');
@@ -655,15 +647,15 @@ test('each app content build writes local dictionaries and its program asset mod
 		);
 		const content = structuredClone(sample);
 		content.assets = [];
-		for (const program of content.programs) program.imageAssetIds = [];
 		await writeContentFiles(join(directory, 'content'), content);
 		const script = await realpath(join(toolingDirectory, 'build-app-copy.mjs'));
 		const expected = createPageCopyDictionaries(content);
 		for (const app of ['react', 'nextjs', 'angular']) {
 			await execFileAsync(process.execPath, [script, app]);
 			const generated = join(directory, 'apps', app, 'src/generated');
-			assert.equal(await readFile(join(generated, 'program-assets.ts'), 'utf8'), createProgramAssetsModule(content));
+			assert.equal(await readFile(join(generated, 'assets.ts'), 'utf8'), createAssetsModule(content));
 			await assert.rejects(readFile(join(generated, 'page-copy.ts')), { code: 'ENOENT' });
+			await assert.rejects(readFile(join(generated, 'program-assets.ts')), { code: 'ENOENT' });
 			for (const locale of ['en', 'fr']) {
 				assert.deepEqual(
 					JSON.parse(await readFile(join(generated, 'i18n', `${locale}.json`), 'utf8')),

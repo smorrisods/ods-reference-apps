@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Shared image registry
+
+**Scope and decisions:** Remove program image associations from content, the editor and mock content types. Generate an app-local registry keyed by image ID, preserving the shared registry's paths and bilingual alt text. Each app explicitly selects the existing garden illustration for `sample-program`; a selected ID missing from the registry raises an error. Asset registration, validation, sanitization and explicit missing-record removal remain in place. Mock API lint regenerates its content before type-checking so it does not depend on a stale generated module.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Tests cover registry generation, invalid obsolete fields, sync and reviewed removal, missing image IDs, other program IDs, localized alt text and all three apps at root and subpath. The Next.js-only hydration check is skipped for React and Angular. The first lint attempt exposed stale generated mock content; it passed after the lint command was updated to regenerate it.
+
+**Limitations:** Sveltia and content synchronisation cannot detect asset IDs used in app code; developers must review and update those selections before removing or renaming an asset. Missing selected IDs fail when the app loads. Previously generated ignored modules may remain locally and are not used.
+
 ## Separate program image metadata
 
 **Scope and decisions:** Remove the obsolete generated TypeScript page-copy export now that all three apps use locale dictionaries. Generate app-local `program-assets.ts` instead, retaining image associations, source paths and English/French alternative text. Existing ignored `page-copy.ts` files are left untouched but are no longer generated or imported.

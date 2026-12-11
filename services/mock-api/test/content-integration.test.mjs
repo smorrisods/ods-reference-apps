@@ -20,8 +20,7 @@ test('default handlers project the actual assembled content in both locales', as
 			assert.equal(result.total, content.programs.length);
 			assert.deepEqual(result.items.map(({ id }) => id).sort(), content.programs.map(({ id }) => id).sort());
 			for (const actual of result.items) {
-				const source = content.programs.find(({ id }) => id === actual.id);
-				const { imageAssetIds: _images, ...program } = source;
+				const program = content.programs.find(({ id }) => id === actual.id);
 				assert.deepEqual(actual, {
 					...program,
 					name: program.name[locale],
