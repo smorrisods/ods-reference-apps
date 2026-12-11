@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createMockServer, HttpResponse, http } from '@ods-reference/mock-api/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { App } from './app';
+import english from '../generated/i18n/en.json';
+import french from '../generated/i18n/fr.json';
 
 const server = createMockServer();
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
+	server.events.removeAllListeners('request:start');
 	server.resetHandlers();
 	TestBed.resetTestingModule();
 	document.documentElement.lang = 'en';
@@ -94,8 +98,17 @@ describe('program list', () => {
 	});
 
 	it('uses the shared French page copy and locale-aware API response', async () => {
+		const requestLocales: (string | null)[] = [];
+		server.events.on('request:start', ({ request }) => {
+			if (new URL(request.url).pathname.endsWith('/programs')) {
+				requestLocales.push(request.headers.get('X-Locale'));
+			}
+		});
 		const fixture = TestBed.createComponent(App);
 		fixture.detectChanges();
+		const translations = fixture.debugElement.injector.get(TranslateService);
+		expect(translations.getCurrentLang()).toBe('en');
+		expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain(english.programs.title);
 		await vi.waitFor(() => {
 			fixture.detectChanges();
 			expect(fixture.nativeElement.textContent).toContain('Sample program');
@@ -115,7 +128,10 @@ describe('program list', () => {
 			'Illustration d’une feuille verte qui pousse dans un jardin communautaire.',
 		);
 		expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Programmes communautaires');
+		expect(fixture.nativeElement.querySelector('nav')?.getAttribute('aria-label')).toBe(french.common.applicationViews);
+		expect(translations.getCurrentLang()).toBe('fr');
 		expect(document.documentElement.lang).toBe('fr');
+		expect(requestLocales).toContain('fr');
 
 		const buttons = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
 		const diagnosticsButton = Array.from(buttons).find((button) =>
@@ -145,6 +161,12 @@ describe('program list', () => {
 			expect(selects[1].value).toBe('en');
 			expect(fixture.nativeElement.textContent).toContain('"Sample program"');
 		});
+		expect(translations.getCurrentLang()).toBe('en');
+		expect(document.documentElement.lang).toBe('en');
+		expect(fixture.nativeElement.querySelector('nav')?.getAttribute('aria-label')).toBe(
+			english.common.applicationViews,
+		);
+		expect(requestLocales.at(-1)).toBe('en');
 	});
 
 	it('shows an error when the API request fails', async () => {
