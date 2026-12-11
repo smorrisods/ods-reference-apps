@@ -1,34 +1,34 @@
 <main>
 	<label>
-		{{ pageCopy.languageLabel[locale()] }}&nbsp;
+		{{ 'common.language' | translate }}&nbsp;
 		<select [value]="locale()" (change)="changeLocale($event)">
 			<option value="en">English</option>
 			<option value="fr">Français</option>
 		</select>
 	</label>
-	<nav [attr.aria-label]="pageCopy.applicationViews[locale()]" class="app-navigation">
+	<nav [attr.aria-label]="'common.applicationViews' | translate" class="app-navigation">
 		<button type="button" [attr.aria-current]="showDiagnostics() ? null : 'page'" (click)="showProgramList()">
-			{{ pageCopy.programTitle[locale()] }}
+			{{ 'programs.title' | translate }}
 		</button>
 		<button type="button" [attr.aria-current]="showDiagnostics() ? 'page' : null" (click)="showApiDiagnostics()">
-			{{ pageCopy.apiDiagnostics[locale()] }}
+			{{ 'navigation.apiDiagnostics' | translate }}
 		</button>
 	</nav>
 	@if (showDiagnostics()) {
 		<app-api-diagnostics [locale]="locale()" (localeChange)="changeLocaleValue($event)" />
 	} @else {
-		<h1>{{ pageCopy.programTitle[locale()] }}</h1>
+		<h1>{{ 'programs.title' | translate }}</h1>
 		<ontario-button type="primary" (click)="loadPrograms(locale())">
-			{{ pageCopy.refreshPrograms[locale()] }}
+			{{ 'programs.refresh' | translate }}
 		</ontario-button>
 		@if (status() === 'loading') {
-			<p role="status">{{ pageCopy.loadingPrograms[locale()] }}</p>
+			<p role="status">{{ 'programs.loading' | translate }}</p>
 		} @else if (status() === 'error') {
-			<p role="alert">{{ pageCopy.loadError[locale()] }}</p>
+			<p role="alert">{{ 'programs.loadError' | translate }}</p>
 		} @else if (programs().length === 0) {
-			<p>{{ pageCopy.emptyPrograms[locale()] }}</p>
+			<p>{{ 'programs.empty' | translate }}</p>
 		} @else {
-			<ul [attr.aria-label]="pageCopy.availablePrograms[locale()]">
+			<ul [attr.aria-label]="'programs.available' | translate">
 				@for (program of programs(); track program.id) {
 					<li>
 						@for (asset of programAssets[program.id]; track asset.src) {

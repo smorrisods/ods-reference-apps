@@ -99,3 +99,34 @@ test('diagnoses every API operation with localised and safe simulated responses'
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('Programme exemple');
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "fr"');
 });
+
+test('Angular keeps translations and the API locale in sync in both directions', async ({ page }) => {
+	test.skip(target.name !== 'angular', 'Angular ngx-translate integration');
+	const waitForLocale = (locale) =>
+		page.waitForResponse(
+			(response) =>
+				response.url() === programUrl &&
+				response.request().headers()['x-locale'] === locale &&
+				response.request().method() === 'GET',
+		);
+	await page.goto(base);
+	await expect(page.getByRole('heading', { name: 'Community programs' })).toBeVisible();
+	const french = waitForLocale('fr');
+	await page.getByLabel('Language').selectOption('fr');
+	expect((await french).fromServiceWorker()).toBe(true);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+	await expect(page.getByRole('heading', { name: 'Programmes communautaires' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Programme exemple', exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('img', { name: 'Illustration d’une feuille verte qui pousse dans un jardin communautaire.' }),
+	).toBeVisible();
+	await page.getByRole('button', { name: 'Diagnostics de l’API' }).click();
+	await expect(page.getByLabel('Response locale')).toHaveValue('fr');
+	const english = waitForLocale('en');
+	await page.getByLabel('Response locale').selectOption('en');
+	expect((await english).fromServiceWorker()).toBe(true);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await expect(page.getByLabel('Language')).toHaveValue('en');
+	await expect(page.getByRole('button', { name: 'Community programs' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "en"');
+});

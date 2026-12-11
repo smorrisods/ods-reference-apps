@@ -1,10 +1,13 @@
 // ODS-GAP: This angular application is a placeholder for proving the workspace setup and integration with the mock API
 
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { TranslatePipe, TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
 import { ApiDiagnostics } from './api-diagnostics';
-import sharedPageCopy, { programAssets } from '../generated/page-copy';
+import { programAssets } from '../generated/page-copy';
+import english from '../generated/i18n/en.json';
+import french from '../generated/i18n/fr.json';
 
 type Locale = components['parameters']['Locale'];
 type Program = components['schemas']['Program'];
@@ -57,7 +60,8 @@ function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel
 
 @Component({
 	selector: 'app-root',
-	imports: [ComponentLibraryModule, ApiDiagnostics],
+	imports: [ComponentLibraryModule, ApiDiagnostics, TranslatePipe],
+	providers: [provideTranslateService()],
 	templateUrl: './app.html',
 })
 export class App implements OnInit, OnDestroy {
@@ -65,11 +69,14 @@ export class App implements OnInit, OnDestroy {
 	readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
 	readonly showDiagnostics = signal(false);
 	readonly locale = signal<Locale>('en');
-	readonly pageCopy = sharedPageCopy;
 	readonly programAssets = programAssets;
+	private readonly translations = inject(TranslateService);
 	private controller = new AbortController();
 
 	ngOnInit() {
+		this.translations.setTranslation('en', english);
+		this.translations.setTranslation('fr', french);
+		this.translations.use(this.locale());
 		document.documentElement.lang = this.locale();
 		void this.loadPrograms();
 	}
@@ -92,6 +99,7 @@ export class App implements OnInit, OnDestroy {
 	}
 
 	changeLocaleValue(value: Locale) {
+		this.translations.use(value);
 		this.locale.set(value);
 		document.documentElement.lang = value;
 		void this.loadPrograms(value);
@@ -102,7 +110,10 @@ export class App implements OnInit, OnDestroy {
 	}
 
 	formatSchedule(schedule: Schedule) {
-		return formatProgramSchedule(schedule, this.locale(), this.pageCopy.scheduleTimeZone[this.locale()]);
+		const locale = this.locale();
+		const timeZoneLabel = this.translations.instant('programs.scheduleTimeZone', undefined, locale);
+		if (typeof timeZoneLabel !== 'string') throw new Error('Invalid schedule time zone translation.');
+		return formatProgramSchedule(schedule, locale, timeZoneLabel);
 	}
 
 	async loadPrograms(requestLocale: Locale = this.locale()) {

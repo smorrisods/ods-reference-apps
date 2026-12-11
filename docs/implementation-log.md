@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Angular translation integration
+
+**Scope and decisions:** Register Angular's generated English and French dictionaries with `@ngx-translate/core` as bundled imports, without an HTTP loader. Translate existing page copy with the translation pipe and the schedule time-zone label with the same service; keep program image metadata separate. The existing app locale remains the source for translation selection, diagnostics, API requests, schedules, image alt text and document language.
+
+**Validation:** Angular lint and unit tests and the Angular Playwright smoke tests at root and `/examples/angular/` passed with Node `v24.22.3` and pnpm `11.25.0`. Tests exercise English-to-French and diagnostic-selector return to English, API headers, displayed text, image alt text, schedule formatting and document language.
+
+**Limitations:** React and Next.js continue to use their existing TypeScript copy; their runtime i18n migrations remain separate. The temporary diagnostics view retains its existing hard-coded text except for its translated navigation label. ODS emits its existing non-failing Sass deprecation warning.
+
 ## Generated locale dictionaries
 
 **Scope and decisions:** Generate app-local nested English and French dictionaries from validated shared page copy, including the temporary API diagnostics navigation label. An explicit semantic key mapping keeps locale keys aligned and rejects missing or unmapped source fields. Program image metadata stays in the existing TypeScript export, which remains the apps' current source of page copy; no runtime i18n library or UI migration is included.
