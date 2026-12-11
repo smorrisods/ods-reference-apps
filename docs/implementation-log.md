@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Separate program image metadata
+
+**Scope and decisions:** Remove the obsolete generated TypeScript page-copy export now that all three apps use locale dictionaries. Generate app-local `program-assets.ts` instead, retaining image associations, source paths and English/French alternative text. Existing ignored `page-copy.ts` files are left untouched but are no longer generated or imported.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Content tests check the separate metadata output, localized alt text, absence of the old copy export and app-local generation of both dictionaries and image metadata. Browser tests cover all three apps at root and subpath, including localized image alt text; the Next.js-only hydration check is skipped for the other apps.
+
+**Limitations:** Old ignored `page-copy.ts` artifacts from earlier builds may remain locally; they are no longer generated or imported.
+
 ## Next.js translation integration
 
 **Scope and decisions:** Bundle Next.js's generated English and French dictionaries in an app-local `i18next` instance with `react-i18next`, without an HTTP loader or locale routes. Initialise the bundled dictionaries synchronously and use the existing locale for page copy, API requests, diagnostics, schedule labels, image alt text and document language. Keep image metadata in the existing generated module. The static export still prerenders the English mock-startup shell; the program view is client-only and appears after the worker starts.

@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService, provideTranslateService } from '@ngx-t
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
 import { ApiDiagnostics } from './api-diagnostics';
-import { programAssets } from '../generated/page-copy';
+import { programAssets } from '../generated/program-assets';
 import english from '../generated/i18n/en.json';
 import french from '../generated/i18n/fr.json';
 
