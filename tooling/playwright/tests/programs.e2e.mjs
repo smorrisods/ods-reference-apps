@@ -100,8 +100,12 @@ test('diagnoses every API operation with localised and safe simulated responses'
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "fr"');
 });
 
-test('Angular keeps translations and the API locale in sync in both directions', async ({ page }) => {
-	test.skip(target.name !== 'angular', 'Angular ngx-translate integration');
+test('Angular and React keep translations and the API locale in sync in both directions', async ({ page }) => {
+	test.skip(target.name === 'nextjs', 'Next.js i18n integration is deferred');
+	const translationRequests = [];
+	page.on('request', (request) => {
+		if (/\/i18n\/(?:en|fr)\.json(?:\?|$)/.test(request.url())) translationRequests.push(request.url());
+	});
 	const waitForLocale = (locale) =>
 		page.waitForResponse(
 			(response) =>
@@ -129,4 +133,5 @@ test('Angular keeps translations and the API locale in sync in both directions',
 	await expect(page.getByLabel('Language')).toHaveValue('en');
 	await expect(page.getByRole('button', { name: 'Community programs' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "en"');
+	expect(translationRequests).toEqual([]);
 });

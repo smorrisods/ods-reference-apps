@@ -4,9 +4,11 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './app.css';
 import { registerMockWorker } from './mocks/browser';
+import { i18nReady } from './i18n';
 
 async function startApp() {
 	await registerMockWorker();
+	await i18nReady;
 
 	const rootElement = document.getElementById('root');
 	if (!rootElement) {

@@ -1,5 +1,13 @@
 # Implementation Log
 
+## React translation integration
+
+**Scope and decisions:** Bundle React's generated English and French dictionaries using an app-local `i18next` instance and `react-i18next`, without an HTTP loader. The existing React locale selects translations and continues to control diagnostics, API requests, schedules, image alt text and document language. Image metadata remains in the existing generated TypeScript module.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, frozen install, `pnpm lint`, `pnpm test:unit` and `pnpm build` passed. React lint and unit tests and `pnpm --filter @ods-reference/playwright test:e2e react` passed; browser tests exercised root and `/examples/react/`, English-to-French and diagnostic-selector return to English, API headers, displayed text, image alt text and document language. Unit tests cover schedule formatting. The shared browser test also checks that no dictionary JSON is requested over HTTP and passed for Angular at root and subpath.
+
+**Limitations:** Next.js still uses the existing TypeScript copy; its i18n migration remains separate. Temporary diagnostics retain hard-coded text except for the navigation label.
+
 ## Angular translation integration
 
 **Scope and decisions:** Register Angular's generated English and French dictionaries with `@ngx-translate/core` as bundled imports, without an HTTP loader. Translate existing page copy with the translation pipe and the schedule time-zone label with the same service; keep program image metadata separate. The existing app locale remains the source for translation selection, diagnostics, API requests, schedules, image alt text and document language.
