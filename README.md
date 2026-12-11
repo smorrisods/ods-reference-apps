@@ -35,7 +35,7 @@ The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAP
 
 The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume it for all contract operations, and each app bundles bilingual page copy and a shared program illustration with base-path-aware asset URLs. Sveltia is available as a local-only editor; it is not included in production apps.
 
-Each app's content build also prepares local nested English and French JSON dictionaries. Angular bundles them with `@ngx-translate/core`; React and Next.js still use the existing generated TypeScript copy. All three use generated image metadata separately.
+Each app's content build also prepares local nested English and French JSON dictionaries. Angular bundles them with `@ngx-translate/core`, and React uses `i18next` and `react-i18next`; Next.js still uses the existing generated TypeScript copy. All three use generated image metadata separately.
 
 ## Workspace
 
