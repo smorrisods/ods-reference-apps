@@ -15,7 +15,6 @@ function program(number, date) {
 		),
 		categoryId: 'community',
 		audience: ['all-ages'],
-		imageAssetIds: number === 1 ? ['test-image'] : [],
 		schedules: [
 			{ type: 'single-day', date, startTime: '09:00', timeZone: 'America/Toronto', description: text('Test schedule') },
 		],

@@ -9,7 +9,6 @@
 				"fr": "Un programme fictif offert par le centre communautaire."
 			},
 			"categoryId": "community",
-			"imageAssetIds": ["community-garden-illustration"],
 			"audience": ["all-ages"],
 			"schedules": [
 				{

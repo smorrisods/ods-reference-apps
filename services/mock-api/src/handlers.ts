@@ -26,7 +26,7 @@ export function createHandlers(content: ContentData) {
 	}
 
 	function getPrograms(locale: Locale): Program[] {
-		return content.programs.map(({ imageAssetIds: _imageAssetIds, ...program }: ContentProgram): Program => ({
+		return content.programs.map((program: ContentProgram): Program => ({
 			...program,
 			name: localized(program.name, locale),
 			summary: localized(program.summary, locale),

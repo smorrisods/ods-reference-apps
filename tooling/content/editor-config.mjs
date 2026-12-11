@@ -81,9 +81,6 @@ export async function validateEditorConfig(path = configPath) {
 			errors.push(`content/admin/config.yml: ${name} options must match OpenAPI.`);
 		}
 	}
-	if (programsField?.fields?.find(({ name }) => name === 'imageAssetIds')?.widget !== 'list') {
-		errors.push('content/admin/config.yml: program image asset IDs must be editable as a list.');
-	}
 	const schedulesField = programsField?.fields?.find(({ name }) => name === 'schedules');
 	if (schedulesField?.widget !== 'list' || schedulesField.typeKey !== 'type') {
 		errors.push('content/admin/config.yml: schedules must be a variable-type list keyed by type.');

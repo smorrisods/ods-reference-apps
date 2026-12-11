@@ -14,7 +14,7 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"lint": "pnpm run typecheck",
+		"lint": "node scripts/build-content.mjs && pnpm run typecheck",
 		"test:unit": "pnpm run build && node --test test/*.test.mjs",
 		"build": "node scripts/build-content.mjs && tsc -p tsconfig.json"
 	},

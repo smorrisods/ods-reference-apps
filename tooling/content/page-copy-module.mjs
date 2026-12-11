@@ -51,15 +51,8 @@ export function createPageCopyDictionaries(content) {
 	);
 }
 
-export function createProgramAssetsModule(content) {
+export function createAssetsModule(content) {
 	assertValidContent(content);
-	const programAssets = Object.fromEntries(
-		content.programs.map((program) => [
-			program.id,
-			content.assets
-				.filter((asset) => (program.imageAssetIds ?? []).includes(asset.id))
-				.map(({ src, alt }) => ({ src, alt })),
-		]),
-	);
-	return `export const programAssets: Record<string, { src: string; alt: { en: string; fr: string } }[]> = ${JSON.stringify(programAssets, null, '\t')};\n`;
+	const assets = content.assets.map(({ id, src, alt }) => [id, { src, alt }]);
+	return `export const assets: Record<string, { src: string; alt: { en: string; fr: string } } | undefined> = Object.fromEntries(${JSON.stringify(assets, null, '\t')});\n\nexport function requireAsset(id: string) {\n\tconst asset = Object.hasOwn(assets, id) ? assets[id] : undefined;\n\tif (!asset) throw new Error(\`Shared asset not found: \${id}\`);\n\treturn asset;\n}\n`;
 }

@@ -21,7 +21,6 @@ export type ContentProgram = Omit<
 > & {
 	name: Localized;
 	summary: Localized;
-	imageAssetIds?: string[];
 	schedules: ContentSchedule[];
 	details: Array<{ heading: Localized; content: Localized }>;
 };

@@ -123,12 +123,7 @@ export async function planAssetSync(content, options = {}) {
 	for (const asset of content.assets) {
 		if (!ids.has(asset.id) && !paths.has(asset.src)) {
 			removed.push(asset);
-			const programs = content.programs.filter((program) => (program.imageAssetIds ?? []).includes(asset.id));
-			if (programs.length) {
-				errors.push(
-					`${asset.id}: missing image is used by programs ${programs.map((program) => program.id).join(', ')}; remove those references first`,
-				);
-			} else if (!options.previewRemovals && !options.removeIds?.includes(asset.id)) {
+			if (!options.previewRemovals && !options.removeIds?.includes(asset.id)) {
 				errors.push(
 					`${asset.id}: registered asset ${asset.src} is missing; preview removal with pnpm content:sync-assets --preview-removals`,
 				);

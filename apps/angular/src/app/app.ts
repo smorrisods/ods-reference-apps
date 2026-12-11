@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService, provideTranslateService } from '@ngx-t
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
 import { ApiDiagnostics } from './api-diagnostics';
-import { programAssets } from '../generated/program-assets';
+import { requireAsset } from '../generated/assets';
 import english from '../generated/i18n/en.json';
 import french from '../generated/i18n/fr.json';
 
@@ -69,7 +69,7 @@ export class App implements OnInit, OnDestroy {
 	readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
 	readonly showDiagnostics = signal(false);
 	readonly locale = signal<Locale>('en');
-	readonly programAssets = programAssets;
+	readonly gardenImage = requireAsset('community-garden-illustration');
 	private readonly translations = inject(TranslateService);
 	private controller = new AbortController();
 

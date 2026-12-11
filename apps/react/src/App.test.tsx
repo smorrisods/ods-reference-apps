@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createMockServer, HttpResponse, http } from '@ods-reference/mock-api/testing';
 import App from './App';
 import { i18nReady } from './i18n';
+import { requireAsset } from './generated/assets';
 import english from './generated/i18n/en.json';
 import french from './generated/i18n/fr.json';
 
@@ -21,6 +22,11 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe('program list', () => {
+	it('reports a missing registered asset instead of silently omitting it', () => {
+		expect(() => requireAsset('missing-image')).toThrow('Shared asset not found: missing-image');
+		expect(() => requireAsset('toString')).toThrow('Shared asset not found: toString');
+	});
+
 	it('renders programs returned by the API', async () => {
 		render(<App />);
 
@@ -35,6 +41,19 @@ describe('program list', () => {
 				).src,
 			).pathname,
 		).toBe('/media/community-garden.svg');
+	});
+
+	it('renders an unselected program without an image', async () => {
+		server.use(
+			http.get(/\/programs$/, () =>
+				HttpResponse.json({
+					items: [{ id: 'another-program', name: 'Another program', summary: 'Example', schedules: [] }],
+				}),
+			),
+		);
+		render(<App />);
+		expect(await screen.findByRole('heading', { name: 'Another program' })).toBeTruthy();
+		expect(screen.queryByRole('img')).toBeNull();
 	});
 
 	it('displays single-day and weekly schedule dates and times in the selected locale', async () => {
