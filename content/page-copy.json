@@ -14,6 +14,17 @@
 			"en": "No programs are available right now.",
 			"fr": "Aucun programme n’est offert pour le moment."
 		},
+		"searchPrograms": { "en": "Search programs", "fr": "Rechercher des programmes" },
+		"filterDay": { "en": "Day", "fr": "Jour" },
+		"allDays": { "en": "All days", "fr": "Tous les jours" },
+		"filterCost": { "en": "Cost", "fr": "Coût" },
+		"allCosts": { "en": "All costs", "fr": "Tous les coûts" },
+		"applyFilters": { "en": "Apply filters", "fr": "Appliquer les filtres" },
+		"clearFilters": { "en": "Clear filters", "fr": "Effacer les filtres" },
+		"noMatchingPrograms": {
+			"en": "No programs match these filters.",
+			"fr": "Aucun programme ne correspond à ces filtres."
+		},
 		"availablePrograms": { "en": "Available programs", "fr": "Programmes disponibles" }
 	}
 }

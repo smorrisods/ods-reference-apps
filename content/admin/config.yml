@@ -86,6 +86,54 @@ collections:
                 fields:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
+              - name: searchPrograms
+                label: Search Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: filterDay
+                label: Day Filter
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: allDays
+                label: All Days
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: filterCost
+                label: Cost Filter
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: allCosts
+                label: All Costs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: applyFilters
+                label: Apply Filters
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: clearFilters
+                label: Clear Filters
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: noMatchingPrograms
+                label: No Matching Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
       - name: temporary-api-diagnostics
         label: Temporary API Diagnostics
         file: content/temporary-api-diagnostics.json

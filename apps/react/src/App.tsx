@@ -13,6 +13,7 @@ type Program = components['schemas']['Program'];
 type Schedule = components['schemas']['Schedule'];
 type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
+type Filters = { q: string; day: string; cost: string };
 
 const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const gardenImage = requireAsset('community-garden-illustration');
@@ -60,20 +61,31 @@ function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel
 
 export default function App() {
 	const [programs, setPrograms] = useState<Program[]>([]);
+	const [days, setDays] = useState<components['schemas']['FacetOption'][]>([]);
+	const [costs, setCosts] = useState<components['schemas']['FacetOption'][]>([]);
+	const [search, setSearch] = useState('');
+	const [day, setDay] = useState('');
+	const [cost, setCost] = useState('');
+	const [applied, setApplied] = useState<Filters>({ q: '', day: '', cost: '' });
 	const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 	const [showDiagnostics, setShowDiagnostics] = useState(false);
 	const [locale, setLocale] = useState<Locale>('en');
 	const { t } = useTranslation('translation', { i18n, lng: locale });
 	const requestController = useRef<AbortController | null>(null);
 
-	async function loadPrograms(requestLocale: Locale = locale) {
+	async function loadPrograms(requestLocale: Locale = locale, filters: Filters = applied) {
 		requestController.current?.abort();
 		const controller = new AbortController();
 		requestController.current = controller;
 		setStatus('loading');
 
 		try {
-			const response = await fetch(`${import.meta.env.BASE_URL}programs`, {
+			const query = new URLSearchParams();
+			if (filters.q) query.set('q', filters.q);
+			if (filters.day) query.set('day', filters.day);
+			if (filters.cost) query.set('cost', filters.cost);
+			const suffix = query.toString();
+			const response = await fetch(`${import.meta.env.BASE_URL}programs${suffix ? `?${suffix}` : ''}`, {
 				signal: controller.signal,
 				headers: { 'X-Locale': requestLocale },
 			});
@@ -84,6 +96,8 @@ export default function App() {
 			const result: ProgramsResponse = await response.json();
 			if (!controller.signal.aborted) {
 				setPrograms(result.items);
+				setDays(result.facets.days);
+				setCosts(result.facets.costs);
 				setStatus('loaded');
 			}
 		} catch {
@@ -105,6 +119,11 @@ export default function App() {
 	function changeLocale(value: Locale) {
 		setLocale(value);
 		void loadPrograms(value);
+	}
+
+	function applyFilters(filters: Filters) {
+		setApplied(filters);
+		void loadPrograms(locale, filters);
 	}
 
 	return (
@@ -144,13 +163,60 @@ export default function App() {
 			) : (
 				<>
 					<h1>{t('programs.title')}</h1>
+					<form
+						onSubmit={(event) => {
+							event.preventDefault();
+							applyFilters({ q: search.trim(), day, cost });
+						}}
+					>
+						<label>
+							{t('programs.search')}
+							<input type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+						</label>
+						<label>
+							{t('programs.day')}
+							<select value={day} onChange={(event) => setDay(event.currentTarget.value)}>
+								<option value="">{t('programs.allDays')}</option>
+								{days.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t('programs.cost')}
+							<select value={cost} onChange={(event) => setCost(event.currentTarget.value)}>
+								<option value="">{t('programs.allCosts')}</option>
+								{costs.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</select>
+						</label>
+						<button type="submit">{t('programs.applyFilters')}</button>
+						<button
+							type="button"
+							onClick={() => {
+								setSearch('');
+								setDay('');
+								setCost('');
+								applyFilters({ q: '', day: '', cost: '' });
+							}}
+						>
+							{t('programs.clearFilters')}
+						</button>
+					</form>
 					<OntarioButton type="primary" onClick={() => void loadPrograms(locale)}>
 						{t('programs.refresh')}
 					</OntarioButton>
 
 					{status === 'loading' && <p role="status">{t('programs.loading')}</p>}
 					{status === 'error' && <p role="alert">{t('programs.loadError')}</p>}
-					{status === 'loaded' && programs.length === 0 && <p>{t('programs.empty')}</p>}
+					{status === 'loaded' && programs.length === 0 && (
+						<p>{t(applied.q || applied.day || applied.cost ? 'programs.noMatches' : 'programs.empty')}</p>
+					)}
 					{status === 'loaded' && programs.length > 0 && (
 						<ul aria-label={t('programs.available')}>
 							{programs.map((program) => (

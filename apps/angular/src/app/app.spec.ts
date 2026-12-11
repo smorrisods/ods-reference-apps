@@ -33,6 +33,80 @@ describe('program list', () => {
 		});
 	});
 
+	it('keeps filters when a request fails and retries them', async () => {
+		const fixture = TestBed.createComponent(App);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.nativeElement.textContent).toContain('Sample program');
+		});
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let query = '';
+		server.use(
+			http.get(/\/programs$/, async ({ request }) => {
+				query = new URL(request.url).search;
+				await gate;
+				return HttpResponse.json({}, { status: 500 });
+			}),
+		);
+		try {
+			const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+			const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+			input.value = '2';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			fixture.detectChanges();
+			expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('Loading programs');
+			await vi.waitFor(() => expect(query).toBe('?q=2'));
+			release();
+			await vi.waitFor(() => {
+				fixture.detectChanges();
+				expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
+			});
+			expect(input.value).toBe('2');
+			server.resetHandlers();
+			form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			await vi.waitFor(() => {
+				fixture.detectChanges();
+				expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Sample program 2');
+				expect(fixture.nativeElement.querySelectorAll('li')).toHaveLength(1);
+			});
+		} finally {
+			release();
+		}
+	});
+
+	it('shows the original empty state when no filters are applied', async () => {
+		server.use(http.get(/\/programs$/, () => HttpResponse.json({ items: [], facets: { days: [], costs: [] } })));
+		const fixture = TestBed.createComponent(App);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.nativeElement.textContent).toContain('No programs are available right now.');
+		});
+	});
+
+	it('restores selected filters when returning from diagnostics', async () => {
+		const fixture = TestBed.createComponent(App);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.componentInstance.days().length).toBeGreaterThan(0);
+		});
+		fixture.componentInstance.day.set('wednesday');
+		fixture.componentInstance.cost.set('free');
+		fixture.componentInstance.showApiDiagnostics();
+		fixture.detectChanges();
+		fixture.componentInstance.showProgramList();
+		fixture.detectChanges();
+		const selects = fixture.nativeElement.querySelectorAll('form select') as NodeListOf<HTMLSelectElement>;
+		expect(selects[0].value).toBe('wednesday');
+		expect(selects[1].value).toBe('free');
+	});
+
 	it('displays single-day and weekly schedule dates and times in the selected locale', async () => {
 		server.use(
 			http.get(/\/programs$/, ({ request }) => {
@@ -64,6 +138,7 @@ describe('program list', () => {
 							],
 						},
 					],
+					facets: { days: [], costs: [] },
 				});
 			}),
 		);
@@ -192,6 +267,7 @@ describe('program list', () => {
 				requestPath = new URL(request.url).pathname;
 				return HttpResponse.json({
 					items: [{ id: 'sample-program', name: 'Example', summary: 'Example program', schedules: [] }],
+					facets: { days: [], costs: [] },
 				});
 			}),
 		);

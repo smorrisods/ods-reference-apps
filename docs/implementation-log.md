@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Program filtering demo
+
+**Scope and decisions:** Add localized keyword, weekday and cost controls to the three program lists using the existing mock API query parameters and localized facets. Apply submits the current controls; Clear resets them, while Refresh and locale changes retain the applied filters. Keep pending edits separate until applied, preserve the existing empty, loading and error states, and show a distinct no-match message.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Browser checks cover each filter independently and in combination, encoded search, no matches, clear, refresh, locale changes and all three apps at root and subpath. App tests cover loading, failures, retries and the unfiltered empty state. A browser check caught Angular controls losing their displayed selection after returning from diagnostics; the fix has unit and browser coverage. The Next.js-only hydration check is skipped for React and Angular.
+
+**Limitations:** The demo displays the API's default first page of up to 15 results in recommended order, without pagination or sorting controls. Search operates in the current locale, selections reset on reload, and the sample programs are all free. The local browser checks do not validate a deployed environment.
+
 ## Shared image registry
 
 **Scope and decisions:** Remove program image associations from content, the editor and mock content types. Generate an app-local registry keyed by image ID, preserving the shared registry's paths and bilingual alt text. Each app explicitly selects the existing garden illustration for `sample-program`; a selected ID missing from the registry raises an error. Asset registration, validation, sanitization and explicit missing-record removal remain in place. Mock API lint regenerates its content before type-checking so it does not depend on a stale generated module.

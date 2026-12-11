@@ -18,6 +18,32 @@
 		<app-api-diagnostics [locale]="locale()" (localeChange)="changeLocaleValue($event)" />
 	} @else {
 		<h1>{{ 'programs.title' | translate }}</h1>
+		<form (submit)="$event.preventDefault(); applyFilters()">
+			<label>
+				{{ 'programs.search' | translate }}
+				<input type="search" [value]="search()" (input)="changeSearch($event)" />
+			</label>
+			<label>
+				{{ 'programs.day' | translate }}
+				<select [value]="day()" (change)="changeDay($event)">
+					<option value="" [selected]="day() === ''">{{ 'programs.allDays' | translate }}</option>
+					@for (option of days(); track option.value) {
+						<option [value]="option.value" [selected]="option.value === day()">{{ option.label }}</option>
+					}
+				</select>
+			</label>
+			<label>
+				{{ 'programs.cost' | translate }}
+				<select [value]="cost()" (change)="changeCost($event)">
+					<option value="" [selected]="cost() === ''">{{ 'programs.allCosts' | translate }}</option>
+					@for (option of costs(); track option.value) {
+						<option [value]="option.value" [selected]="option.value === cost()">{{ option.label }}</option>
+					}
+				</select>
+			</label>
+			<button type="submit">{{ 'programs.applyFilters' | translate }}</button>
+			<button type="button" (click)="clearFilters()">{{ 'programs.clearFilters' | translate }}</button>
+		</form>
 		<ontario-button type="primary" (click)="loadPrograms(locale())">
 			{{ 'programs.refresh' | translate }}
 		</ontario-button>
@@ -26,7 +52,9 @@
 		} @else if (status() === 'error') {
 			<p role="alert">{{ 'programs.loadError' | translate }}</p>
 		} @else if (programs().length === 0) {
-			<p>{{ 'programs.empty' | translate }}</p>
+			<p>
+				{{ (applied().q || applied().day || applied().cost ? 'programs.noMatches' : 'programs.empty') | translate }}
+			</p>
 		} @else {
 			<ul [attr.aria-label]="'programs.available' | translate">
 				@for (program of programs(); track program.id) {
