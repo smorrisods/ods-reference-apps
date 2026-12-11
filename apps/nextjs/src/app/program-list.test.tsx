@@ -1,12 +1,16 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createMockServer, HttpResponse, http } from '@ods-reference/mock-api/testing';
+import { renderToString } from 'react-dom/server';
 import ProgramList from './program-list';
+import english from '../generated/i18n/en.json';
+import french from '../generated/i18n/fr.json';
 
 const server = createMockServer();
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
+	server.events.removeAllListeners('request:start');
 	server.resetHandlers();
 	cleanup();
 	vi.unstubAllEnvs();
@@ -15,6 +19,14 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe('program list', () => {
+	it('renders bundled English copy synchronously on the initial render', () => {
+		const html = renderToString(<ProgramList />);
+		expect(html).toContain(english.programs.title);
+		expect(html).toContain(english.common.language);
+		expect(html).toContain(english.programs.loading);
+		expect(html).not.toContain('programs.title');
+	});
+
 	it('renders programs returned by the API', async () => {
 		render(<ProgramList />);
 		expect(await screen.findByRole('heading', { name: 'Sample program' })).toBeTruthy();
@@ -88,8 +100,16 @@ describe('program list', () => {
 	});
 
 	it('uses the shared French page copy and locale-aware API response', async () => {
+		const requestLocales: (string | null)[] = [];
+		server.events.on('request:start', ({ request }) => {
+			if (new URL(request.url).pathname.endsWith('/programs')) {
+				requestLocales.push(request.headers.get('X-Locale'));
+			}
+		});
 		render(<ProgramList />);
 		await screen.findByRole('heading', { name: 'Sample program' });
+		expect(screen.getByRole('heading', { name: english.programs.title })).toBeTruthy();
+		expect(document.documentElement.lang).toBe('en');
 
 		fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
 
@@ -98,8 +118,10 @@ describe('program list', () => {
 			screen.getByRole('img', { name: 'Illustration d’une feuille verte qui pousse dans un jardin communautaire.' }),
 		).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Programmes communautaires' })).toBeTruthy();
+		expect(screen.getByRole('navigation', { name: french.common.applicationViews })).toBeTruthy();
 		expect(screen.getByText('Actualiser les programmes')).toBeTruthy();
 		expect(document.documentElement.lang).toBe('fr');
+		expect(requestLocales).toContain('fr');
 
 		fireEvent.click(screen.getByRole('button', { name: 'Diagnostics de l’API' }));
 		const diagnosticsLocale = await screen.findByLabelText('Response locale');
@@ -109,6 +131,9 @@ describe('program list', () => {
 		fireEvent.change(diagnosticsLocale, { target: { value: 'en' } });
 		expect((screen.getByLabelText('Language') as HTMLSelectElement).value).toBe('en');
 		expect((await screen.findAllByText(/Sample program/)).length).toBeGreaterThan(0);
+		expect(screen.getByRole('navigation', { name: english.common.applicationViews })).toBeTruthy();
+		expect(document.documentElement.lang).toBe('en');
+		await waitFor(() => expect(requestLocales.at(-1)).toBe('en'));
 	});
 
 	it('shows an error when the API request fails', async () => {

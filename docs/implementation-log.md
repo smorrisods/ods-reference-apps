@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Next.js translation integration
+
+**Scope and decisions:** Bundle Next.js's generated English and French dictionaries in an app-local `i18next` instance with `react-i18next`, without an HTTP loader or locale routes. Initialise the bundled dictionaries synchronously and use the existing locale for page copy, API requests, diagnostics, schedule labels, image alt text and document language. Keep image metadata in the existing generated module. The static export still prerenders the English mock-startup shell; the program view is client-only and appears after the worker starts.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, frozen install, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Next.js lint and unit tests also passed, including a synchronous English render of the program view. Chromium tests verify the actual static English startup shell and hydration without errors, and an English-to-French-to-English locale round trip at root and `/examples/nextjs/`, including API headers and absence of translation JSON network requests.
+
+**Limitations:** The program view is not server-rendered, and temporary diagnostics retain hard-coded text except for the navigation label. The legacy generated TypeScript module remains for image metadata and later cleanup.
+
 ## React translation integration
 
 **Scope and decisions:** Bundle React's generated English and French dictionaries using an app-local `i18next` instance and `react-i18next`, without an HTTP loader. The existing React locale selects translations and continues to control diagnostics, API requests, schedules, image alt text and document language. Image metadata remains in the existing generated TypeScript module.
