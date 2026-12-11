@@ -12,7 +12,7 @@ import { validateEditorConfig } from './editor-config.mjs';
 import { assertContentUnchanged, contentSections, loadContent } from './load-content.mjs';
 import { validateContent } from './validate.mjs';
 import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
-import { createPageCopyDictionaries, createPageCopyModule } from './page-copy-module.mjs';
+import { createPageCopyDictionaries, createProgramAssetsModule } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync, syncAssets } from './sync-assets.mjs';
 
 const { content: sample } = await loadContent();
@@ -277,7 +277,7 @@ test('synchronises uploaded assets and metadata without losing program associati
 		assert.equal(result.assets[1].rights, '');
 		assert.equal(result.assets[0].rights, assetSample.assets[0].rights);
 		assert.deepEqual(result.programs, assetSample.programs);
-		assert.match(createPageCopyModule(result), /Updated illustration/);
+		assert.match(createProgramAssetsModule(result), /Updated illustration/);
 		assert.deepEqual(
 			(await buildAppAssets(result, 'react', { assetsDirectory, outputDirectory: join(directory, 'output') })).files,
 			['community-garden.svg', 'new.svg'],
@@ -576,16 +576,17 @@ test('mock build refuses invalid source content', () => {
 	assert.throws(() => createContentModule(content), /Refusing to build mock API with invalid shared content/);
 });
 
-test('app page-copy module includes validated bilingual copy and refuses invalid content', () => {
-	const module = createPageCopyModule(sample);
-	assert.match(module, /Community programs/);
-	assert.match(module, /Programmes communautaires/);
-	assert.match(module, /"sample-program": \[\s*\{\s*"src": "\/media\/community-garden\.svg"/);
-	assert.match(module, /"sample-program-2": \[\]/);
+test('program asset module retains image associations and bilingual alt text without page copy', () => {
+	const module = createProgramAssetsModule(sample);
+	const json = module.slice(module.indexOf(' = ') + 3, -2);
+	const actual = JSON.parse(json);
+	assert.deepEqual(actual['sample-program'], [{ src: garden.src, alt: garden.alt }]);
+	assert.deepEqual(actual['sample-program-2'], []);
+	assert.doesNotMatch(module, /pageCopy|export default/);
 
 	const content = structuredClone(sample);
 	content.pageCopy.programTitle.fr = '';
-	assert.throws(() => createPageCopyModule(content), /Refusing to build app with invalid shared content/);
+	assert.throws(() => createProgramAssetsModule(content), /Refusing to build app with invalid shared content/);
 });
 
 test('generates identical semantic keys and preserves every page-copy value for both locales', () => {
@@ -628,7 +629,7 @@ test('rejects invalid, missing or unmapped page copy instead of emitting incompl
 	assert.throws(() => createPageCopyDictionaries(unmapped), /Unmapped: newText/);
 });
 
-test('each app content build writes local dictionaries and retains its existing page-copy module', async () => {
+test('each app content build writes local dictionaries and its program asset module', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-page-copy-cli-'));
 	try {
 		const toolingDirectory = join(directory, 'tooling/content');
@@ -661,7 +662,8 @@ test('each app content build writes local dictionaries and retains its existing 
 		for (const app of ['react', 'nextjs', 'angular']) {
 			await execFileAsync(process.execPath, [script, app]);
 			const generated = join(directory, 'apps', app, 'src/generated');
-			assert.equal(await readFile(join(generated, 'page-copy.ts'), 'utf8'), createPageCopyModule(content));
+			assert.equal(await readFile(join(generated, 'program-assets.ts'), 'utf8'), createProgramAssetsModule(content));
+			await assert.rejects(readFile(join(generated, 'page-copy.ts')), { code: 'ENOENT' });
 			for (const locale of ['en', 'fr']) {
 				assert.deepEqual(
 					JSON.parse(await readFile(join(generated, 'i18n', `${locale}.json`), 'utf8')),

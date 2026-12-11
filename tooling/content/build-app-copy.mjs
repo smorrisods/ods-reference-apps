@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { buildAppAssets } from './asset-pipeline.mjs';
 import { loadContent } from './load-content.mjs';
-import { createPageCopyDictionaries, createPageCopyModule } from './page-copy-module.mjs';
+import { createPageCopyDictionaries, createProgramAssetsModule } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync } from './sync-assets.mjs';
 
 const appTargets = {
-	react: new URL('../../apps/react/src/generated/page-copy.ts', import.meta.url),
-	nextjs: new URL('../../apps/nextjs/src/generated/page-copy.ts', import.meta.url),
-	angular: new URL('../../apps/angular/src/generated/page-copy.ts', import.meta.url),
+	react: new URL('../../apps/react/src/generated/program-assets.ts', import.meta.url),
+	nextjs: new URL('../../apps/nextjs/src/generated/program-assets.ts', import.meta.url),
+	angular: new URL('../../apps/angular/src/generated/program-assets.ts', import.meta.url),
 };
 const appName = process.argv[2];
 const outputPath = appTargets[appName];
@@ -17,7 +17,7 @@ if (!outputPath) {
 }
 
 const { content } = await loadContent();
-const output = createPageCopyModule(content);
+const output = createProgramAssetsModule(content);
 const dictionaries = createPageCopyDictionaries(content);
 const errors = assetSyncDiagnostics(await planAssetSync(content));
 if (errors.length) {

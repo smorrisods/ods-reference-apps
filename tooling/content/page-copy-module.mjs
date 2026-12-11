@@ -51,7 +51,7 @@ export function createPageCopyDictionaries(content) {
 	);
 }
 
-export function createPageCopyModule(content) {
+export function createProgramAssetsModule(content) {
 	assertValidContent(content);
 	const programAssets = Object.fromEntries(
 		content.programs.map((program) => [
@@ -61,5 +61,5 @@ export function createPageCopyModule(content) {
 				.map(({ src, alt }) => ({ src, alt })),
 		]),
 	);
-	return `const pageCopy = ${JSON.stringify(content.pageCopy, null, '\t')} as const;\nexport const programAssets: Record<string, { src: string; alt: { en: string; fr: string } }[]> = ${JSON.stringify(programAssets, null, '\t')};\nexport default pageCopy;\n`;
+	return `export const programAssets: Record<string, { src: string; alt: { en: string; fr: string } }[]> = ${JSON.stringify(programAssets, null, '\t')};\n`;
 }

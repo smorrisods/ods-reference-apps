@@ -5,7 +5,7 @@ import type { components, paths } from '@ods-reference/api';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ApiDiagnostics from './ApiDiagnostics';
-import { programAssets } from './generated/page-copy';
+import { programAssets } from './generated/program-assets';
 import { i18n } from './i18n';
 
 type Locale = components['parameters']['Locale'];
