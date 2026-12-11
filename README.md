@@ -9,6 +9,7 @@ This repository contains a reference implementation of a small, fictional commun
 The service is built in three frameworks (React, Next.js and Angular) the way a product team would build it with the Ontario Design System. The code is public so that other teams can read it, learn from it and copy it.
 
 ## UX/UI Design Considerations (reviewed on Dec. 10, 2026)
+
 - use what exists today before creating custom
 - use ODS-GAP or ODS-WORKAROUND comment prefixes to note custom work and areas to follow up on
 - landing page is excluded from build (designed to demo flow)
@@ -16,10 +17,12 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 - Cooking Club is the only fully design program
 
 ### DS Components in Dev Queue
+
 - header to be enhanced with badge and sub menus
 - breadcrumbs (formal DS component is in dev queue, add when ready)
 
 ### Reference App Custom Components
+
 - graphic banners
 - program class cards
 - horizontal program category list (home page)
@@ -31,6 +34,8 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract and typed client with shared MSW examples for all contract operations. Each app includes an API diagnostics view that displays request summaries and mock responses, including bilingual sample strings and simulated donation success and decline. The API package is not a running server; program filters are illustrative only, translations are limited to sample content, and donations do not process or persist payment data. See the [API package README](./services/api/README.md).
 
 The provisional shared content source and its validation are in [`content/`](./content/README.md). The shared MSW handlers consume it for all contract operations, and each app bundles bilingual page copy and a shared program illustration with base-path-aware asset URLs. Sveltia is available as a local-only editor; it is not included in production apps.
+
+Each app's content build also prepares local nested English and French JSON dictionaries for future i18n integration. The apps currently still use the existing generated TypeScript copy; the new dictionaries do not change the UI.
 
 ## Workspace
 

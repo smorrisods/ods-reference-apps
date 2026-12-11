@@ -12,7 +12,7 @@ import { validateEditorConfig } from './editor-config.mjs';
 import { assertContentUnchanged, contentSections, loadContent } from './load-content.mjs';
 import { validateContent } from './validate.mjs';
 import { createContentModule } from '../../services/mock-api/scripts/content-module.mjs';
-import { createPageCopyModule } from './page-copy-module.mjs';
+import { createPageCopyDictionaries, createPageCopyModule } from './page-copy-module.mjs';
 import { assetSyncDiagnostics, planAssetSync, syncAssets } from './sync-assets.mjs';
 
 const { content: sample } = await loadContent();
@@ -586,4 +586,90 @@ test('app page-copy module includes validated bilingual copy and refuses invalid
 	const content = structuredClone(sample);
 	content.pageCopy.programTitle.fr = '';
 	assert.throws(() => createPageCopyModule(content), /Refusing to build app with invalid shared content/);
+});
+
+test('generates identical semantic keys and preserves every page-copy value for both locales', () => {
+	const content = structuredClone(sample);
+	content.pageCopy.apiDiagnostics.fr = 'Diagnostics « temporaires »\nà vérifier';
+	const dictionaries = createPageCopyDictionaries(content);
+	for (const locale of ['en', 'fr']) {
+		const copy = content.pageCopy;
+		assert.deepEqual(dictionaries[locale], {
+			common: { applicationViews: copy.applicationViews[locale], language: copy.languageLabel[locale] },
+			programs: {
+				title: copy.programTitle[locale],
+				refresh: copy.refreshPrograms[locale],
+				loading: copy.loadingPrograms[locale],
+				loadError: copy.loadError[locale],
+				empty: copy.emptyPrograms[locale],
+				available: copy.availablePrograms[locale],
+				scheduleTimeZone: copy.scheduleTimeZone[locale],
+			},
+			navigation: { apiDiagnostics: copy.apiDiagnostics[locale] },
+		});
+	}
+	assert.deepEqual(
+		Object.fromEntries(Object.entries(dictionaries.en).map(([group, values]) => [group, Object.keys(values)])),
+		Object.fromEntries(Object.entries(dictionaries.fr).map(([group, values]) => [group, Object.keys(values)])),
+	);
+	assert.deepEqual(JSON.parse(JSON.stringify(dictionaries.fr)), dictionaries.fr);
+	assert.ok(!JSON.stringify(dictionaries).includes('/media/'));
+});
+
+test('rejects invalid, missing or unmapped page copy instead of emitting incomplete dictionaries', () => {
+	const invalid = structuredClone(sample);
+	invalid.pageCopy.programTitle.fr = '';
+	assert.throws(() => createPageCopyDictionaries(invalid), /invalid shared content/);
+	const missing = structuredClone(sample);
+	delete missing.pageCopy.apiDiagnostics;
+	assert.throws(() => createPageCopyDictionaries(missing), /Missing: apiDiagnostics/);
+	const unmapped = structuredClone(sample);
+	unmapped.pageCopy.newText = { en: 'New text', fr: 'Nouveau texte' };
+	assert.throws(() => createPageCopyDictionaries(unmapped), /Unmapped: newText/);
+});
+
+test('each app content build writes local dictionaries and retains its existing page-copy module', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-page-copy-cli-'));
+	try {
+		const toolingDirectory = join(directory, 'tooling/content');
+		await mkdir(toolingDirectory, { recursive: true });
+		await mkdir(join(directory, 'content/assets'), { recursive: true });
+		await mkdir(join(directory, 'services/api'), { recursive: true });
+		await symlink(new URL('../../node_modules', import.meta.url), join(directory, 'node_modules'), 'dir');
+		for (const file of [
+			'build-app-copy.mjs',
+			'page-copy-module.mjs',
+			'asset-pipeline.mjs',
+			'sync-assets.mjs',
+			'validate.mjs',
+			'load-content.mjs',
+			'contract-choices.mjs',
+			'schema.json',
+		]) {
+			await copyFile(new URL(`./${file}`, import.meta.url), join(toolingDirectory, file));
+		}
+		await copyFile(
+			new URL('../../services/api/openapi.yaml', import.meta.url),
+			join(directory, 'services/api/openapi.yaml'),
+		);
+		const content = structuredClone(sample);
+		content.assets = [];
+		for (const program of content.programs) program.imageAssetIds = [];
+		await writeContentFiles(join(directory, 'content'), content);
+		const script = await realpath(join(toolingDirectory, 'build-app-copy.mjs'));
+		const expected = createPageCopyDictionaries(content);
+		for (const app of ['react', 'nextjs', 'angular']) {
+			await execFileAsync(process.execPath, [script, app]);
+			const generated = join(directory, 'apps', app, 'src/generated');
+			assert.equal(await readFile(join(generated, 'page-copy.ts'), 'utf8'), createPageCopyModule(content));
+			for (const locale of ['en', 'fr']) {
+				assert.deepEqual(
+					JSON.parse(await readFile(join(generated, 'i18n', `${locale}.json`), 'utf8')),
+					expected[locale],
+				);
+			}
+		}
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
 });
