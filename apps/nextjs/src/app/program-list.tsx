@@ -3,8 +3,10 @@
 import { OntarioButton } from '@ongov/ontario-design-system-component-library-react';
 import type { components, paths } from '@ods-reference/api';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ApiDiagnostics from './api-diagnostics';
-import pageCopy, { programAssets } from '../generated/page-copy';
+import { programAssets } from '../generated/page-copy';
+import { i18n } from './i18n';
 
 type Locale = components['parameters']['Locale'];
 type Program = components['schemas']['Program'];
@@ -60,6 +62,7 @@ export default function ProgramList() {
 	const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 	const [showDiagnostics, setShowDiagnostics] = useState(false);
 	const [locale, setLocale] = useState<Locale>('en');
+	const { t } = useTranslation('translation', { i18n, lng: locale });
 	const requestController = useRef<AbortController | null>(null);
 
 	async function loadPrograms(requestLocale: Locale = locale) {
@@ -100,7 +103,7 @@ export default function ProgramList() {
 	return (
 		<main>
 			<label>
-				{pageCopy.languageLabel[locale]}{' '}
+				{t('common.language')}{' '}
 				<select
 					value={locale}
 					onChange={(event) => {
@@ -113,35 +116,35 @@ export default function ProgramList() {
 					<option value="fr">Français</option>
 				</select>
 			</label>
-			<nav aria-label={pageCopy.applicationViews[locale]} className="app-navigation">
+			<nav aria-label={t('common.applicationViews')} className="app-navigation">
 				<button
 					type="button"
 					aria-current={!showDiagnostics ? 'page' : undefined}
 					onClick={() => setShowDiagnostics(false)}
 				>
-					{pageCopy.programTitle[locale]}
+					{t('programs.title')}
 				</button>
 				<button
 					type="button"
 					aria-current={showDiagnostics ? 'page' : undefined}
 					onClick={() => setShowDiagnostics(true)}
 				>
-					{pageCopy.apiDiagnostics[locale]}
+					{t('navigation.apiDiagnostics')}
 				</button>
 			</nav>
 			{showDiagnostics ? (
 				<ApiDiagnostics locale={locale} onLocaleChange={changeLocale} />
 			) : (
 				<>
-					<h1>{pageCopy.programTitle[locale]}</h1>
+					<h1>{t('programs.title')}</h1>
 					<OntarioButton type="primary" onClick={() => void loadPrograms(locale)}>
-						{pageCopy.refreshPrograms[locale]}
+						{t('programs.refresh')}
 					</OntarioButton>
-					{status === 'loading' && <p role="status">{pageCopy.loadingPrograms[locale]}</p>}
-					{status === 'error' && <p role="alert">{pageCopy.loadError[locale]}</p>}
-					{status === 'loaded' && programs.length === 0 && <p>{pageCopy.emptyPrograms[locale]}</p>}
+					{status === 'loading' && <p role="status">{t('programs.loading')}</p>}
+					{status === 'error' && <p role="alert">{t('programs.loadError')}</p>}
+					{status === 'loaded' && programs.length === 0 && <p>{t('programs.empty')}</p>}
 					{status === 'loaded' && programs.length > 0 && (
-						<ul aria-label={pageCopy.availablePrograms[locale]}>
+						<ul aria-label={t('programs.available')}>
 							{programs.map((program) => (
 								<li key={program.id}>
 									{programAssets[program.id].map((asset) => (
@@ -157,8 +160,7 @@ export default function ProgramList() {
 									<p>{program.summary}</p>
 									{program.schedules.map((schedule, index) => (
 										<p key={`${schedule.type}-${index}`}>
-											{schedule.description} ·{' '}
-											{formatProgramSchedule(schedule, locale, pageCopy.scheduleTimeZone[locale])}
+											{schedule.description} · {formatProgramSchedule(schedule, locale, t('programs.scheduleTimeZone'))}
 										</p>
 									))}
 								</li>
