@@ -48,12 +48,51 @@ describe('program list', () => {
 			http.get(/\/programs$/, () =>
 				HttpResponse.json({
 					items: [{ id: 'another-program', name: 'Another program', summary: 'Example', schedules: [] }],
+					facets: { days: [], costs: [] },
 				}),
 			),
 		);
 		render(<App />);
 		expect(await screen.findByRole('heading', { name: 'Another program' })).toBeTruthy();
 		expect(screen.queryByRole('img')).toBeNull();
+	});
+
+	it('keeps filters when a request fails and retries them', async () => {
+		render(<App />);
+		await screen.findByRole('heading', { name: 'Sample program' });
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let query = '';
+		server.use(
+			http.get(/\/programs$/, async ({ request }) => {
+				query = new URL(request.url).search;
+				await gate;
+				return HttpResponse.json({}, { status: 500 });
+			}),
+		);
+		try {
+			fireEvent.change(screen.getByLabelText('Search programs'), { target: { value: '2' } });
+			fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+			expect(screen.getByRole('status').textContent).toContain('Loading programs');
+			await waitFor(() => expect(query).toBe('?q=2'));
+			release();
+			expect(await screen.findByRole('alert')).toBeTruthy();
+			expect((screen.getByLabelText('Search programs') as HTMLInputElement).value).toBe('2');
+			server.resetHandlers();
+			fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+			expect(await screen.findByRole('heading', { name: /^Sample program 2$/ })).toBeTruthy();
+			expect(screen.queryByRole('heading', { name: /^Sample program$/ })).toBeNull();
+		} finally {
+			release();
+		}
+	});
+
+	it('shows the original empty state when no filters are applied', async () => {
+		server.use(http.get(/\/programs$/, () => HttpResponse.json({ items: [], facets: { days: [], costs: [] } })));
+		render(<App />);
+		expect(await screen.findByText('No programs are available right now.')).toBeTruthy();
 	});
 
 	it('displays single-day and weekly schedule dates and times in the selected locale', async () => {
@@ -87,6 +126,7 @@ describe('program list', () => {
 							],
 						},
 					],
+					facets: { days: [], costs: [] },
 				});
 			}),
 		);

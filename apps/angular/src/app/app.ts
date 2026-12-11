@@ -14,6 +14,7 @@ type Program = components['schemas']['Program'];
 type Schedule = components['schemas']['Schedule'];
 type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
+type Filters = { q: string; day: string; cost: string };
 
 const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -66,6 +67,12 @@ function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel
 })
 export class App implements OnInit, OnDestroy {
 	readonly programs = signal<Program[]>([]);
+	readonly days = signal<components['schemas']['FacetOption'][]>([]);
+	readonly costs = signal<components['schemas']['FacetOption'][]>([]);
+	readonly search = signal('');
+	readonly day = signal('');
+	readonly cost = signal('');
+	readonly applied = signal<Filters>({ q: '', day: '', cost: '' });
 	readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
 	readonly showDiagnostics = signal(false);
 	readonly locale = signal<Locale>('en');
@@ -105,6 +112,31 @@ export class App implements OnInit, OnDestroy {
 		void this.loadPrograms(value);
 	}
 
+	changeSearch(event: Event) {
+		this.search.set((event.currentTarget as HTMLInputElement).value);
+	}
+
+	changeDay(event: Event) {
+		this.day.set((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	changeCost(event: Event) {
+		this.cost.set((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	applyFilters() {
+		const filters = { q: this.search().trim(), day: this.day(), cost: this.cost() };
+		this.applied.set(filters);
+		void this.loadPrograms(this.locale(), filters);
+	}
+
+	clearFilters() {
+		this.search.set('');
+		this.day.set('');
+		this.cost.set('');
+		this.applyFilters();
+	}
+
 	contentAssetUrl(src: string) {
 		return new URL(src.slice(1), document.baseURI).toString();
 	}
@@ -116,14 +148,18 @@ export class App implements OnInit, OnDestroy {
 		return formatProgramSchedule(schedule, locale, timeZoneLabel);
 	}
 
-	async loadPrograms(requestLocale: Locale = this.locale()) {
+	async loadPrograms(requestLocale: Locale = this.locale(), filters: Filters = this.applied()) {
 		this.controller.abort();
 		this.controller = new AbortController();
 		const signal = this.controller.signal;
 		this.status.set('loading');
 
 		try {
-			const response = await fetch(new URL('programs', document.baseURI), {
+			const url = new URL('programs', document.baseURI);
+			if (filters.q) url.searchParams.set('q', filters.q);
+			if (filters.day) url.searchParams.set('day', filters.day);
+			if (filters.cost) url.searchParams.set('cost', filters.cost);
+			const response = await fetch(url, {
 				signal,
 				headers: { 'X-Locale': requestLocale },
 			});
@@ -131,6 +167,8 @@ export class App implements OnInit, OnDestroy {
 			const result: ProgramsResponse = await response.json();
 			if (!signal.aborted) {
 				this.programs.set(result.items);
+				this.days.set(result.facets.days);
+				this.costs.set(result.facets.costs);
 				this.status.set('loaded');
 			}
 		} catch {

@@ -107,6 +107,93 @@ test('diagnoses every API operation with localised and safe simulated responses'
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "fr"');
 });
 
+test('filters by keyword, day and cost, retains filters across locale and refresh, and clears them', async ({
+	page,
+}) => {
+	await page.goto(base);
+	await expect(page.getByRole('heading', { name: names[0], exact: true })).toBeVisible();
+	const waitForFiltered = (q, day, cost = '', locale = 'en') =>
+		page.waitForResponse((response) => {
+			const url = new URL(response.url());
+			return (
+				url.origin + url.pathname === programUrl &&
+				(url.searchParams.get('q') ?? '') === q &&
+				(url.searchParams.get('day') ?? '') === day &&
+				(url.searchParams.get('cost') ?? '') === cost &&
+				response.request().headers()['x-locale'] === locale
+			);
+		});
+	const apply = async (q, day, cost = '') => {
+		const response = waitForFiltered(q, day, cost);
+		await page.getByRole('button', { name: 'Apply filters' }).click();
+		expect((await response).fromServiceWorker()).toBe(true);
+	};
+
+	await page.getByLabel('Day').selectOption('wednesday');
+	await apply('', 'wednesday');
+	await expect(page.getByRole('heading', { name: names[1], exact: true })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Available programs' }).getByRole('listitem')).toHaveCount(1);
+
+	await page.getByLabel('Day').selectOption('');
+	await page.getByLabel('Cost').selectOption('paid');
+	await apply('', '', 'paid');
+	await expect(page.getByText('No programs match these filters.')).toBeVisible();
+	await page.getByLabel('Cost').selectOption('free');
+	await apply('', '', 'free');
+	await expect(page.getByRole('list', { name: 'Available programs' }).getByRole('listitem')).toHaveCount(3);
+
+	await page.getByLabel('Cost').selectOption('');
+	await page.getByLabel('Search programs').fill('3');
+	await apply('3', '');
+	await expect(page.getByRole('heading', { name: names[2], exact: true })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Available programs' }).getByRole('listitem')).toHaveCount(1);
+
+	await page.getByLabel('Search programs').fill('2 & 3');
+	await apply('2 & 3', '');
+	await expect(page.getByText('No programs match these filters.')).toBeVisible();
+
+	await page.getByLabel('Search programs').fill('2');
+	await page.getByLabel('Day').selectOption('thursday');
+	await apply('2', 'thursday');
+	await expect(page.getByText('No programs match these filters.')).toBeVisible();
+
+	await page.getByLabel('Day').selectOption('wednesday');
+	await page.getByLabel('Cost').selectOption('free');
+	await apply('2', 'wednesday', 'free');
+	await expect(page.getByRole('heading', { name: names[1], exact: true })).toBeVisible();
+	const refresh = waitForFiltered('2', 'wednesday', 'free');
+	await page.getByRole('button', { name: 'Refresh programs' }).click();
+	expect((await refresh).fromServiceWorker()).toBe(true);
+
+	const french = waitForFiltered('2', 'wednesday', 'free', 'fr');
+	await page.getByLabel('Language').selectOption('fr');
+	expect((await french).fromServiceWorker()).toBe(true);
+	await expect(page.getByRole('heading', { name: 'Programme exemple 2', exact: true })).toBeVisible();
+	await expect(page.getByLabel('Rechercher des programmes')).toHaveValue('2');
+	await expect(page.getByLabel('Jour')).toHaveValue('wednesday');
+	await expect(page.getByLabel('Jour').locator('option[value="wednesday"]')).toHaveText('Mercredi');
+	await expect(page.getByLabel('Coût')).toHaveValue('free');
+	await expect(page.getByLabel('Coût').locator('option[value="free"]')).toHaveText('Gratuit');
+
+	await page.getByRole('button', { name: 'Diagnostics de l’API' }).click();
+	const english = waitForFiltered('2', 'wednesday', 'free', 'en');
+	await page.getByLabel('Response locale').selectOption('en');
+	expect((await english).fromServiceWorker()).toBe(true);
+	await page.getByRole('button', { name: 'Community programs' }).click();
+	await expect(page.getByLabel('Search programs')).toHaveValue('2');
+	await expect(page.getByLabel('Day')).toHaveValue('wednesday');
+	await expect(page.getByLabel('Cost')).toHaveValue('free');
+	await expect(page.getByRole('heading', { name: names[1], exact: true })).toBeVisible();
+
+	const cleared = waitForFiltered('', '');
+	await page.getByRole('button', { name: 'Clear filters' }).click();
+	expect((await cleared).fromServiceWorker()).toBe(true);
+	await expect(page.getByLabel('Search programs')).toHaveValue('');
+	await expect(page.getByLabel('Day')).toHaveValue('');
+	await expect(page.getByLabel('Cost')).toHaveValue('');
+	await expect(page.getByRole('list', { name: 'Available programs' }).getByRole('listitem')).toHaveCount(3);
+});
+
 test('translations and the API locale stay in sync in both directions', async ({ page }) => {
 	const translationRequests = [];
 	page.on('request', (request) => {
