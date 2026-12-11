@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Generated locale dictionaries
+
+**Scope and decisions:** Generate app-local nested English and French dictionaries from validated shared page copy, including the temporary API diagnostics navigation label. An explicit semantic key mapping keeps locale keys aligned and rejects missing or unmapped source fields. Program image metadata stays in the existing TypeScript export, which remains the apps' current source of page copy; no runtime i18n library or UI migration is included.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm test:content`, `pnpm test:unit`, `pnpm -r run lint`, `pnpm build` and `pnpm test:e2e` passed. Content tests cover semantic keys, exact English and French text preservation, locale parity, the diagnostics label, excluded image metadata, invalid translations and mapping drift. Isolated app content builds verify both locale JSON files and the unchanged TypeScript export for all three apps. Browser smoke tests cover existing behaviour at root and subpath. Root `pnpm lint` remains blocked by pre-existing formatting in `current-state.md`; formatting of the changed files and the other root lint checks passed.
+
+**Limitations:** The dictionaries are not yet imported by the apps or included in their bundles. Page-copy schema changes need a corresponding mapping update. Per-app library integrations and locale-switch browser tests are later increments.
+
 ## Local API explorer
 
 **Scope and decisions:** Provide a loopback-only Swagger UI driven by the OpenAPI contract and the existing browser MSW handlers, with English/French header selection and fictional examples. The dedicated port isolates its persistent service-worker scope. The server fails closed for mock API requests that reach it without interception; request logging is disabled and the UI warns against real payment and personal data. OpenAPI examples are illustrative, not guarantees about editable content.
