@@ -14,7 +14,7 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 - use ODS-GAP or ODS-WORKAROUND comment prefixes to note custom work and areas to follow up on
 - landing page is excluded from build (designed to demo flow)
 - clarify any states that are unclear
-- Cooking Club is the only fully design program
+- all programs will link to the same program detail (Cooking Club)
 
 ### DS Components in Dev Queue
 
