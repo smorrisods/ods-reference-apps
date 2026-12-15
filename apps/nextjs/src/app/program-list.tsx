@@ -13,7 +13,8 @@ type Program = components['schemas']['Program'];
 type Schedule = components['schemas']['Schedule'];
 type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
-type Filters = { q: string; day: string; cost: string };
+type Sort = NonNullable<paths['/programs']['get']['parameters']['query']>['sort'];
+type Filters = { q: string; day: string; cost: string; sort: NonNullable<Sort> };
 
 const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const gardenImage = requireAsset('community-garden-illustration');
@@ -66,7 +67,7 @@ export default function ProgramList() {
 	const [search, setSearch] = useState('');
 	const [day, setDay] = useState('');
 	const [cost, setCost] = useState('');
-	const [applied, setApplied] = useState<Filters>({ q: '', day: '', cost: '' });
+	const [applied, setApplied] = useState<Filters>({ q: '', day: '', cost: '', sort: 'recommended' });
 	const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 	const [showDiagnostics, setShowDiagnostics] = useState(false);
 	const [locale, setLocale] = useState<Locale>('en');
@@ -83,6 +84,7 @@ export default function ProgramList() {
 			if (filters.q) query.set('q', filters.q);
 			if (filters.day) query.set('day', filters.day);
 			if (filters.cost) query.set('cost', filters.cost);
+			if (filters.sort !== 'recommended') query.set('sort', filters.sort);
 			const suffix = query.toString();
 			const response = await fetch(
 				`${process.env.NEXT_PUBLIC_ODS_BASE_PATH ?? ''}/programs${suffix ? `?${suffix}` : ''}`,
@@ -163,7 +165,7 @@ export default function ProgramList() {
 					<form
 						onSubmit={(event) => {
 							event.preventDefault();
-							applyFilters({ q: search.trim(), day, cost });
+							applyFilters({ q: search.trim(), day, cost, sort: applied.sort });
 						}}
 					>
 						<label>
@@ -199,12 +201,25 @@ export default function ProgramList() {
 								setSearch('');
 								setDay('');
 								setCost('');
-								applyFilters({ q: '', day: '', cost: '' });
+								applyFilters({ q: '', day: '', cost: '', sort: applied.sort });
 							}}
 						>
 							{t('programs.clearFilters')}
 						</button>
 					</form>
+					<label>
+						{t('programs.sort')}
+						<select
+							value={applied.sort}
+							onChange={(event) => {
+								const value = event.currentTarget.value;
+								if (value === 'recommended' || value === 'popular') applyFilters({ ...applied, sort: value });
+							}}
+						>
+							<option value="recommended">{t('programs.sortRecommended')}</option>
+							<option value="popular">{t('programs.sortPopular')}</option>
+						</select>
+					</label>
 					<OntarioButton type="primary" onClick={() => void loadPrograms(locale)}>
 						{t('programs.refresh')}
 					</OntarioButton>

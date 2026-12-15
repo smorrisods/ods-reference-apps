@@ -19,6 +19,9 @@
 		"allDays": { "en": "All days", "fr": "Tous les jours" },
 		"filterCost": { "en": "Cost", "fr": "Coût" },
 		"allCosts": { "en": "All costs", "fr": "Tous les coûts" },
+		"sortPrograms": { "en": "Sort by", "fr": "Trier par" },
+		"sortRecommended": { "en": "Recommended", "fr": "Recommandés" },
+		"sortPopular": { "en": "Popular", "fr": "Populaires" },
 		"applyFilters": { "en": "Apply filters", "fr": "Appliquer les filtres" },
 		"clearFilters": { "en": "Clear filters", "fr": "Effacer les filtres" },
 		"noMatchingPrograms": {

@@ -159,6 +159,8 @@ test('GET routes project the controlled fixture', async () => {
 test('GET /programs filters and sorts content before pagination and counts facets before pagination', async () => {
 	for (const [query, expected] of [
 		['q=ILLUSTRATIVE', ['sample-program']],
+		['sort=recommended&cost=free', ['sample-program', 'sample-program-2', 'sample-program-3']],
+		['sort=popular&cost=free', ['sample-program-3', 'sample-program-2', 'sample-program']],
 		[
 			'category=community&audience=all-ages&location=main-centre&cost=free',
 			['sample-program', 'sample-program-2', 'sample-program-3'],
@@ -179,7 +181,7 @@ test('GET /programs filters and sorts content before pagination and counts facet
 	const page = await paginated.json();
 	assert.deepEqual(
 		page.items.map(({ id }) => id),
-		['sample-program-3'],
+		['sample-program'],
 	);
 	assert.equal(page.total, 3);
 	assert.equal(page.facets.categories[0].count, 3);

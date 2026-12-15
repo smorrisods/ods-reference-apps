@@ -23,7 +23,7 @@ function program(number, date) {
 		cost: 0,
 		details: [],
 		recommendedRank: number,
-		popularRank: number,
+		popularRank: 4 - number,
 	};
 }
 

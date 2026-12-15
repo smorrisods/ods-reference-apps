@@ -14,7 +14,8 @@ type Program = components['schemas']['Program'];
 type Schedule = components['schemas']['Schedule'];
 type Day = components['schemas']['Day'];
 type ProgramsResponse = paths['/programs']['get']['responses'][200]['content']['application/json'];
-type Filters = { q: string; day: string; cost: string };
+type Sort = NonNullable<NonNullable<paths['/programs']['get']['parameters']['query']>['sort']>;
+type Filters = { q: string; day: string; cost: string; sort: Sort };
 
 const weekdays: Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -72,7 +73,7 @@ export class App implements OnInit, OnDestroy {
 	readonly search = signal('');
 	readonly day = signal('');
 	readonly cost = signal('');
-	readonly applied = signal<Filters>({ q: '', day: '', cost: '' });
+	readonly applied = signal<Filters>({ q: '', day: '', cost: '', sort: 'recommended' });
 	readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
 	readonly showDiagnostics = signal(false);
 	readonly locale = signal<Locale>('en');
@@ -124,8 +125,17 @@ export class App implements OnInit, OnDestroy {
 		this.cost.set((event.currentTarget as HTMLSelectElement).value);
 	}
 
+	changeSort(event: Event) {
+		const value = (event.currentTarget as HTMLSelectElement).value;
+		if (value === 'recommended' || value === 'popular') {
+			const filters: Filters = { ...this.applied(), sort: value };
+			this.applied.set(filters);
+			void this.loadPrograms(this.locale(), filters);
+		}
+	}
+
 	applyFilters() {
-		const filters = { q: this.search().trim(), day: this.day(), cost: this.cost() };
+		const filters = { q: this.search().trim(), day: this.day(), cost: this.cost(), sort: this.applied().sort };
 		this.applied.set(filters);
 		void this.loadPrograms(this.locale(), filters);
 	}
@@ -159,6 +169,7 @@ export class App implements OnInit, OnDestroy {
 			if (filters.q) url.searchParams.set('q', filters.q);
 			if (filters.day) url.searchParams.set('day', filters.day);
 			if (filters.cost) url.searchParams.set('cost', filters.cost);
+			if (filters.sort !== 'recommended') url.searchParams.set('sort', filters.sort);
 			const response = await fetch(url, {
 				signal,
 				headers: { 'X-Locale': requestLocale },

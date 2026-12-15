@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createMockServer, HttpResponse, http } from '@ods-reference/mock-api/testing';
 import { renderToString } from 'react-dom/server';
@@ -59,18 +59,70 @@ describe('program list', () => {
 		);
 		try {
 			fireEvent.change(screen.getByLabelText('Search programs'), { target: { value: '2' } });
+			fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'popular' } });
 			fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
 			expect(screen.getByRole('status').textContent).toContain('Loading programs');
-			await waitFor(() => expect(query).toBe('?q=2'));
+			await waitFor(() => expect(query).toBe('?q=2&sort=popular'));
 			release();
 			expect(await screen.findByRole('alert')).toBeTruthy();
 			expect((screen.getByLabelText('Search programs') as HTMLInputElement).value).toBe('2');
+			expect((screen.getByLabelText('Sort by') as HTMLSelectElement).value).toBe('popular');
 			server.resetHandlers();
 			fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
 			expect(await screen.findByRole('heading', { name: /^Sample program 2$/ })).toBeTruthy();
 			expect(screen.queryByRole('heading', { name: /^Sample program$/ })).toBeNull();
 		} finally {
 			release();
+		}
+	});
+
+	it('ignores a stale sort response after a newer sort request', async () => {
+		render(<ProgramList />);
+		await screen.findByRole('heading', { name: 'Sample program' });
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let parsed = () => {};
+		const staleParsed = new Promise<void>((resolve) => {
+			parsed = resolve;
+		});
+		let firstSignal: AbortSignal | null | undefined;
+		let calls = 0;
+		const response = (name: string) =>
+			new Response(
+				JSON.stringify({ items: [{ id: name, name, summary: '', schedules: [] }], facets: { days: [], costs: [] } }),
+			);
+		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, options) => {
+			calls++;
+			if (calls === 1) {
+				firstSignal = options?.signal;
+				await gate;
+				const stale = response('Stale result');
+				const json = stale.json.bind(stale);
+				vi.spyOn(stale, 'json').mockImplementation(async () => {
+					const body = await json();
+					parsed();
+					return body;
+				});
+				return stale;
+			}
+			return response('Latest result');
+		});
+		try {
+			fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'popular' } });
+			fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'recommended' } });
+			expect(await screen.findByRole('heading', { name: 'Latest result' })).toBeTruthy();
+			expect(firstSignal?.aborted).toBe(true);
+			await act(async () => {
+				release();
+				await staleParsed;
+			});
+			expect(screen.getByRole('heading', { name: 'Latest result' })).toBeTruthy();
+			expect(screen.queryByRole('heading', { name: 'Stale result' })).toBeNull();
+		} finally {
+			release();
+			fetchSpy.mockRestore();
 		}
 	});
 

@@ -44,6 +44,17 @@
 			<button type="submit">{{ 'programs.applyFilters' | translate }}</button>
 			<button type="button" (click)="clearFilters()">{{ 'programs.clearFilters' | translate }}</button>
 		</form>
+		<label>
+			{{ 'programs.sort' | translate }}
+			<select [value]="applied().sort" (change)="changeSort($event)">
+				<option value="recommended" [selected]="applied().sort === 'recommended'">
+					{{ 'programs.sortRecommended' | translate }}
+				</option>
+				<option value="popular" [selected]="applied().sort === 'popular'">
+					{{ 'programs.sortPopular' | translate }}
+				</option>
+			</select>
+		</label>
 		<ontario-button type="primary" (click)="loadPrograms(locale())">
 			{{ 'programs.refresh' | translate }}
 		</ontario-button>

@@ -33,7 +33,7 @@
 				}
 			],
 			"recommendedRank": 1,
-			"popularRank": 1
+			"popularRank": 3
 		},
 		{
 			"id": "sample-program-2",
@@ -99,7 +99,7 @@
 				}
 			],
 			"recommendedRank": 3,
-			"popularRank": 3
+			"popularRank": 1
 		}
 	]
 }

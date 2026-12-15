@@ -57,16 +57,20 @@ describe('program list', () => {
 			const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
 			input.value = '2';
 			input.dispatchEvent(new Event('input', { bubbles: true }));
+			const sort = fixture.nativeElement.querySelector('main > label:last-of-type select') as HTMLSelectElement;
+			sort.value = 'popular';
+			sort.dispatchEvent(new Event('change', { bubbles: true }));
 			form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 			fixture.detectChanges();
 			expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('Loading programs');
-			await vi.waitFor(() => expect(query).toBe('?q=2'));
+			await vi.waitFor(() => expect(query).toBe('?q=2&sort=popular'));
 			release();
 			await vi.waitFor(() => {
 				fixture.detectChanges();
 				expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
 			});
 			expect(input.value).toBe('2');
+			expect(sort.value).toBe('popular');
 			server.resetHandlers();
 			form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 			await vi.waitFor(() => {
@@ -76,6 +80,67 @@ describe('program list', () => {
 			});
 		} finally {
 			release();
+		}
+	});
+
+	it('ignores a stale sort response after a newer sort request', async () => {
+		const fixture = TestBed.createComponent(App);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			fixture.detectChanges();
+			expect(fixture.nativeElement.textContent).toContain('Sample program');
+		});
+		let release = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let parsed = () => {};
+		const staleParsed = new Promise<void>((resolve) => {
+			parsed = resolve;
+		});
+		let firstSignal: AbortSignal | null | undefined;
+		let calls = 0;
+		const response = (name: string) =>
+			new Response(
+				JSON.stringify({ items: [{ id: name, name, summary: '', schedules: [] }], facets: { days: [], costs: [] } }),
+			);
+		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, options) => {
+			calls++;
+			if (calls === 1) {
+				firstSignal = options?.signal;
+				await gate;
+				const stale = response('Stale result');
+				const json = stale.json.bind(stale);
+				vi.spyOn(stale, 'json').mockImplementation(async () => {
+					const body = await json();
+					parsed();
+					return body;
+				});
+				return stale;
+			}
+			return response('Latest result');
+		});
+		try {
+			const sort = fixture.nativeElement.querySelector('main > label:last-of-type select') as HTMLSelectElement;
+			sort.value = 'popular';
+			sort.dispatchEvent(new Event('change', { bubbles: true }));
+			fixture.detectChanges();
+			sort.value = 'recommended';
+			sort.dispatchEvent(new Event('change', { bubbles: true }));
+			await vi.waitFor(() => {
+				fixture.detectChanges();
+				expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Latest result');
+			});
+			expect(firstSignal?.aborted).toBe(true);
+			release();
+			await staleParsed;
+			await fixture.whenStable();
+			fixture.detectChanges();
+			expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Latest result');
+			expect(fixture.nativeElement.textContent).not.toContain('Stale result');
+		} finally {
+			release();
+			fetchSpy.mockRestore();
 		}
 	});
 
@@ -98,6 +163,7 @@ describe('program list', () => {
 		});
 		fixture.componentInstance.day.set('wednesday');
 		fixture.componentInstance.cost.set('free');
+		fixture.componentInstance.applied.update((filters) => ({ ...filters, sort: 'popular' }));
 		fixture.componentInstance.showApiDiagnostics();
 		fixture.detectChanges();
 		fixture.componentInstance.showProgramList();
@@ -105,6 +171,9 @@ describe('program list', () => {
 		const selects = fixture.nativeElement.querySelectorAll('form select') as NodeListOf<HTMLSelectElement>;
 		expect(selects[0].value).toBe('wednesday');
 		expect(selects[1].value).toBe('free');
+		expect((fixture.nativeElement.querySelector('main > label:last-of-type select') as HTMLSelectElement).value).toBe(
+			'popular',
+		);
 	});
 
 	it('displays single-day and weekly schedule dates and times in the selected locale', async () => {

@@ -116,6 +116,24 @@ collections:
                 fields:
                   - { name: en, label: English, widget: string }
                   - { name: fr, label: French, widget: string }
+              - name: sortPrograms
+                label: Sort Programs
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: sortRecommended
+                label: Recommended Sort
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
+              - name: sortPopular
+                label: Popular Sort
+                widget: object
+                fields:
+                  - { name: en, label: English, widget: string }
+                  - { name: fr, label: French, widget: string }
               - name: applyFilters
                 label: Apply Filters
                 widget: object

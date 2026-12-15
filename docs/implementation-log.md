@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Program sorting demo
+
+**Scope and decisions:** Add independent localized recommended and popular sort choices to all three program lists using the existing API. Changing sort immediately requests the currently filtered results without applying pending filter edits; applying or clearing filters preserves sort. Refresh and language changes retain applied choices. Swap the first and third sample programs' popular ranks to make the two modes visibly different without changing other program content.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Browser tests exercise immediate sorting, pending and applied filters, both sort orders, refresh, locale changes, diagnostics and clear in all three apps at root and subpath. App tests check that aborted older sort responses cannot overwrite newer results, as well as error handling and retry. Controlled mock tests check rank ordering and pagination. The Next.js-only hydration check is skipped for React and Angular.
+
+**Limitations:** Sorting and filters reset on reload; pagination controls are not provided, so only the API's default first page of up to 15 results is displayed. The sample popular ranks are illustrative editorial data, not usage metrics. Browser checks do not validate a deployed environment.
+
 ## Program filtering demo
 
 **Scope and decisions:** Add localized keyword, weekday and cost controls to the three program lists using the existing mock API query parameters and localized facets. Apply submits the current controls; Clear resets them, while Refresh and locale changes retain the applied filters. Keep pending edits separate until applied, preserve the existing empty, loading and error states, and show a distinct no-match message.

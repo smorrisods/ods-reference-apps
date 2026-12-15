@@ -194,6 +194,79 @@ test('filters by keyword, day and cost, retains filters across locale and refres
 	await expect(page.getByRole('list', { name: 'Available programs' }).getByRole('listitem')).toHaveCount(3);
 });
 
+test('sorts immediately using applied filters and retains sort on clear and locale changes', async ({ page }) => {
+	const waitForSort = (sort, cost = '', locale = 'en', q = '') =>
+		page.waitForResponse((response) => {
+			const url = new URL(response.url());
+			return (
+				url.origin + url.pathname === programUrl &&
+				(url.searchParams.get('sort') ?? 'recommended') === sort &&
+				(url.searchParams.get('cost') ?? '') === cost &&
+				(url.searchParams.get('q') ?? '') === q &&
+				response.request().headers()['x-locale'] === locale
+			);
+		});
+	const headings = () => page.getByRole('list', { name: 'Available programs' }).getByRole('heading', { level: 2 });
+	await page.goto(base);
+	await expect(headings()).toHaveText(names);
+	const popular = waitForSort('popular');
+	await page.getByLabel('Sort by').selectOption('popular');
+	expect((await popular).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText([...names].reverse());
+
+	await page.getByLabel('Cost').selectOption('free');
+	const filtered = waitForSort('popular', 'free');
+	await page.getByRole('button', { name: 'Apply filters' }).click();
+	expect((await filtered).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText([...names].reverse());
+	const refresh = waitForSort('popular', 'free');
+	await page.getByRole('button', { name: 'Refresh programs' }).click();
+	expect((await refresh).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText([...names].reverse());
+
+	const french = waitForSort('popular', 'free', 'fr');
+	await page.getByLabel('Language').selectOption('fr');
+	expect((await french).fromServiceWorker()).toBe(true);
+	await expect(page.getByLabel('Trier par')).toHaveValue('popular');
+	await expect(page.getByLabel('Trier par').locator('option[value="popular"]')).toHaveText('Populaires');
+	await expect(
+		page.getByRole('list', { name: 'Programmes disponibles' }).getByRole('heading', { level: 2 }),
+	).toHaveText(['Programme exemple 3', 'Programme exemple 2', 'Programme exemple']);
+
+	await page.getByRole('button', { name: 'Diagnostics de l’API' }).click();
+	const english = waitForSort('popular', 'free');
+	await page.getByLabel('Response locale').selectOption('en');
+	expect((await english).fromServiceWorker()).toBe(true);
+	await page.getByRole('button', { name: 'Community programs' }).click();
+	await expect(page.getByLabel('Sort by')).toHaveValue('popular');
+	await expect(page.getByLabel('Cost')).toHaveValue('free');
+	await expect(headings()).toHaveText([...names].reverse());
+
+	await page.getByLabel('Search programs').fill('2');
+	const recommended = waitForSort('recommended', 'free');
+	await page.getByLabel('Sort by').selectOption('recommended');
+	expect((await recommended).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText(names);
+	await expect(page.getByLabel('Search programs')).toHaveValue('2');
+	const popularAgain = waitForSort('popular', 'free');
+	await page.getByLabel('Sort by').selectOption('popular');
+	expect((await popularAgain).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText([...names].reverse());
+
+	const applied = waitForSort('popular', 'free', 'en', '2');
+	await page.getByRole('button', { name: 'Apply filters' }).click();
+	expect((await applied).fromServiceWorker()).toBe(true);
+	await expect(headings()).toHaveText([names[1]]);
+
+	const cleared = waitForSort('popular');
+	await page.getByRole('button', { name: 'Clear filters' }).click();
+	expect((await cleared).fromServiceWorker()).toBe(true);
+	await expect(page.getByLabel('Sort by')).toHaveValue('popular');
+	await expect(page.getByLabel('Cost')).toHaveValue('');
+	await expect(page.getByLabel('Search programs')).toHaveValue('');
+	await expect(headings()).toHaveText([...names].reverse());
+});
+
 test('translations and the API locale stay in sync in both directions', async ({ page }) => {
 	const translationRequests = [];
 	page.on('request', (request) => {
