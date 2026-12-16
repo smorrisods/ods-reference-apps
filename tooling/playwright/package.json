@@ -1,0 +1,13 @@
+{
+	"name": "@ods-reference/playwright",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test:unit": "node --test targets.test.mjs",
+		"test:e2e": "node run.mjs"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.65.2",
+		"vite": "8.4.0"
+	}
+}

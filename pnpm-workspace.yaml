@@ -1,6 +1,7 @@
 packages:
   - 'apps/*'
   - 'services/*'
+  - 'tooling/playwright'
 
 allowBuilds:
   '@parcel/watcher': true
