@@ -10,14 +10,76 @@ The service is built in three frameworks (React, Next.js and Angular) the way a 
 
 ## Status
 
-This repository is just getting started. The apps and supporting services have not been added yet.
+The workspace contains React/Vite, Next.js and Angular proof apps, and an OpenAPI contract with shared MSW handlers for `GET /programs`. All three apps fetch and render programs with Ontario Design System components, using the shared mock worker in development and shared Node handlers in their tests. The API package remains a contract, not a running server.
+
+## Workspace
+
+Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by `packageManager` in [`package.json`](./package.json). The supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands; the pnpm executable on `PATH` must also be version `11.25.0` for nested workspace scripts. Install workspace dependencies with `pnpm install --frozen-lockfile`.
+
+Installation also sets up the local Husky `commit-msg` hook, which checks messages with the same conventional commitlint preset as ODS. See [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages) for the repository's additional writing guidance and the hook's limitations.
+
+An optional [development container](./.devcontainer/README.md) provides the pinned Node and pnpm versions with Linux dependencies isolated from the host checkout.
+
+| Location            | Package                   | Purpose                                                          |
+| ------------------- | ------------------------- | ---------------------------------------------------------------- |
+| `apps/react`        | `@ods-reference/react`    | React/Vite proof app                                             |
+| `apps/nextjs`       | `@ods-reference/nextjs`   | Next.js App Router proof app                                     |
+| `apps/angular`      | `@ods-reference/angular`  | Angular CLI proof app                                            |
+| `services/api`      | `@ods-reference/api`      | OpenAPI contract and generated TypeScript types; not a server    |
+| `services/mock-api` | `@ods-reference/mock-api` | Shared MSW handlers, browser worker starter and Node test server |
+
+`examples/playwright/` is reserved for future use and is not a workspace package or test runner.
+
+Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the corresponding command in all five packages. The API package generates types from `services/api/openapi.yaml` and type-checks its contract test; the mock API package builds its TypeScript handlers and tests `GET /programs` with MSW. All three apps provide development, lint/type-check, unit-test and production-build commands. For focused checks, use `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
+
+Root lint also runs `pnpm format:check` for supported authored files and `pnpm lint:styles` for CSS and SCSS. Use `pnpm format` to apply Prettier formatting, `pnpm test:format` to test Angular template formatting and `pnpm test:styles` to exercise the Stylelint configuration. Stylelint accepts kebab-case and BEM class names; it does not validate the relationships between BEM blocks and elements. Generated files, dependencies and the pnpm lockfile are excluded. Inline styles in templates and stylesheet import boundaries are not checked by Stylelint.
+
+`pnpm lint:tags` validates and counts ODS workaround and gap comments in app source; `pnpm test:tags` exercises the checker. See the [tag conventions](./CONTRIBUTING.md#ods-friction-tags) for the formats and scan scope.
+
+`pnpm release:preview` runs semantic-release in dry-run mode against the remote `main` branch to preview a repository-wide version and release notes from Conventional Commits and existing release tags. To preview another pushed branch, run `pnpm release:preview <branch-name>`. The command uses a temporary clone so semantic-release's fetches cannot update refs in your checkout; unpushed commits and uncommitted changes are not included. It requires remote push permission even for a dry run, but does not publish packages or create releases or tags. `pnpm test:release` tests the preview in a disposable local repository and runs as part of root `pnpm test:unit`. Release outputs, CI automation and package publishing remain undecided.
+
+The mock API exposes `@ods-reference/mock-api/browser` and `@ods-reference/mock-api/testing`. All three apps register the browser worker in development and their ordinary production builds, and use shared Node handlers in their tests. The experimental `pnpm lint:boundaries` command uses `eslint-plugin-boundaries` to check app and service source imports; `pnpm test:boundaries` exercises representative cases. The prototype covers app-to-app, app-to-mock, service-to-app, service framework/ODS, and API type-only boundaries, including TypeScript path aliases, with narrow exceptions for the apps' mock bootstraps and tests. It does not check dependency ownership in package manifests or enforce that API imports use declared public exports; those still require separate checks if this approach is retained.
+
+## Combined static demos
+
+Run `pnpm demo` (or `npm run demo`) from the workspace root to build the React, Next.js and Angular production apps and serve them together at [React](http://127.0.0.1:4175/examples/react/), [Next.js](http://127.0.0.1:4175/examples/nextjs/) and [Angular](http://127.0.0.1:4175/examples/angular/). Stop the preview with Ctrl+C. The command requires port 4175 to be available, replaces each app's existing build output and reuses Next.js's `.next` build directory. It serves temporary copies, so rebuilding an app separately does not change an already running preview.
+
+The same paths are available at `http://localhost:4175/`. The preview listens on IPv4 and, when available, IPv6 loopback only. Browsers treat `localhost` and `127.0.0.1` as different origins, so their MSW registrations are separate.
+
+The combined preview redirects `/examples/react`, `/examples/nextjs` and `/examples/angular` to their trailing-slash directory URLs, preserving the query and fragment. The server is for local preview, not production hosting. MSW registrations persist in the browser, so use separate origins or non-overlapping paths for real deployments. `pnpm test:demo` checks the combined preview; it also runs as part of root `pnpm test:unit`.
+
+## React static build
+
+Run `pnpm --filter @ods-reference/react build` to create a static React production build with the shared browser mock handlers in `apps/react/dist/`. For a subpath, build with `pnpm --filter @ods-reference/react build --base=/examples/react` and publish the contents of `dist/` at `/examples/react/`. Vite also accepts a trailing slash in the base. To check that build locally, run `pnpm --filter @ods-reference/react exec vite preview --base=/examples/react --host 127.0.0.1 --port 4173 --strictPort` and open `http://127.0.0.1:4173/examples/react`. The React preview redirects the slashless base URL to the directory URL, preserving the query and fragment. This replaces the former `build:demo` command and uses Vite's normal production mode rather than `demo` mode.
+
+The build starts MSW before rendering and requests programs beneath the same base path. Service workers require HTTPS or localhost; the mock handlers and data are public client-side assets, not a backend. Use non-overlapping paths or separate origins for different apps: browsers can retain a service-worker registration after the files at that location are replaced.
+
+The local preview redirects are not included in the static build. A production host must redirect the slashless mount URL to its trailing-slash directory URL so the page is inside its worker's scope. An existing public GitHub Pages [nested directory](https://mdn.github.io/dom-examples/web-storage) was observed to redirect with its query string preserved, but this repository's eventual GitHub Pages deployment has not been configured or verified. Check its actual mount, redirect and worker scope before relying on it.
+
+The build adjusts font paths embedded in ODS 9.2.2 shadow styles for the configured base. The current React proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified.
+
+## Next.js static build
+
+Run `pnpm --filter @ods-reference/nextjs build` to create a static production export with browser MSW in `apps/nextjs/dist/`. For a subpath, run `pnpm --filter @ods-reference/nextjs build --base=/examples/nextjs` and publish the contents of `dist/` at `/examples/nextjs/`. The build base must start with `/` and use URL-safe path segments; a trailing slash is also accepted. This replaces `build:demo` and changes the normal build from Turbopack server output to a webpack static export, not a `next start` server. Each build replaces the previous export and reuses Next.js's `.next` build directory.
+
+To check the subpath build locally, run `pnpm --filter @ods-reference/nextjs exec vite preview --config preview.config.mjs --base=/examples/nextjs/ --outDir dist --host 127.0.0.1 --port 4174 --strictPort` and open `http://127.0.0.1:4174/examples/nextjs`. The preview base must match the path used when building; the explicit Next.js preview configuration redirects the slashless base URL to the directory URL while preserving the query and fragment. The build has the same hosting redirect, HTTPS-or-localhost, public-data and persistent-worker constraints as the React build above.
+
+The build uses webpack to adjust ODS 9.2.2 theme and shadow-style asset paths. The current proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified.
+
+## Angular static build
+
+Run `pnpm --filter @ods-reference/angular build` to create a static production build with browser MSW in `apps/angular/dist/angular-proof/browser/`. For a subpath, run `pnpm --filter @ods-reference/angular build --base-href=/examples/angular` and publish the contents of `browser/` at `/examples/angular/`. The base href must start with `/` and use URL-safe path segments; a trailing slash is also accepted. This replaces `build:demo`; each build replaces the previous output. The supported build wrapper accepts only the optional `--base-href` argument, not arbitrary Angular CLI flags. Run this wrapper rather than `ng build` directly when creating a deployable artifact, because the wrapper also rebases ODS assets.
+
+To check the subpath build locally, run `pnpm --filter @ods-reference/nextjs exec vite preview --config ../angular/preview.config.mjs --base=/examples/angular/ --outDir ../angular/dist/angular-proof/browser --host 127.0.0.1 --port 4176 --strictPort` and open `http://127.0.0.1:4176/examples/angular`. The preview base must match the path used when building; the explicit Angular preview configuration redirects the slashless base URL to the directory URL while preserving the query and fragment. The build has the same hosting redirect, HTTPS-or-localhost, public-data and persistent-worker constraints as the React build above.
+
+The build adjusts ODS 9.2.2 theme and shadow-style font paths in the generated files. The current proof's button and fonts have been checked at root and a subpath; other ODS components and hosting configurations have not been comprehensively verified.
 
 ## Documentation
 
 - Visit our [Component Developer Documentation](https://designsystem.ontario.ca/developer-docs/) for more information about the npm packages and each available component.
 - Visit our [Ontario Design System Guidance](https://designsystem.ontario.ca/) for more information about the Ontario Design System and its best practices.
 
-Tool versions are standardized at the repo root through [`.nvmrc`](./.nvmrc).
+See the [implementation log](./docs/implementation-log.md) for foundation decisions and validation.
 
 ## Contributing
 

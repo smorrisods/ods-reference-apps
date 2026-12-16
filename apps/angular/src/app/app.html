@@ -1,0 +1,20 @@
+<main>
+	<h1>Community programs</h1>
+	<ontario-button type="primary" (click)="loadPrograms()">Refresh programs</ontario-button>
+	@if (status() === 'loading') {
+		<p role="status">Loading programs...</p>
+	} @else if (status() === 'error') {
+		<p role="alert">Unable to load programs. Try again.</p>
+	} @else if (programs().length === 0) {
+		<p>No programs are available right now.</p>
+	} @else {
+		<ul aria-label="Available programs">
+			@for (program of programs(); track program.id) {
+				<li>
+					<h2>{{ program.name }}</h2>
+					<p>{{ program.description }}</p>
+				</li>
+			}
+		</ul>
+	}
+</main>

@@ -1,0 +1,48 @@
+{
+	"name": "@ods-reference/workspace",
+	"private": true,
+	"packageManager": "pnpm@11.25.0",
+	"engines": {
+		"node": ">=24 <25",
+		"pnpm": ">=11 <12"
+	},
+	"scripts": {
+		"prepare": "husky",
+		"lint": "pnpm format:check && pnpm lint:styles && pnpm lint:boundaries && pnpm lint:tags && pnpm -r run lint",
+		"lint:commit": "commitlint",
+		"lint:boundaries": "node tooling/guardrails/lint-sources.mjs",
+		"lint:styles": "stylelint \"**/*.{css,scss}\"",
+		"lint:tags": "node tooling/guardrails/check-ods-tags.mjs",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"test:boundaries": "node --test tooling/guardrails/boundaries-plugin.test.mjs",
+		"test:commitlint": "node --test tooling/guardrails/commit-message.test.mjs",
+		"test:format": "node --test tooling/guardrails/format.test.mjs",
+		"test:styles": "node --test tooling/guardrails/styles.test.mjs",
+		"test:tags": "node --test tooling/guardrails/ods-tags.test.mjs",
+		"test:demo": "node --test tooling/preview-demos.test.mjs apps/angular/scripts/build.test.mjs apps/angular/scripts/preview.test.mjs",
+		"test:unit": "pnpm test:demo && pnpm test:release && pnpm -r run test:unit",
+		"build": "pnpm -r run build",
+		"release:preview": "node tooling/preview-release.mjs",
+		"test:release": "node --test tooling/preview-release.test.mjs",
+		"demo": "pnpm --filter @ods-reference/react build --base=/examples/react/ && pnpm --filter @ods-reference/nextjs build --base=/examples/nextjs && pnpm --filter @ods-reference/angular build --base-href=/examples/angular/ && node tooling/preview-demos.mjs"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
+		"@typescript-eslint/parser": "8.74.0",
+		"eslint": "10.15.0",
+		"eslint-import-resolver-typescript": "4.4.4",
+		"eslint-plugin-boundaries": "7.4.5",
+		"htmlparser2": "12.0.0",
+		"husky": "^9.1.7",
+		"postcss": "8.5.34",
+		"postcss-scss": "4.0.9",
+		"prettier": "3.10.1",
+		"semantic-release": "^25.0.2",
+		"stylelint": "18.1.0",
+		"stylelint-config-standard": "41.1.0",
+		"stylelint-config-standard-scss": "18.0.0",
+		"typescript": "6.0.3"
+	}
+}

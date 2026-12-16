@@ -1,0 +1,40 @@
+{
+	"name": "@ods-reference/nextjs",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build:mock-api": "pnpm --filter @ods-reference/mock-api build",
+		"copy:ods-assets": "node scripts/copy-ods-assets.mjs",
+		"mock:worker": "msw init public --save",
+		"dev": "pnpm run build:mock-api && pnpm run copy:ods-assets && next dev --hostname 127.0.0.1",
+		"lint": "pnpm run build:mock-api && next typegen && eslint src && tsc --noEmit",
+		"test:unit": "pnpm run build:mock-api && vitest run",
+		"build": "pnpm run build:mock-api && pnpm run copy:ods-assets && node scripts/build.mjs"
+	},
+	"dependencies": {
+		"@ongov/ontario-design-system-component-library-react": "9.2.2",
+		"next": "16.4.6",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@ods-reference/api": "workspace:*",
+		"@ods-reference/mock-api": "workspace:*",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/react": "16.3.3",
+		"@types/node": "24.19.4",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.3.0",
+		"jsdom": "31.0.1",
+		"msw": "3.0.8",
+		"typescript": "6.0.3",
+		"vite": "8.4.0",
+		"vitest": "5.1.2"
+	},
+	"msw": {
+		"workerDirectory": [
+			"public"
+		]
+	}
+}

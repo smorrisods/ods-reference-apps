@@ -4,14 +4,14 @@
 
 ## Motivation
 
-<!-- Why is this change needed? Link the Jira issue if there is one. -->
+<!-- Why is this change needed? Link the Jira issue if there is one, or provide other relevant context. -->
 
 ## Testing
 
-<!-- How was this tested? -->
+<!-- List the checks run and their results, or explain what was not run and why. -->
 
 ## Checklist
 
-- [ ] The PR title follows the format `DS-1234: Concise subject`
+- [ ] The PR title follows `DS-1234: Concise subject`, or starts with a capital letter if there is no Jira issue
 - [ ] A type label and an impacted app/area label have been added
 - [ ] Docs have been updated if behaviour changed

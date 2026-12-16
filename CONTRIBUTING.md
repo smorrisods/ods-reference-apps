@@ -14,9 +14,30 @@ Install, build and test instructions will be added as the workspace is scaffolde
 
 Create a descriptive branch from `main`. External contributors should fork the repository and open a pull request from their fork.
 
+## ODS friction tags
+
+Use `ODS-WORKAROUND` when app code works around an ODS defect or missing behaviour. Include the underlying Design System Jira key and a short reason on the same line:
+
+```ts
+// ODS-WORKAROUND(DS-3012): input does not emit change on autofill
+```
+
+Use `ODS-GAP` for custom code needed because ODS does not provide the capability. Include a short reason and, when available, the Design System Jira key:
+
+```ts
+// ODS-GAP: no pagination component
+// ODS-GAP(DS-1234): no card variant with an image and a badge
+```
+
+Run `pnpm lint:tags` to validate the syntax and report occurrence counts per app; root `pnpm lint` also runs this check. Workaround keys are required, gap keys are optional, and any supplied key must use `DS-` followed by digits. Both tags require a non-empty reason after the colon on the same line. Counts include malformed occurrences, which are reported with their file and location and cause the check to fail; no Jira connection or issue verification is required.
+
+The check scans comments in the three apps' `src/` JavaScript, TypeScript, CSS, SCSS and HTML files, plus each app's root `index.html` when present. It excludes `*.test.*` and `*.spec.*` files, conventional test and fixture directories (`test`, `tests`, `__tests__`, `e2e`, `__snapshots__`, `__mocks__`, `fixtures` and `__fixtures__`), `generated` and `__generated__` directories, `*.generated.*` files, dependencies and public assets. In HTML it checks HTML comments only; it does not inspect embedded scripts or styles, or comments inside template strings. CI job summaries are deferred.
+
 ## Commit Messages
 
 This repository follows [Conventional Commits](https://www.conventionalcommits.org/). Every commit has a subject and a body.
+
+After `pnpm install`, the Husky `commit-msg` hook checks messages with the same `@commitlint/config-conventional` preset as the Ontario Design System. Run `pnpm lint:commit --edit <message-file>` to check a message manually and `pnpm test:commitlint` to check the configuration. The preset permits a missing body and does not enforce all of the writing guidance below; the body remains required by this repository's convention. Git hooks can be bypassed and CI enforcement is not yet configured.
 
 ### Subject
 
@@ -60,9 +81,23 @@ component feedback belongs with the Design System team.
 
 ## Pull Requests
 
-1. Keep your branch up to date with `main`.
-2. Open a pull request against `main` with a title in the form `DS-1234: Concise subject` (omit the Jira key if there is none) and a description covering the summary, the motivation and any relevant context.
-3. Add at least one type label and one impacted app or area label.
+Keep changes focused and use Canadian spelling in pull request titles, descriptions and comments.
+
+### Title
+
+Use `DS-1234: Concise subject` when the work has a Jira issue. Otherwise, start with a capital letter and omit the prefix. Describe the change rather than using a Conventional Commit prefix such as `feat(...)` or `fix(...)`.
+
+### Labels
+
+Before requesting review, add at least one type label and one impacted app or area label. Choose the most specific applicable area labels, and include all affected apps or areas when a change spans more than one. Add other applicable labels, such as priority.
+
+### Submitting for review
+
+1. Keep your branch up to date with `main` and open the pull request against `main`.
+2. Complete the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md), summarizing the changes, their motivation and relevant issue or other context.
+3. Run checks appropriate to the change. Record the exact commands and their results in the testing section; explain any checks not run or why testing was not needed. See [AGENTS.md](./AGENTS.md#build-test-and-development-commands) for the available checks.
+4. Add the applicable labels, review the pull request yourself and request reviews from relevant team members.
+5. Update the title, description and labels if the scope changes during review.
 
 ## Feedback About the Design System
 
