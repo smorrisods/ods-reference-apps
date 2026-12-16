@@ -2,11 +2,10 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getBase, getTarget } from './targets.mjs';
 
-if (process.argv.length !== 3)
-	throw new Error('Usage: pnpm --filter @ods-reference/playwright test:e2e <react|nextjs|angular>');
-const target = getTarget(process.argv[2]);
+if (process.argv.length !== 2) throw new Error('Usage: pnpm --filter @ods-reference/nextjs test:e2e');
+const target = getTarget('nextjs');
 const toolingDirectory = fileURLToPath(new URL('.', import.meta.url));
-const playwrightCli = fileURLToPath(new URL('./node_modules/@playwright/test/cli.js', import.meta.url));
+const playwrightCli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
 let child;
 let interrupted;
 
@@ -39,6 +38,6 @@ for (const profile of ['root', 'subpath']) {
 	await run('pnpm', buildArgs);
 	await run(process.execPath, [playwrightCli, 'test'], {
 		cwd: toolingDirectory,
-		env: { ...process.env, ODS_E2E_APP: target.name, ODS_E2E_PROFILE: profile },
+		env: { ...process.env, ODS_E2E_PROFILE: profile },
 	});
 }

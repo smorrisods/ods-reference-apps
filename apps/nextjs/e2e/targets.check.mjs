@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { getBase, getTarget } from './targets.mjs';
 
 test('selects each supported app and its root and subpath', () => {
-	for (const name of ['react', 'nextjs', 'angular']) {
+	for (const name of ['nextjs']) {
 		const target = getTarget(name, '4900');
 		assert.equal(target.name, name);
 		assert.equal(target.port, 4900);
@@ -14,8 +14,8 @@ test('selects each supported app and its root and subpath', () => {
 
 test('rejects unknown targets, profiles and invalid ports', () => {
 	assert.throws(() => getTarget('unknown'), /app target/);
-	assert.throws(() => getBase('react', 'unknown'), /build profile/);
+	assert.throws(() => getBase('nextjs', 'unknown'), /build profile/);
 	for (const port of ['', '0', '65536', '1.5', '-1', '123x']) {
-		assert.throws(() => getTarget('react', port), /ODS_E2E_PORT/);
+		assert.throws(() => getTarget('nextjs', port), /ODS_E2E_PORT/);
 	}
 });

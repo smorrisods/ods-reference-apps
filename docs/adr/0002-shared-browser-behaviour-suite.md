@@ -1,6 +1,6 @@
 # 2. Shared browser behaviour suite
 
-**Status:** Accepted and implemented for the current proof apps.
+**Status:** Superseded by [ADR 0004](./0004-app-owned-browser-suites.md).
 
 ## Context
 

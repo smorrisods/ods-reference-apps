@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { preview } from 'vite';
 import { getBase, getTarget } from './targets.mjs';
 
-const target = getTarget(process.env.ODS_E2E_APP);
+const target = getTarget('angular');
 const base = getBase(target.name, process.env.ODS_E2E_PROFILE);
 await access(resolve(target.root, target.output, 'index.html'));
 const server = await preview({

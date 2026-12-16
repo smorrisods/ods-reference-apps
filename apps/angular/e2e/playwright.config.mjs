@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { getBase, getTarget } from './targets.mjs';
 
-const target = getTarget(process.env.ODS_E2E_APP);
+const target = getTarget('angular');
 const profile = process.env.ODS_E2E_PROFILE;
 const base = getBase(target.name, profile);
 const url = `http://127.0.0.1:${target.port}${base}`;

@@ -1,5 +1,15 @@
 # Implementation Log
 
+## App-owned browser suites
+
+**Scope and decisions:** Replace the shared Playwright package with independently owned browser tests, runners, configurations, dependencies and reports in each app. Preserve the existing browser coverage at root and subpath, including Next.js hydration; keep service tests and the local API explorer separate. Supersede ADR 0002 with ADR 0004. The root browser command orchestrates app commands sequentially without sharing a test suite or fixtures.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test:unit`, `pnpm test:e2e` and `pnpm test:api-explorer` passed. The app browser runs passed 5 React, 6 Next.js and 5 Angular tests per profile; the API explorer passed 4 tests. The API explorer's expected blocked-worker test logs an MSW startup error. The Angular build continues to emit existing ODS Sass deprecation warnings.
+
+**User verification:** Run `pnpm test:e2e` for all apps, or `pnpm --filter @ods-reference/react test:e2e` for one app, substituting `nextjs` or `angular`. See the README for Chromium installation, ports, reports and build-output side effects.
+
+**Limitations:** Equivalent app checks are deliberately duplicated and may drift independently. Browser coverage is Chromium-only and local; visual regression, CI integration and deployed hosting remain outside this increment. Shared API and mock build outputs still require sequential browser runs in a checkout.
+
 ## Program sorting demo
 
 **Scope and decisions:** Add independent localized recommended and popular sort choices to all three program lists using the existing API. Changing sort immediately requests the currently filtered results without applying pending filter edits; applying or clearing filters preserves sort. Refresh and language changes retain applied choices. Swap the first and third sample programs' popular ranks to make the two modes visibly different without changing other program content.

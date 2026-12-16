@@ -9,7 +9,8 @@
 		"mock:worker": "msw init public --save",
 		"dev": "pnpm run build:content && pnpm run build:mock-api && pnpm run copy:ods-assets && vite --host 127.0.0.1",
 		"lint": "pnpm run build:content && pnpm run build:mock-api && eslint src && tsc -b --pretty false",
-		"test:unit": "pnpm run build:content && pnpm run build:mock-api && vitest run",
+		"test:unit": "node --test e2e/targets.check.mjs && pnpm run build:content && pnpm run build:mock-api && vitest run",
+		"test:e2e": "node e2e/run.mjs",
 		"build": "pnpm run build:content && pnpm run build:mock-api && pnpm run copy:ods-assets && tsc -b && vite build"
 	},
 	"dependencies": {
@@ -22,6 +23,7 @@
 	},
 	"devDependencies": {
 		"@ods-reference/mock-api": "workspace:*",
+		"@playwright/test": "1.65.2",
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/react": "16.3.3",
 		"@types/node": "24.19.4",

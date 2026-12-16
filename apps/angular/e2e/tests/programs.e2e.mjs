@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { getBase, getTarget } from '../targets.mjs';
 
-const target = getTarget(process.env.ODS_E2E_APP);
+const target = getTarget('angular');
 const base = getBase(target.name, process.env.ODS_E2E_PROFILE);
 const programUrl = `http://127.0.0.1:${target.port}${base}programs`;
 const ids = ['sample-program', 'sample-program-2', 'sample-program-3'];
@@ -300,22 +300,4 @@ test('translations and the API locale stay in sync in both directions', async ({
 	await expect(page.getByRole('button', { name: 'Community programs' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'GET /programs', exact: true })).toContainText('"X-Locale": "en"');
 	expect(translationRequests).toEqual([]);
-});
-
-test('Next.js static shell hydrates without errors before showing English copy', async ({ page, request }) => {
-	test.skip(target.name !== 'nextjs', 'Next.js static export');
-	const response = await request.get(base);
-	expect(response.status()).toBe(200);
-	const html = await response.text();
-	expect(html).toMatch(/<html[^>]+lang="en"/);
-	expect(html).toContain('Starting the mock API...');
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	page.on('console', (message) => {
-		if (message.type() === 'error') errors.push(message.text());
-	});
-	await page.goto(base);
-	await expect(page.getByRole('heading', { name: 'Community programs' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Sample program', exact: true })).toBeVisible();
-	expect(errors).toEqual([]);
 });
