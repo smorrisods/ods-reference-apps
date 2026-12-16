@@ -1,5 +1,95 @@
 # Implementation Log
 
+## Program sorting demo
+
+**Scope and decisions:** Add independent localized recommended and popular sort choices to all three program lists using the existing API. Changing sort immediately requests the currently filtered results without applying pending filter edits; applying or clearing filters preserves sort. Refresh and language changes retain applied choices. Swap the first and third sample programs' popular ranks to make the two modes visibly different without changing other program content.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Browser tests exercise immediate sorting, pending and applied filters, both sort orders, refresh, locale changes, diagnostics and clear in all three apps at root and subpath. App tests check that aborted older sort responses cannot overwrite newer results, as well as error handling and retry. Controlled mock tests check rank ordering and pagination. The Next.js-only hydration check is skipped for React and Angular.
+
+**Limitations:** Sorting and filters reset on reload; pagination controls are not provided, so only the API's default first page of up to 15 results is displayed. The sample popular ranks are illustrative editorial data, not usage metrics. Browser checks do not validate a deployed environment.
+
+## Program filtering demo
+
+**Scope and decisions:** Add localized keyword, weekday and cost controls to the three program lists using the existing mock API query parameters and localized facets. Apply submits the current controls; Clear resets them, while Refresh and locale changes retain the applied filters. Keep pending edits separate until applied, preserve the existing empty, loading and error states, and show a distinct no-match message.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Browser checks cover each filter independently and in combination, encoded search, no matches, clear, refresh, locale changes and all three apps at root and subpath. App tests cover loading, failures, retries and the unfiltered empty state. A browser check caught Angular controls losing their displayed selection after returning from diagnostics; the fix has unit and browser coverage. The Next.js-only hydration check is skipped for React and Angular.
+
+**Limitations:** The demo displays the API's default first page of up to 15 results in recommended order, without pagination or sorting controls. Search operates in the current locale, selections reset on reload, and the sample programs are all free. The local browser checks do not validate a deployed environment.
+
+## Shared image registry
+
+**Scope and decisions:** Remove program image associations from content, the editor and mock content types. Generate an app-local registry keyed by image ID, preserving the shared registry's paths and bilingual alt text. Each app explicitly selects the existing garden illustration for `sample-program`; a selected ID missing from the registry raises an error. Asset registration, validation, sanitization and explicit missing-record removal remain in place. Mock API lint regenerates its content before type-checking so it does not depend on a stale generated module.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Tests cover registry generation, invalid obsolete fields, sync and reviewed removal, missing image IDs, other program IDs, localized alt text and all three apps at root and subpath. The Next.js-only hydration check is skipped for React and Angular. The first lint attempt exposed stale generated mock content; it passed after the lint command was updated to regenerate it.
+
+**Limitations:** Sveltia and content synchronisation cannot detect asset IDs used in app code; developers must review and update those selections before removing or renaming an asset. Missing selected IDs fail when the app loads. Previously generated ignored modules may remain locally and are not used.
+
+## Separate program image metadata
+
+**Scope and decisions:** Remove the obsolete generated TypeScript page-copy export now that all three apps use locale dictionaries. Generate app-local `program-assets.ts` instead, retaining image associations, source paths and English/French alternative text. Existing ignored `page-copy.ts` files are left untouched but are no longer generated or imported.
+
+**Validation:** With Node 24.22.3 and pnpm 11.25.0, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Content tests check the separate metadata output, localized alt text, absence of the old copy export and app-local generation of both dictionaries and image metadata. Browser tests cover all three apps at root and subpath, including localized image alt text; the Next.js-only hydration check is skipped for the other apps.
+
+**Limitations:** Old ignored `page-copy.ts` artifacts from earlier builds may remain locally; they are no longer generated or imported.
+
+## Next.js translation integration
+
+**Scope and decisions:** Bundle Next.js's generated English and French dictionaries in an app-local `i18next` instance with `react-i18next`, without an HTTP loader or locale routes. Initialise the bundled dictionaries synchronously and use the existing locale for page copy, API requests, diagnostics, schedule labels, image alt text and document language. Keep image metadata in the existing generated module. The static export still prerenders the English mock-startup shell; the program view is client-only and appears after the worker starts.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, frozen install, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed. Next.js lint and unit tests also passed, including a synchronous English render of the program view. Chromium tests verify the actual static English startup shell and hydration without errors, and an English-to-French-to-English locale round trip at root and `/examples/nextjs/`, including API headers and absence of translation JSON network requests.
+
+**Limitations:** The program view is not server-rendered, and temporary diagnostics retain hard-coded text except for the navigation label. The legacy generated TypeScript module remains for image metadata and later cleanup.
+
+## React translation integration
+
+**Scope and decisions:** Bundle React's generated English and French dictionaries using an app-local `i18next` instance and `react-i18next`, without an HTTP loader. The existing React locale selects translations and continues to control diagnostics, API requests, schedules, image alt text and document language. Image metadata remains in the existing generated TypeScript module.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, frozen install, `pnpm lint`, `pnpm test:unit` and `pnpm build` passed. React lint and unit tests and `pnpm --filter @ods-reference/playwright test:e2e react` passed; browser tests exercised root and `/examples/react/`, English-to-French and diagnostic-selector return to English, API headers, displayed text, image alt text and document language. Unit tests cover schedule formatting. The shared browser test also checks that no dictionary JSON is requested over HTTP and passed for Angular at root and subpath.
+
+**Limitations:** Next.js still uses the existing TypeScript copy; its i18n migration remains separate. Temporary diagnostics retain hard-coded text except for the navigation label.
+
+## Angular translation integration
+
+**Scope and decisions:** Register Angular's generated English and French dictionaries with `@ngx-translate/core` as bundled imports, without an HTTP loader. Translate existing page copy with the translation pipe and the schedule time-zone label with the same service; keep program image metadata separate. The existing app locale remains the source for translation selection, diagnostics, API requests, schedules, image alt text and document language.
+
+**Validation:** Angular lint and unit tests and the Angular Playwright smoke tests at root and `/examples/angular/` passed with Node `v24.22.3` and pnpm `11.25.0`. Tests exercise English-to-French and diagnostic-selector return to English, API headers, displayed text, image alt text, schedule formatting and document language.
+
+**Limitations:** React and Next.js continue to use their existing TypeScript copy; their runtime i18n migrations remain separate. The temporary diagnostics view retains its existing hard-coded text except for its translated navigation label. ODS emits its existing non-failing Sass deprecation warning.
+
+## Generated locale dictionaries
+
+**Scope and decisions:** Generate app-local nested English and French dictionaries from validated shared page copy, including the temporary API diagnostics navigation label. An explicit semantic key mapping keeps locale keys aligned and rejects missing or unmapped source fields. Program image metadata stays in the existing TypeScript export, which remains the apps' current source of page copy; no runtime i18n library or UI migration is included.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm test:content`, `pnpm test:unit`, `pnpm -r run lint`, `pnpm build` and `pnpm test:e2e` passed. Content tests cover semantic keys, exact English and French text preservation, locale parity, the diagnostics label, excluded image metadata, invalid translations and mapping drift. Isolated app content builds verify both locale JSON files and the unchanged TypeScript export for all three apps. Browser smoke tests cover existing behaviour at root and subpath. Root `pnpm lint` remains blocked by pre-existing formatting in `current-state.md`; formatting of the changed files and the other root lint checks passed.
+
+**Limitations:** The dictionaries are not yet imported by the apps or included in their bundles. Page-copy schema changes need a corresponding mapping update. Per-app library integrations and locale-switch browser tests are later increments.
+
+## Local API explorer
+
+**Scope and decisions:** Provide a loopback-only Swagger UI driven by the OpenAPI contract and the existing browser MSW handlers, with English/French header selection and fictional examples. The dedicated port isolates its persistent service-worker scope. The server fails closed for mock API requests that reach it without interception; request logging is disabled and the UI warns against real payment and personal data. OpenAPI examples are illustrative, not guarantees about editable content.
+
+**Validation:** `pnpm --filter @ods-reference/api lint` and `pnpm test:api-explorer` exercise contract/type drift and Chromium browsing, localised requests, all seven mock operations, simulated donation and worker startup failure.
+
+**Limitations:** The browser and Swagger display request bodies and generated curl commands. This is not a running API or production deployment; content changes require a mock rebuild and restart. Service workers persist and should not share an origin with another app. Browser tests require Chromium and port 4184.
+
+## Content editing guardrails
+
+**Scope and decisions:** Protect audience IDs and list membership in Sveltia while retaining editable bilingual labels; select program audiences through a nested file-collection relation that stores IDs. Sveltia's schema exposes `readonly` as a boolean, not an existing-item condition. The user selected locked IDs with explicit commands for additions and renames rather than leaving IDs editable. Generalize the ID migration to a collection parameter (`pnpm content:edit-collection-ids`) driven by a declarative registry of audiences, categories, locations, programs and notices with their reference paths; additions are limited to label-only collections, and contract-owned choices and assets are excluded. Require a preview token tied to the collection, operation, arguments and all source snapshots before applying an audience change. Update definitions and program references, reject conflicts, validate before and after, roll back ordinary write failures, and retain a blocking recovery journal if independent edits prevent rollback. Protect contract-owned day/cost/availability choices and check content/schema/editor alignment with OpenAPI. Add a content CI workflow, controlled mock behaviour fixtures and separate bilingual integration assertions against real assembled content. i18n library integrations remain deferred.
+
+**Validation:** Using Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit` and `pnpm build` passed. Content checks include CLI preview/apply, stale tokens, conflicting IDs, simulated mid-write failure, recovery refusing external edits and live locks, and schema/contract drift. An isolated Chromium check with the actual CDN Sveltia editor verified locked audience IDs, editable label saves, disabled list additions/removals/duplication, and selecting and reopening an additional audience through the nested relation with IDs stored in the program. The existing split-view concurrent/sequential checks also passed. Sveltia's existing formatting in `content/filters.json` was normalized with Prettier; a parsed-JSON hash was unchanged.
+
+**Limitations:** Editor safeguards do not prevent manual filesystem edits. Close editors before commands and reopen afterwards; stale tabs can overwrite the same file. Per-file replacement and snapshot checks cannot make a multi-file change atomic against uncooperative writers or power loss. A pending journal blocks shared loaders until recovery or manual reconciliation; no existing browser tab is forcibly locked. CI commands were exercised locally, but the new hosted workflow and required-check settings remain unverified. No commit, push or i18n integration was performed.
+
+## Separate Sveltia content views
+
+**Scope and decisions:** Split the former `content/data.json` dataset into individual editor section files, with temporary API diagnostics navigation copy isolated in its own view. Store the asset registry in `content/assets.json`, outside the editor. Assemble the sections into the existing shared shape for validation and app/mock builds. Reject missing or misplaced fields, and check all section snapshots before asset synchronisation writes the registry.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit` and `pnpm build` passed. A comparison against the pre-migration `content/data.json` at HEAD confirmed that assembly preserves every value and program image association. An isolated Chromium check using Sveltia's local repository workflow and simulated browser filesystem storage exercised sequential saves, stale edits in two distinct views, and a program edit; both section edits survived and the asset registry, schedules and associations were preserved. Configuration and content tests reject duplicate file views, misplaced diagnostics and changed source snapshots.
+
+**Limitations:** Sveltia may add empty `imageAssetIds` lists when saving programs without images. Edits to the same section in multiple tabs can still overwrite each other; do not edit content while synchronising assets. Snapshot checks reduce, but cannot eliminate, filesystem races. The browser check used an isolated simulated filesystem, not the native directory picker; the editor uses an unpinned CDN release and requires a supported Chromium browser and internet access. Other temporary diagnostics strings remain hard-coded in the apps.
+
+Earlier entries describe the paths and limitations at the time of each step; use the current shared content README for the latest workflow.
+
 ## Step 1: Workspace foundations
 
 **Scope and changes:** Establish a private pnpm workspace with placeholders for the React, Next.js and Angular apps, the independently owned API contract, and the mock API. Reserve `examples/playwright/` without making it a package. Provide placeholder lint, unit test and build interfaces for all five packages.
@@ -213,3 +303,91 @@ The first root command attempt used Corepack for the outer command while a diffe
 **User verification:** After the workflow is on the default branch and Pages is configured to use GitHub Actions, manually run `Deploy reference apps to GitHub Pages`, select the intended branch and complete any required environment approval. Open the deployed landing page and each trailing-slash app link. Check that each shows three programs and Refresh works, and inspect the service-worker scopes.
 
 **Limitations:** No GitHub settings were changed and the workflow was not pushed, dispatched or deployed. Hosted Pages availability, permissions, environment protection, path and slashless redirects remain unverified. The static artifact cannot supply the local preview's redirects and contains public mock data. The workflow does not run CI or browser checks before deployment. Local Pages builds replace app and mock outputs, copied ODS assets and Next.js `.next`; API generation may update tracked types if the contract differs. Existing React chunk-size and Angular ODS Sass warnings remain non-failing.
+
+## API foundation
+
+**Scope and decisions:** For [DS-2955](https://ontariodotca.atlassian.net/browse/DS-2955), expand the OpenAPI 3.1 contract for program search and details, categories, locations, notices, donation options and simulated donation submission. Select response language through the `X-Locale` header on every operation, with English as the omitted-header default and 400 for unsupported values; program slugs identify resources rather than select locale. Cacheable localised responses vary on `X-Locale`. Program `cost` remains a non-negative number of Canadian dollars, including fractional amounts, unlike whole-dollar donations. Include editorial rankings, a featured-program filter, typed Problem Details and transient test-card rules. Add a typed client that sends its configured locale on every request, contract lint and explicit generated-type drift checks. Migrate the existing program-list mock and three proof apps to the new response shape without implementing the other mock endpoints. The editor-selected home feature may be absent, and its uniqueness will be validated in a later content increment.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries` and `pnpm build` passed. The API tests cover typed requests, default and configured locale headers on GET and POST, query and donation serialization, error and network failure propagation, and rejection of generated-type drift without modifying tracked types. `pnpm test:e2e` passed the production browser smoke test for each app at root and its subpath, including browser mock responses and Refresh.
+
+**User verification:** With the pinned Node and pnpm versions installed, run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e`; expect all to pass. Browser tests require Playwright Chromium and free loopback ports 4181–4183. After editing the contract, run `pnpm --filter @ods-reference/api generate:types`, then `pnpm --filter @ods-reference/api lint` and `pnpm --filter @ods-reference/api test:unit`.
+
+**Limitations at this step:** The contract and client were not a server and did not enforce runtime validation. Only the default English program-list proof was mocked; search, filters, locale handling, featured selection and all other endpoints, including donation simulation, were unimplemented. Bilingual content, featured-program and critical-notice uniqueness, Sveltia content, diagnostic pages and full apps were later work. Phone format was unspecified. Existing boundaries permitted API type imports but not runtime client imports in app source. Tests did not establish hosted Pages behaviour. Builds and browser tests replaced ignored app and service outputs, Next.js `.next`, and their own ignored reports; API builds checked rather than regenerated tracked types.
+
+## API diagnostic pages
+
+**Scope and decisions:** Continue DS-2955 in PR #4 by adding a diagnostics view to each proof app while preserving the program-list view. The pages exercise all seven typed API operations and display request metadata plus success responses; each operation also has a representative error action. Add the contract's `X-Locale` handling with English/French sample fixture strings and `Vary: X-Locale` on cacheable mock responses. Simulate both approved donation test-card outcomes and return safe field errors; never render, log, persist or echo payment values. Allow runtime API-client imports only in the three diagnostic page files and make the API package an app runtime dependency.
+
+Rename donation fields to `amount` and `amountPresets` without changing their meaning: both use positive whole Canadian dollars, with presets as suggestions. This changes the previously committed contract's request and response field names; clients using the old names must migrate.
+
+**Validation:** After transferring the work to the local checkout, with Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed. All six production browser profiles (each app at root and its subpath) passed, including every endpoint, French sample responses, 400/404 and simulated decline examples, and checks that payment values do not appear in the page. A separate React development preview also showed English donation success, French programs and simulated decline in Chromium. Existing non-failing Angular ODS Sass deprecation and React chunk-size warnings remain.
+
+**User verification:** Start any proof app with its documented `dev` script, select `API diagnostics`, and inspect the seven endpoint examples. Change `Response locale` to French and run either donation action; verify responses update and payment values remain redacted. The 400/404 controls intentionally show unsupported-locale, missing-program and simulated-decline responses.
+
+**Limitations:** Responses are fictional MSW examples, not a running server. Program search filters do not alter the sample list, translations cover only sample fixtures, and donations are neither charged nor persisted. CMS integration and production localization remain out of scope.
+
+## Shared content foundation
+
+**Scope and decisions:** For [DS-2955](https://ontariodotca.atlassian.net/browse/DS-2955), add a framework- and ODS-independent JSON content source with provisional English and French strings copied from the existing mock fixtures. Keep page copy initially empty and represent the home feature and ordered category selection with IDs. Add deterministic schema and cross-reference validation, including non-blank translations, unambiguous slugs, editorial selections and at most one active critical notice. Root lint and unit tests run the content checks; no app or mock integration is introduced.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm install --frozen-lockfile`, `pnpm lint:content`, `pnpm test:content`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries` and `pnpm build` passed. Tests cover missing translations, duplicate identifiers and slugs, invalid references, home selection, notice activation, amount and rank validation, and malformed content.
+
+**User verification:** Run `pnpm lint:content` and `pnpm test:content`; both should pass. Changes to `content/data.json` must pass validation before a future content build.
+
+**Limitations:** The mock still has separate fixtures; the JSON source and its French translations are provisional and are not used by apps or MSW. No content build, Sveltia configuration, asset integration, CMS hosting or production content is implemented. The independently maintained content schema is not automatically checked for API contract drift. The API's `showOnHome` category flag does not specify the source's home category order; projection needs a later decision. Browser tests were not rerun because no browser or mock behaviour changed. Workspace builds replaced ignored app and service outputs and Next.js `.next`.
+
+## Shared content integration in MSW
+
+**Scope and changes:** For DS-2955, make the shared content source the single data source for all seven MSW operations. Extend content validation with localized filter choices and cross-references, validate and generate a typed TypeScript content module before compiling browser and Node handlers, and remove duplicated response fixtures. Implement the contract's localized program search and filters, rank ordering with ID tie-break, pagination and filtered pre-pagination facet counts. Preserve X-Locale handling, response shapes and donation safeguards. Keep the three app diagnostics intact.
+
+**Decisions:** Search is a case-insensitive substring match over localized program name, summary and details; category, audience, day, location, cost, availability and featured filters are exact matches. Free means zero cost and paid means positive cost. Facet counts are calculated from the filtered result set before pagination, and all configured options remain present with zero counts. The source's ordered home categories are returned in that order while the API exposes `showOnHome`; this response order is an implementation projection, not a contract guarantee. Generate a literal module so browser handlers do not import filesystem APIs. Content validation and TypeScript checks fail the mock build rather than supplying a fallback.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint:content`, `pnpm test:content`, `pnpm --filter @ods-reference/mock-api test:unit`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed. The focused content and mock suites each ran seven tests. Root checks and all production-browser smoke tests passed.
+
+**Limitations:** Content and French strings remain provisional examples, not approved translations. Apps still do not bundle shared page copy or assets; Sveltia, asset handling, CMS hosting, real donation processing and production content remain unimplemented. The content schema is separately maintained and not automatically checked for API drift. Workspace builds and browser smoke tests replace ignored build outputs, including app outputs and Next.js `.next`.
+
+## Shared page copy in app builds
+
+**Scope and changes:** For DS-2955, populate bilingual provisional copy for the existing community-program view and generate a page-copy module separately for React, Next.js and Angular. Run shared-content validation before app dev, lint, unit-test and build commands. Add an English-default language selector, render shared page copy in either locale, set the document language, and send `X-Locale` with each program request. Share locale state with API diagnostics so either selector updates the other and reruns examples. Update the diagnostics description to reflect that program responses and filters now use shared content.
+
+**Decisions:** Bundle only `pageCopy` in each app; API-owned program data continues to come from the contract-backed MSW API. Use provisional French text for existing program-view labels, with English/French endonyms in the selector. Keep the diagnostic panel's developer-oriented labels independent from shared page copy. No shared assets, CMS configuration or app components are introduced.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm --filter @ods-reference/react test:unit`, `pnpm --filter @ods-reference/nextjs test:unit`, `pnpm --filter @ods-reference/angular test:unit`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed. Each app test suite verified switching to French page copy and a French API response. All six production-browser profiles passed at root and subpaths. The Angular build emitted the existing non-failing ODS Sass deprecation warning.
+
+**Limitations:** The page-copy source and French strings are provisional and require translation review. The apps bundle page copy only; shared images and other content assets, Sveltia, CMS hosting and publishing remain unimplemented. The content schema is not automatically checked for API contract drift. Workspace builds and browser smoke tests replace ignored build outputs, including app outputs and Next.js `.next`.
+
+## Shared asset pipeline and local content editor
+
+**Scope and changes:** For DS-2955, add a shared asset manifest and an original garden illustration to `content/data.json`, validate metadata and program references, and bundle sanitized copies into each app's own `public/media/` output. Display the shared image with locale-specific alternative text in each program list and resolve its URL under each app's root or deployment subpath. Add a loopback-only Sveltia editor entry point and configuration; it edits local files and is not included in production app output.
+
+**Decisions:** Permit JPEG, PNG, WebP and SVG source files up to 1 MiB each. Check raster file signatures and sanitize SVG with DOMPurify and a strict element/attribute allowlist; reject external paint references, symlinks, missing assets and unregistered files. Require localized alt text; source/creator and rights/licence metadata are optional and are not independently verified. Keep `content/assets/` separate from ODS assets, API fields, mock responses and app-specific assets. Sveltia uses the local repository workflow with manual diff review and commit; no hosted CMS, remote authentication or publishing is configured.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint:content`, `pnpm test:content` (13 tests), `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed. The browser smoke suite passed all six app/base-path profiles. Tests cover SVG sanitation and warnings, external paint rejection, image size and signature checks, path and reference validation, all app copies and local editor file exposure. A local editor server returned its admin page and configuration; the embedded browser displayed the Sveltia UI but reported its Local Repository workflow is unsupported there and instructed using Chrome or Edge. The temporary server was stopped after inspection.
+
+**Limitations and follow-up:** French text and alternative text remain provisional; optional source/licence fields are metadata rather than legal verification. The local browser editor depends on the Sveltia CDN and a Chromium browser with File System Access support; actual file editing was not exercised in the embedded browser. Production builds emitted the existing large-chunk and ODS Sass deprecation warnings. This branch has no ADR; update the shared-asset and local-editor decisions in the dependent ADR stack PR #5 rather than duplicating that ADR here. Builds and smoke tests replace ignored app outputs, including Next.js `.next`.
+
+## Typed program schedules
+
+**Scope and decisions:** For DS-2955, replace the free-form weekday-only schedule shape with two discriminated variants: a single-day occurrence with one date, or a weekly recurrence with selected weekdays and an inclusive required start/end date range. Both variants require a start time and allow an optional end time. All date and time values use the fixed `America/Toronto` timezone; times use 24-hour `HH:mm` wall-clock values. Schedules remain nested in programs, so their program association is implicit. The editor uses Sveltia variable-type schedule entries, calendar pickers, a weekday multi-select, and a fixed hidden timezone value.
+
+**Changes:** Update the OpenAPI contract and generated TypeScript, shared-content schema and semantic validation, mock API content typing and day filtering/facets, and the Sveltia editor configuration. Derive weekdays for single-day schedules from their calendar dates so the existing `day` filter/facets continue to cover both schedule types. Sample schedules were initially empty. Render the localized description, date(s), weekday names, start/end times and Toronto-time label in program cards in all three app implementations.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint:content`, `pnpm test:content` (14 tests), `pnpm --filter @ods-reference/api lint`, `pnpm --filter @ods-reference/api test:unit` (6 tests), `pnpm --filter @ods-reference/mock-api test:unit` (8 tests), the React (17), Next.js (35) and Angular (10) app unit suites, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed. The six browser smoke profiles passed across all three apps at root and subpaths. App unit tests verify both schedule types and English/French date and time formatting. The embedded browser cannot exercise Sveltia's Local Repository workflow, so the schedule editor form itself was not interactively tested there.
+
+**Limitations:** Date ranges are finite and inclusive. The API/data model does not add a schedule relation field because schedules belong to their containing program. The three provisional sample programs currently include illustrative schedules so the card details appear in previews; their dates, times and French descriptions require content review before production use.
+
+## Shared image metadata synchronisation
+
+**Scope and decisions:** Enable Sveltia asset metadata and add an explicit `pnpm content:sync-assets` command to register all uploaded images in `content/data.json`. Require a unique stable asset ID and separate English and French alt text in custom metadata fields; source and rights are optional at the user's request. The existing garden illustration's metadata is migrated to its Sveltia sidecar. Exclude Sveltia-managed metadata files from Prettier because the editor writes them with its own formatting. Preserve program associations and allow images used elsewhere. Refuse missing required metadata, invalid media, changed IDs, renames and removals rather than silently inventing metadata or removing associations. Content lint and app content builds reject unsynchronised metadata and explain when to run the sync command; editor startup also reminds users. The later entry below supersedes the initial association and removal design.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit`, `pnpm test:boundaries`, `pnpm build` and `pnpm test:e2e` passed after the uploaded logo was registered. All six browser-smoke profiles passed. Content tests also cover optional metadata, synchronisation reminders and asset fixtures with additional registered images. The logo's SVG sanitisation removed the unsupported `tabindex` and unused namespace attributes and emitted a warning.
+
+**Limitations:** Sveltia's upload interface does not require the ID and alt text before saving; the command and builds fail until they are provided. Metadata editing and synchronisation were not independently exercised through the local-repository UI because the embedded browser does not support it. Avoid editing `content/data.json` concurrently with synchronisation and reopen the editor after running it. Uploaded images and their rights were not altered or inferred.
+
+## Separate program image links and asset registration
+
+**Scope and decisions:** Move image associations from asset records into optional program `imageAssetIds`, preserving the existing garden link. Keep every uploaded image in the synchronised asset registry, but hide that registry in Sveltia so its source paths are not editor media fields. Program image IDs are edited independently in each program. Do not expose these content-only IDs in mock API responses. Keep ordinary sync non-destructive; preview missing records and remove only explicitly named, unreferenced asset IDs.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit`, `pnpm build` and `pnpm test:e2e` passed; the browser smoke suite covered all six app/base-path profiles. After the final removal CLI adjustment, `pnpm test:content` and `pnpm lint:content` passed. In isolated Chromium origin-private storage using the local Sveltia editor, saved a content edit without changing the hidden registry, added and removed a program image ID, deleted an unused registered image and its sidecar, and uploaded an image with bilingual metadata. The browser check used copies rather than the checkout. Content tests exercise program reference validation, guarded removals, the removal CLI, sync and generated program images; the mock API test checks that content-only IDs are not returned.
+
+**Limitations:** Sveltia cannot identify program references made by asset ID as media usages, so editors must remove links before deleting; content validation blocks dangling references. The browser check used an isolated simulated local repository rather than a real filesystem picker. As the editor loads Sveltia from an unpinned CDN, future releases may change its behaviour. Review the asset and content diff before committing, and update the dependent ADR in PR #5.

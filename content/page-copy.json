@@ -1,0 +1,33 @@
+{
+	"pageCopy": {
+		"applicationViews": { "en": "Application views", "fr": "Vues de l’application" },
+		"programTitle": { "en": "Community programs", "fr": "Programmes communautaires" },
+		"languageLabel": { "en": "Language", "fr": "Langue" },
+		"scheduleTimeZone": { "en": "Toronto time", "fr": "heure de Toronto" },
+		"refreshPrograms": { "en": "Refresh programs", "fr": "Actualiser les programmes" },
+		"loadingPrograms": { "en": "Loading programs...", "fr": "Chargement des programmes..." },
+		"loadError": {
+			"en": "Unable to load programs. Try again.",
+			"fr": "Impossible de charger les programmes. Réessayez."
+		},
+		"emptyPrograms": {
+			"en": "No programs are available right now.",
+			"fr": "Aucun programme n’est offert pour le moment."
+		},
+		"searchPrograms": { "en": "Search programs", "fr": "Rechercher des programmes" },
+		"filterDay": { "en": "Day", "fr": "Jour" },
+		"allDays": { "en": "All days", "fr": "Tous les jours" },
+		"filterCost": { "en": "Cost", "fr": "Coût" },
+		"allCosts": { "en": "All costs", "fr": "Tous les coûts" },
+		"sortPrograms": { "en": "Sort by", "fr": "Trier par" },
+		"sortRecommended": { "en": "Recommended", "fr": "Recommandés" },
+		"sortPopular": { "en": "Popular", "fr": "Populaires" },
+		"applyFilters": { "en": "Apply filters", "fr": "Appliquer les filtres" },
+		"clearFilters": { "en": "Clear filters", "fr": "Effacer les filtres" },
+		"noMatchingPrograms": {
+			"en": "No programs match these filters.",
+			"fr": "Aucun programme ne correspond à ces filtres."
+		},
+		"availablePrograms": { "en": "Available programs", "fr": "Programmes disponibles" }
+	}
+}

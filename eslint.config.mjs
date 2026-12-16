@@ -108,6 +108,31 @@ const boundaryRules = {
 				{
 					from: {
 						element: { type: 'app', captured: { package: ['react', 'nextjs', 'angular'] } },
+						file: { categories: 'api-diagnostic' },
+					},
+					to: [
+						{
+							element: {
+								type: 'service',
+								captured: { package: 'api' },
+								fileInternalPath: 'dist/client.js',
+							},
+						},
+						{
+							element: {
+								type: 'service',
+								captured: { package: 'api' },
+								fileInternalPath: 'dist/client.d.ts',
+							},
+						},
+						{ module: { origin: 'external', source: '@ods-reference/api', internalPath: 'client' } },
+					],
+					allow: { dependency: { kind: 'value' } },
+					message: 'Only API diagnostic pages may use the typed API client.',
+				},
+				{
+					from: {
+						element: { type: 'app', captured: { package: ['react', 'nextjs', 'angular'] } },
 						file: { categories: 'mock-bootstrap' },
 					},
 					to: [
@@ -188,6 +213,9 @@ const sourceConfig = {
 			{ pattern: 'apps/nextjs/src/mocks/browser.ts', category: 'mock-bootstrap' },
 			{ pattern: 'apps/nextjs/src/**/*.test.{ts,tsx}', category: 'test' },
 			{ pattern: 'apps/angular/src/mocks/setup.ts', category: 'mock-bootstrap' },
+			{ pattern: 'apps/react/src/ApiDiagnostics.tsx', category: 'api-diagnostic' },
+			{ pattern: 'apps/nextjs/src/app/api-diagnostics.tsx', category: 'api-diagnostic' },
+			{ pattern: 'apps/angular/src/app/api-diagnostics.ts', category: 'api-diagnostic' },
 			{ pattern: 'apps/angular/src/**/*.spec.ts', category: 'test' },
 		],
 		'import/resolver': {

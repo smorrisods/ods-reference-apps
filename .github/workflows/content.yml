@@ -1,0 +1,34 @@
+name: Validate shared content
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate content, references and editor configuration
+        run: pnpm lint:content
+      - name: Test content guardrails
+        run: pnpm test:content
+      - name: Build API types
+        run: pnpm --filter @ods-reference/api build
+      - name: Test mock behaviour and real-content integration
+        run: pnpm --filter @ods-reference/mock-api test:unit

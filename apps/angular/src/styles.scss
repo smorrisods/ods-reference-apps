@@ -48,3 +48,69 @@ h2 {
 	font-size: clamp(1.25rem, 4vw, 2rem);
 	line-height: 1.25;
 }
+
+.app-navigation,
+.api-diagnostics__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.app-navigation button,
+.api-diagnostics button,
+.api-diagnostics select {
+	font: inherit;
+	padding: 0.5rem 0.75rem;
+}
+
+.api-diagnostics {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.api-diagnostics__header,
+.api-diagnostics__endpoint {
+	display: grid;
+	gap: 1rem;
+}
+
+.api-diagnostics__locale {
+	display: grid;
+	gap: 0.5rem;
+	max-width: 16rem;
+}
+
+.api-diagnostics__endpoints,
+.api-diagnostics__exchange {
+	display: grid;
+	gap: 1rem;
+}
+
+.api-diagnostics__endpoint {
+	border: 1px solid #b1b4b6;
+	padding: 1rem;
+}
+
+.api-diagnostics__endpoint-header {
+	display: grid;
+	gap: 1rem;
+}
+
+.api-diagnostics__exchange {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.api-diagnostics__exchange pre {
+	box-sizing: border-box;
+	margin: 0.5rem 0 0;
+	max-height: 22rem;
+	overflow: auto;
+	padding: 1rem;
+	background: #f3f2f1;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.api-diagnostics__status {
+	font-weight: 700;
+}

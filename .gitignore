@@ -5,6 +5,9 @@ build/
 .next/
 .angular/
 coverage/
+services/mock-api/src/generated/
+apps/*/src/generated/
+apps/*/public/media/
 apps/react/public/assets/
 apps/nextjs/public/assets/
 apps/nextjs/tsconfig.tsbuildinfo
