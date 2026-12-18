@@ -3,18 +3,31 @@ import { getBase, getTarget } from './targets.mjs';
 
 const target = getTarget('react');
 const profile = process.env.ODS_E2E_PROFILE;
+const mode = process.env.ODS_TEST_MODE;
+if (!['e2e', 'vrt'].includes(mode)) throw new Error('Expected ODS_TEST_MODE: e2e or vrt.');
 const base = getBase(target.name, profile);
 const url = `http://127.0.0.1:${target.port}${base}`;
 
 export default defineConfig({
 	testDir: './tests',
-	testMatch: '**/*.e2e.mjs',
+	testMatch: `**/*.${mode}.mjs`,
+	snapshotPathTemplate: '{testDir}/{testFileDir}/vrt-snapshots/{arg}-{projectName}{ext}',
+	updateSnapshots: 'none',
 	forbidOnly: !!process.env.CI,
-	retries: 0,
-	outputDir: `test-results/${target.name}/${profile}`,
-	reporter: [['list'], ['html', { outputFolder: `playwright-report/${target.name}/${profile}`, open: 'never' }]],
+	retries: process.env.CI ? 2 : 0,
+	outputDir: `test-results/${mode === 'e2e' ? target.name : mode}/${profile}`,
+	reporter: [
+		['list'],
+		['html', { outputFolder: `playwright-report/${mode === 'e2e' ? target.name : mode}/${profile}`, open: 'never' }],
+		['junit', { outputFile: `test-results/junit/${target.name}/${mode}/${profile}/results.xml` }],
+	],
 	use: { baseURL: url, trace: 'retain-on-failure', serviceWorkers: 'allow' },
-	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+	expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled', caret: 'hide' } },
+	projects: [
+		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+		{ name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+		{ name: 'webkit', use: { ...devices['Desktop Safari'] } },
+	],
 	webServer: {
 		command: 'node preview.mjs',
 		url,

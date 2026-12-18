@@ -60,6 +60,18 @@ test('loads and refreshes programs through the browser mock worker', async ({ pa
 	for (const name of names) await expect(list.getByRole('heading', { name, exact: true })).toBeVisible();
 });
 
+// ODS-GAP(DS-3040): the button's accessible name may not follow its translated label.
+test('updates the refresh button accessible name when changing language', async ({ page }) => {
+	await page.goto(base);
+	await expect(page.getByRole('button', { name: 'Refresh programs' })).toBeVisible();
+	await page.getByLabel('Language').selectOption('fr');
+	await expect(page.getByRole('heading', { name: 'Programme exemple', exact: true })).toBeVisible();
+	await expect(page.locator('ontario-button').filter({ hasText: 'Actualiser les programmes' })).toBeVisible();
+
+	test.fail(true, 'DS-3040: the ODS button can retain its previous accessible name after a language change.');
+	await expect(page.getByRole('button', { name: 'Actualiser les programmes' })).toBeVisible();
+});
+
 test('diagnoses every API operation with localised and safe simulated responses', async ({ page }) => {
 	await page.goto(base);
 	await page.getByRole('button', { name: 'API diagnostics' }).click();

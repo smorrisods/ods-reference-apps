@@ -49,3 +49,15 @@ test('rejects malformed or uppercase class names in CSS and SCSS', () => {
 		assert.equal((result.stdout + result.stderr).match(/selector-class-pattern/g)?.length, 4);
 	}
 });
+
+test('ignores generated Playwright reports at any workspace depth', () => {
+	for (const filename of [
+		'playwright-report/trace/example.css',
+		'apps/nextjs/e2e/playwright-report/docker/run/trace/example.css',
+		'apps/nextjs/e2e/test-results/run/example.css',
+	]) {
+		const result = lint(filename, '.example { colr: red; }\n');
+		assert.equal(result.status, 0, result.stdout + result.stderr);
+		assert.doesNotMatch(result.stdout + result.stderr, /property-no-unknown/);
+	}
+});

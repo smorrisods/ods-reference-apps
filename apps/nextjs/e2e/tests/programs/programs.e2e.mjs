@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getBase, getTarget } from '../targets.mjs';
+import { getBase, getTarget } from '../../targets.mjs';
 
 const target = getTarget('nextjs');
 const base = getBase(target.name, process.env.ODS_E2E_PROFILE);

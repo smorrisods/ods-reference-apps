@@ -1,5 +1,55 @@
 # Implementation Log
 
+## Remove the Next.js Docker runner
+
+**Scope and decisions:** Remove the optional Next.js-specific Docker runner, its scripts and tests. The Dev Container remains the shared visual environment, with direct comparison and explicit guarded updates. References to the Docker runner in earlier entries describe the workflow and validation at the time, not current commands.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, Next.js runner configuration and update-guard checks passed, including rejection of direct snapshot-update flags and updates outside the configured Dev Container. In an isolated Linux arm64 workspace using the Dev Container image, Next.js unit tests, Chromium VRT comparison and explicit update, and Chromium mock-worker E2E at root and subpath passed. The isolated snapshot hash remained unchanged.
+
+**Limitations:** The Dev Container CLI lifecycle was not rerun. This check covered Next.js Chromium on Linux arm64, not other browsers or architectures. Existing Angular E2E limitations remain as recorded below.
+
+## Shared container Dockerfile location
+
+**Scope and decisions:** Move the unchanged Dockerfile to `.devcontainer/Dockerfile` and point both the Dev Container and Next.js's app-owned Docker runner at it. Keep the existing image stages and test isolation.
+
+**Validation:** The Dockerfile's SHA-256 remained unchanged. With Node `v24.22.3` and pnpm `11.25.0`, the Next.js Docker runner checks passed. On Linux arm64, the relocated Dev Container image built and ran a Chromium VRT comparison in an isolated workspace; `pnpm --filter @ods-reference/nextjs test:vrt:docker --project=chromium` also passed using the relocated file.
+
+**Limitations:** The Dev Container CLI lifecycle was not rerun because the CLI was not available on the host. This check covered Chromium on Linux arm64, not other architectures.
+
+## Browser projects and snapshot conventions
+
+**Scope and decisions:** Match ODS's snapshot naming with the Playwright project name but no operating system or architecture suffix, migrating the existing Chromium images without changing their bytes. Add Firefox and WebKit as default E2E and VRT projects alongside Chromium for each app; Next.js retains opt-in mobile Chromium. Add app-, mode- and profile-specific JUnit reports, two retries when `CI` is set and the ODS 2% screenshot difference ratio. These decisions supersede the platform-specific naming, Chromium-only defaults and zero-pixel threshold recorded below. No CI jobs or report uploads are added.
+
+**Validation:** In an isolated workspace using the pinned Linux arm64 Dev Container image, all three browsers passed VRT for all three apps. Full E2E passed at root and subpath in all three browsers: 15 tests per profile for React and Angular and 18 for Next.js. Angular's passing runs used a provisional button workaround that is not retained. With the original button, a separate French accessible-name test reached its expected failure in all three browsers at root and subpath. The original mock-worker test passed in all browsers at subpath and in Chromium and WebKit at root; at root, Firefox failed when the accessible name remained French after switching back to English. The migrated Chromium images retained their original SHA-256 hashes; six new browser images were generated, reviewed and compared. Parsed JUnit reports contained passing results in distinct app/mode/profile paths. In isolated Chromium tests for each app, a roughly 1% pixel change failed a strict comparison but passed the configured 2% limit, while a roughly 7% change failed with both CI retries. The Next.js Docker VRT alternative passed with all three browsers.
+
+**Limitations:** The Angular ODS button can retain its previous accessible label after a language change ([DS-3040](https://ontariodotca.atlassian.net/jira/browse/DS-3040)). The dedicated assertion is an expected failure, but the original mock-worker test remains unmodified and can still fail when the defect occurs. Snapshots from different platforms or architectures now collide. The current images were generated on Linux arm64 with the pinned image; use that environment consistently for comparison, update and CI, or deliberately agree on and review replacements. The runners do not enforce architecture, and amd64 and cross-host stability remain unverified. The 2% allowance can hide smaller regressions. The mobile Chromium visual baseline and CI upload are not configured.
+
+## React and Angular visual workflows
+
+**Scope and decisions:** Add independently owned React and Angular visual specs, runners, update guards and adjacent platform-specific snapshots, matching the Next.js Dev Container workflow without sharing test suites or fixtures. Each test waits for the browser-mocked response, rendered program list, image and fonts, without depending on exact program heading text. E2E continues to run at root and subpath; VRT runs at root. The optional temporary-workspace Docker runner remains Next.js-only.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, root `pnpm lint`, React and Angular `test:unit`, and their update-guard checks passed. In an isolated workspace with the pinned Dev Container image, both apps generated and compared Linux arm64 Chromium baselines. For each app, an intentionally changed heading failed screenshot comparison; an explicit update and subsequent comparison passed, and the original source and snapshot were restored in that isolated copy and compared successfully. Both apps' E2E suites passed at root and subpath, five tests per profile. Host-local update and comparison-mode update flags were rejected.
+
+**Limitations:** The initial screenshots require user review. Only Linux arm64 Chromium on one host is covered; amd64, other browser baselines and cross-host stability remain unverified. Snapshot updates write directly to the shared checkout and require avoiding concurrent edits. The existing Next.js screenshot and user changes were preserved.
+
+## Dev Container visual workflow
+
+**Scope and decisions:** Make the existing Dev Container the primary Next.js VRT workflow, following ODS's direct in-container Playwright approach without Docker-in-Docker. Reuse the Docker runner's pinned Playwright image, browsers, fonts, Node and pnpm, with a non-root user and isolated dependency volumes. Add an explicit in-container snapshot-update command with environment and version checks; keep Docker runner commands and platform-specific snapshots. Unlike the Docker runner's temporary copy, the Dev Container writes updates directly to the shared workspace.
+
+**Validation:** A Dev Container was built with the Dev Containers CLI using an isolated workspace copy. Its lifecycle setup installed the frozen workspace dependencies. Direct Linux arm64 Chromium VRT compared against the existing Docker baseline without a Docker CLI inside the container; an intentional inversion failed, an explicit update with forwarded arguments succeeded, and both updated and restored screenshots passed comparison. The first CLI startup stalled after launching the container; rerunning the CLI against that existing container completed setup. Host-local snapshot updates were rejected. With Node `v24.22.3` and pnpm `11.25.0`, root `pnpm lint`, `pnpm test:unit` and `pnpm test:styles` passed, as did `pnpm --filter @ods-reference/nextjs test:vrt:docker` after the Dockerfile stage change.
+
+**Limitations:** A host or remote container runtime is still required. Snapshot updates directly modify the shared checkout and require manual review and avoidance of concurrent edits. Only the Linux arm64 Chromium baseline has been validated; amd64 and other visual projects need separate baselines. The CLI startup stall was not reproduced or diagnosed.
+
+**Readiness correction:** The visual test now waits for the successful browser-mocked program response, its rendered list, the image and fonts without requiring an exact program heading. With a modified heading, Docker VRT reached and failed the screenshot comparison as expected; an update and subsequent comparison passed in a separate workspace copy. The checkout baseline changed independently during this validation and was left untouched.
+
+## Next.js visual runner
+
+**Scope and decisions:** Start Next.js-owned E2E/VRT separation with adjacent per-page snapshots, a full-page smoke check and a Docker runner pinned to this workspace's Playwright, Node and pnpm versions. Following the ODS pattern and the user's direction, provide explicit Docker E2E, VRT and snapshot-update commands with Playwright argument forwarding, using Docker's selected architecture. Unlike ODS, include platform and architecture in snapshot names, start with zero pixels above Playwright's default per-pixel threshold, keep E2E defaulting to Chromium, and use an isolated temporary workspace to avoid Docker changing host builds or dependencies. Exclude nested Playwright results and reports from Stylelint so generated trace CSS cannot fail root lint.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit` and `pnpm test:styles` passed. Next.js E2E passed in Chromium, Firefox, WebKit and mobile Chromium at root and subpath. On Linux arm64 Docker, the Chromium baseline update and repeated comparisons passed; an intentionally inverted page failed comparison, and the explicit update accepted it. The temporary change was removed and the original baseline restored and rechecked. A Docker E2E smoke run with forwarded arguments passed at root and subpath. Node tests use a fake Docker executable to check argument forwarding, baseline update copying and concurrent-change protection. An initial root lint run failed on CSS in a generated Playwright trace; it passed after the nested report exclusions were corrected.
+
+**Limitations:** The baseline and repeat checks cover Linux arm64 Chromium on one host only; Linux amd64 and other visual projects need their own reviewed baselines. An earlier forced amd64 build segfaulted under QEMU on this ARM Mac. A single-host pass does not establish cross-host stability or validate the screenshot threshold. CI, JUnit and other app VRT are deferred.
+
 ## App-owned browser suites
 
 **Scope and decisions:** Replace the shared Playwright package with independently owned browser tests, runners, configurations, dependencies and reports in each app. Preserve the existing browser coverage at root and subpath, including Next.js hydration; keep service tests and the local API explorer separate. Supersede ADR 0002 with ADR 0004. The root browser command orchestrates app commands sequentially without sharing a test suite or fixtures.
