@@ -7,7 +7,10 @@
 		"build:content": "node ../../tooling/content/build-app-copy.mjs angular",
 		"dev": "pnpm run build:content && pnpm run build:mock-api && ng serve --host 127.0.0.1",
 		"lint": "pnpm run build:content && pnpm run build:mock-api && eslint src && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
-		"test:unit": "pnpm run build:content && pnpm run build:mock-api && ng test --watch=false",
+		"test:unit": "node --test e2e/targets.check.mjs e2e/devcontainer.check.mjs e2e/config.check.mjs && pnpm run build:content && pnpm run build:mock-api && ng test --watch=false",
+		"test:e2e": "node e2e/run.mjs e2e",
+		"test:vrt": "node e2e/run.mjs vrt",
+		"test:vrt:update": "node e2e/run.mjs update",
 		"build": "pnpm run build:content && pnpm run build:mock-api && node scripts/build.mjs"
 	},
 	"dependencies": {
@@ -28,8 +31,10 @@
 		"@angular/cli": "22.1.9",
 		"@angular/compiler-cli": "22.1.8",
 		"@ods-reference/mock-api": "workspace:*",
+		"@playwright/test": "1.65.2",
 		"jsdom": "31.0.1",
 		"typescript": "6.0.3",
+		"vite": "8.4.0",
 		"vitest": "4.1.12"
 	}
 }

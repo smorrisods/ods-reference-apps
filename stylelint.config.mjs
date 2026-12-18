@@ -24,7 +24,7 @@ export default {
 		'**/.angular/**',
 		'**/.pnpm-store/**',
 		'apps/*/public/assets/**',
-		'playwright-report/**',
-		'test-results/**',
+		'**/playwright-report/**',
+		'**/test-results/**',
 	],
 };
