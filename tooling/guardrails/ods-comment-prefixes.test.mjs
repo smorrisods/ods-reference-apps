@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { analyseSource, checkOdsTags, scanApps } from './ods-tags.mjs';
+import { analyseSource, checkOdsTags, scanApps } from './ods-comment-prefixes.mjs';
 
-test('validates tag syntax, reasons, optional gap keys and occurrence locations', () => {
+test('validates comment prefix syntax, reasons, optional gap keys and occurrence locations', () => {
 	const source = [
 		'// ODS-WORKAROUND(DS-3012): handle autofill',
 		'// ODS-GAP: no pagination component',
@@ -76,7 +76,7 @@ test('scans CSS, SCSS and HTML comments without treating strings or attributes a
 	}
 });
 
-test('surfaces errors when a tagged source file cannot be parsed', () => {
+test('surfaces errors when a source file containing a comment prefix cannot be parsed', () => {
 	assert.throws(() => analyseSource('const value = ; // ODS-GAP: reason', 'example.ts'));
 	assert.throws(() => analyseSource('.example { /* ODS-GAP: reason */', 'example.css'));
 });
@@ -117,7 +117,7 @@ test('scans app source and root HTML, excludes test and generated files, and rep
 			'angular: 1 workarounds, 0 gaps',
 		]);
 		assert.match(errors[0], /apps[/\\]react[/\\]src[/\\]app\.ts:2:4: expected ODS-WORKAROUND/);
-		assert.equal(errors[1], '1 invalid ODS tag(s).');
+		assert.equal(errors[1], '1 invalid ODS comment prefix(es).');
 
 		const tooling = join(root, 'tooling', 'guardrails');
 		await mkdir(tooling, { recursive: true });
@@ -133,7 +133,7 @@ test('scans app source and root HTML, excludes test and generated files, and rep
 		if (result.error) throw result.error;
 		assert.equal(result.status, 1, result.stdout + result.stderr);
 		assert.match(result.stdout, /react: 1 workarounds, 2 gaps/);
-		assert.match(result.stderr, /1 invalid ODS tag\(s\)\./);
+		assert.match(result.stderr, /1 invalid ODS comment prefix\(es\)\./);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
