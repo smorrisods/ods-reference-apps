@@ -43,7 +43,7 @@ Use Node `24.22.3` from [`.nvmrc`](./.nvmrc) and pnpm `11.25.0`, as specified by
 
 Installation also sets up the local Husky `commit-msg` hook, which checks messages with the same conventional commitlint preset as ODS. See [CONTRIBUTING.md](./CONTRIBUTING.md#commit-messages) for the repository's additional writing guidance and the hook's limitations.
 
-An optional [development container](./.devcontainer/README.md) provides the pinned Node and pnpm versions with Linux dependencies isolated from the host checkout.
+The [development container](./.devcontainer/README.md) provides the pinned Node, pnpm and Playwright environment with Linux dependencies isolated from the host checkout. It is the primary workflow for each app's visual tests.
 
 | Location            | Package                   | Purpose                                                          |
 | ------------------- | ------------------------- | ---------------------------------------------------------------- |
@@ -67,13 +67,15 @@ Run `pnpm lint`, `pnpm test:unit` or `pnpm build` from the root to invoke the co
 
 ## Production browser smoke tests
 
-Install the matching Chromium binaries once with `pnpm --filter @ods-reference/react exec playwright install chromium`. On Linux, Playwright may also need [system dependencies](https://playwright.dev/docs/browsers#install-system-dependencies); installing those can require administrator privileges and is not part of the workspace install.
+Install the matching browser binaries once with `pnpm --filter @ods-reference/react exec playwright install chromium firefox webkit`. On Linux, Playwright may also need [system dependencies](https://playwright.dev/docs/browsers#install-system-dependencies); installing those can require administrator privileges and is not part of the workspace install.
 
-Run `pnpm test:e2e` to test all three apps sequentially, or run one app with `pnpm --filter @ods-reference/react test:e2e`, substituting `nextjs` or `angular` for the other apps. Each app owns its tests, runner and configuration in its `e2e/` directory. Its command builds the app at root and its `/examples/<app>/` subpath and runs its Chromium smoke tests against each production artifact. The tests verify the browser worker's URL and scope, mocked program responses, diagnostics, localization, filtering, sorting and Refresh; Next.js also checks static hydration. They use fresh browser contexts and a local static preview, not a deployed site.
+Run `pnpm test:e2e` to test all three apps sequentially, or run one app with `pnpm --filter @ods-reference/react test:e2e`, substituting `nextjs` or `angular` for the other apps. Each app owns its tests, runner and configuration in its `e2e/` directory. Its command builds the app at root and its `/examples/<app>/` subpath and runs Chromium, Firefox and WebKit smoke tests against each production artifact. The tests verify the browser worker's URL and scope, mocked program responses, diagnostics, localization, filtering, sorting and Refresh; Next.js also checks static hydration. They use fresh browser contexts and a local static preview, not a deployed site.
 
 The tests use loopback ports 4181, 4182 and 4183 for React, Next.js and Angular respectively and fail if the port is occupied; set `ODS_E2E_PORT` to another port for an individual run. Do not run these commands concurrently in one checkout: builds share API and mock outputs. Each run replaces the selected app's build outputs, copied assets and mock build; Next.js also replaces `.next`. The API build checks tracked types for drift without regenerating them. The final app artifact uses the subpath. Results are printed to the console; failure traces and HTML reports are stored under the selected app's ignored `e2e/test-results/` and `e2e/playwright-report/` directories, separated by profile. Subsequent runs can replace their own reports.
 
-These smoke tests do not check slashless redirects, worker-startup failure, other browsers or deployed hosting. The existing app/service boundary checker scans app source, not the browser suites.
+These smoke tests do not check slashless redirects, worker-startup failure or deployed hosting. The existing app/service boundary checker scans app source, not the browser suites.
+
+Each app also has its own visual test commands for the Dev Container. See [browser and visual testing](./docs/testing.md) for the baseline review process and platform limitations.
 
 Root lint also runs `pnpm format:check` for supported authored files and `pnpm lint:styles` for CSS and SCSS. Use `pnpm format` to apply Prettier formatting, `pnpm test:format` to test Angular template formatting and `pnpm test:styles` to exercise the Stylelint configuration. Stylelint accepts kebab-case and BEM class names; it does not validate the relationships between BEM blocks and elements. Generated files, dependencies and the pnpm lockfile are excluded. Inline styles in templates and stylesheet import boundaries are not checked by Stylelint.
 
@@ -127,6 +129,7 @@ The build adjusts ODS 9.2.2 theme and shadow-style font paths in the generated f
 
 ## Documentation
 
+- Start with the [developer's guide](./docs/developers-guide.md) for the architecture, setup and common commands.
 - Visit our [Component Developer Documentation](https://designsystem.ontario.ca/developer-docs/) for more information about the npm packages and each available component.
 - Visit our [Ontario Design System Guidance](https://designsystem.ontario.ca/) for more information about the Ontario Design System and its best practices.
 
