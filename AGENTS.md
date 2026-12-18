@@ -17,7 +17,7 @@ The five private workspace packages are `@ods-reference/react` in `apps/react`, 
 
 Use Node `24.22.3` from `.nvmrc` and pnpm `11.25.0` from the root `packageManager` field; supported engine ranges are Node 24 and pnpm 11. Verify `node --version` and `pnpm --version` before running commands, including that the pnpm executable on `PATH` is version `11.25.0` for nested scripts. Install with `pnpm install --frozen-lockfile`.
 
-The optional development container reads those version pins and isolates its dependency directories from the host; see `.devcontainer/README.md` for setup and limitations.
+The development container uses a pinned Playwright image, checks those version pins and isolates its dependency directories from the host; it is the primary visual test environment for all three apps. See `.devcontainer/README.md` for setup and limitations.
 
 Run `pnpm lint`, `pnpm test:unit` and `pnpm build` at the root to invoke the corresponding command in the five app and service packages. App unit commands also check their browser target configuration. The API package validates its contract, checks generated-type drift and type-checks its client; run `pnpm --filter @ods-reference/api generate:types` explicitly after contract changes. The mock API package builds and tests its MSW handlers; each app provides `dev`, `lint`, `test:unit` and `build` commands. Run focused checks with `pnpm --filter @ods-reference/react lint`, `pnpm --filter @ods-reference/react test:unit` or `pnpm --filter @ods-reference/react build`; substitute `nextjs` or `angular` for `react` to check another app, or `dev` for the command to start its development server.
 
