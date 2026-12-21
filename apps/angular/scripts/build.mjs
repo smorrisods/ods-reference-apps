@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,11 @@ export async function rebaseAssets(directory, base) {
 			.replaceAll('../../../fonts/', `${base}assets/fonts/`);
 		if (updated !== source) await writeFile(path, updated);
 	}
+}
+
+// Static hosts such as GitHub Pages serve 404.html for unknown paths, which lets client-side routes load on refresh.
+export async function addStaticHostFallback(directory) {
+	await copyFile(resolve(directory, 'index.html'), resolve(directory, '404.html'));
 }
 
 export function parseBuildArgs(args) {
@@ -47,5 +52,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 	if (result.error) throw result.error;
 	if (result.signal) throw new Error(`Angular build terminated by ${result.signal}.`);
 	if (result.status !== 0) process.exitCode = result.status ?? 1;
-	else await rebaseAssets(fileURLToPath(new URL('../dist/angular-proof/browser/', import.meta.url)), base);
+	else {
+		const output = fileURLToPath(new URL('../dist/angular-proof/browser/', import.meta.url));
+		await rebaseAssets(output, base);
+		await addStaticHostFallback(output);
+	}
 }
