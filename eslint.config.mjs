@@ -108,7 +108,7 @@ const boundaryRules = {
 				{
 					from: {
 						element: { type: 'app', captured: { package: ['react', 'nextjs', 'angular'] } },
-						file: { categories: 'api-diagnostic' },
+						file: { categories: ['api-diagnostic', 'api-client'] },
 					},
 					to: [
 						{
@@ -128,7 +128,7 @@ const boundaryRules = {
 						{ module: { origin: 'external', source: '@ods-reference/api', internalPath: 'client' } },
 					],
 					allow: { dependency: { kind: 'value' } },
-					message: 'Only API diagnostic pages may use the typed API client.',
+					message: 'Only API diagnostic pages and app API client services may use the typed API client.',
 				},
 				{
 					from: {
@@ -216,6 +216,7 @@ const sourceConfig = {
 			{ pattern: 'apps/react/src/ApiDiagnostics.tsx', category: 'api-diagnostic' },
 			{ pattern: 'apps/nextjs/src/app/api-diagnostics.tsx', category: 'api-diagnostic' },
 			{ pattern: 'apps/angular/src/app/api-diagnostics.ts', category: 'api-diagnostic' },
+			{ pattern: 'apps/angular/src/app/core/api/*.ts', category: 'api-client' },
 			{ pattern: 'apps/angular/src/**/*.spec.ts', category: 'test' },
 		],
 		'import/resolver': {
