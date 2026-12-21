@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockServer, HttpResponse, http } from '@ods-reference/mock-api/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { App } from './app';
+import { appConfig } from './app.config';
 import english from '../generated/i18n/en.json';
 import french from '../generated/i18n/fr.json';
 
 const server = createMockServer();
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeEach(() => TestBed.configureTestingModule({ providers: appConfig.providers }));
 afterEach(() => {
 	server.events.removeAllListeners('request:start');
 	server.resetHandlers();

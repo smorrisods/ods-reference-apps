@@ -1,7 +1,7 @@
 // ODS-GAP: This angular application is a placeholder for proving the workspace setup and integration with the mock API
 
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { TranslatePipe, TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ComponentLibraryModule } from '@ongov/ontario-design-system-component-library-angular';
 import type { components, paths } from '@ods-reference/api';
 import { ApiDiagnostics } from './api-diagnostics';
@@ -63,7 +63,6 @@ function formatProgramSchedule(schedule: Schedule, locale: Locale, timeZoneLabel
 @Component({
 	selector: 'app-root',
 	imports: [ComponentLibraryModule, ApiDiagnostics, TranslatePipe],
-	providers: [provideTranslateService()],
 	templateUrl: './app.html',
 })
 export class App implements OnInit, OnDestroy {
