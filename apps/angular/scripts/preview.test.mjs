@@ -29,6 +29,9 @@ for (const base of ['/', '/examples/angular', '/examples/angular/']) {
 		const page = await fetch(`${origin}${resolvedBase}`, { redirect: 'manual' });
 		assert.equal(page.status, 200);
 		assert.match(await page.text(), /Angular preview/);
+		const deepLink = await fetch(`${origin}${resolvedBase}en/programs?page=2`, { redirect: 'manual' });
+		assert.equal(deepLink.status, 200);
+		assert.match(await deepLink.text(), /Angular preview/);
 		if (base !== '/') {
 			const redirect = await fetch(`${origin}/examples/angular?sample=one%20two&x=1`, { redirect: 'manual' });
 			assert.equal(redirect.status, 308);

@@ -329,3 +329,11 @@ The first root command attempt used Corepack for the outer command while a diffe
 **Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm exec prettier --check docs/adr/0001-shared-content-and-locale.md docs/implementation-log.md` and `git diff --check` passed.
 
 **Limitations:** Asset management, build integration and validation remain unimplemented; accessibility, licensing and validation rules remain to be determined.
+
+## Angular app shell
+
+**Scope and decisions:** For [DS-3006](https://ontariodotca.atlassian.net/browse/DS-3006), replace the Angular placeholder program list with the Trillium Community Centre shell. The app is client-side rendered with client-side routing; build-time prerendering stays exclusive to Next.js. Routes are prefixed with the locale (`/en`) and a guard applies the language at run time through `LocaleService`, which uses `@ngx-translate/core` and sets `<html lang>`. Unknown paths redirect to `/en` until the 404 page lands. The build keeps `--base-href` for subpaths and emits `404.html` so static hosts can load deep links; `index.html` carries a demo-only `noindex` tag and the ODS favicons. The API diagnostics page stays at `/en/api-diagnostics`. Pages reach the mock API through `ApiClient` in `core/api`, which has its own import-boundary category.
+
+**Validation:** `pnpm --filter @ods-reference/angular test:unit`, `lint` and a `build --base-href=/examples/angular/` pass, and the dev server was checked in a browser for the `/` to `/en` redirect and the home heading.
+
+**Limitations:** The home page is a placeholder. The shared Playwright smoke test still targets the removed program list and needs updating with the Angular end-to-end work. The Angular Playwright configuration has no tests or baselines yet, and its `preview` server uses port 4183, which the shared smoke test also uses, so do not run them together.

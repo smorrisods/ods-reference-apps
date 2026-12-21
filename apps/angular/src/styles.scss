@@ -49,14 +49,12 @@ h2 {
 	line-height: 1.25;
 }
 
-.app-navigation,
 .api-diagnostics__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
 }
 
-.app-navigation button,
 .api-diagnostics button,
 .api-diagnostics select {
 	font: inherit;

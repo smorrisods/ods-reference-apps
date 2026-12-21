@@ -8,7 +8,9 @@
 		"dev": "pnpm run build:content && pnpm run build:mock-api && ng serve --host 127.0.0.1",
 		"lint": "pnpm run build:content && pnpm run build:mock-api && eslint src && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
 		"test:unit": "pnpm run build:content && pnpm run build:mock-api && ng test --watch=false",
-		"build": "pnpm run build:content && pnpm run build:mock-api && node scripts/build.mjs"
+		"build": "pnpm run build:content && pnpm run build:mock-api && node scripts/build.mjs",
+		"preview": "vite preview --config preview.config.mjs --outDir dist/angular-proof/browser --host 127.0.0.1 --port 4183 --strictPort",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
 		"@angular/common": "22.1.8",
@@ -28,8 +30,10 @@
 		"@angular/cli": "22.1.9",
 		"@angular/compiler-cli": "22.1.8",
 		"@ods-reference/mock-api": "workspace:*",
+		"@playwright/test": "1.65.2",
 		"jsdom": "31.0.1",
 		"typescript": "6.0.3",
+		"vite": "8.4.0",
 		"vitest": "4.1.12"
 	}
 }

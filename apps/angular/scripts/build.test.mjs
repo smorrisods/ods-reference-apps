@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { parseBuildArgs, rebaseAssets } from './build.mjs';
+import { addStaticHostFallback, parseBuildArgs, rebaseAssets } from './build.mjs';
 
 test('rebases ODS theme and shadow font URLs without modifying the worker', async (t) => {
 	const directory = await mkdtemp(join(tmpdir(), 'ods-angular-demo-test-'));
@@ -22,6 +22,14 @@ test('rebases ODS theme and shadow font URLs without modifying the worker', asyn
 		);
 	}
 	assert.equal(await readFile(join(directory, 'mockServiceWorker.js'), 'utf8'), input);
+});
+
+test('copies index.html to 404.html for static-host deep links', async (t) => {
+	const directory = await mkdtemp(join(tmpdir(), 'ods-angular-fallback-test-'));
+	t.after(() => rm(directory, { recursive: true }));
+	await writeFile(join(directory, 'index.html'), '<app-root></app-root>');
+	await addStaticHostFallback(directory);
+	assert.equal(await readFile(join(directory, '404.html'), 'utf8'), '<app-root></app-root>');
 });
 
 test('normalizes root and subpath build bases', () => {
