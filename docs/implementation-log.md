@@ -1,5 +1,13 @@
 # Implementation Log
 
+## Reusable CI tests and Pages gate
+
+**Scope and decisions:** Add a reusable workflow with lint, independent workspace and package unit jobs, and separate app/mode browser matrix jobs in the pinned Playwright image on `ubuntu-latest`. PR and `main` CI and the manual Pages workflow call it; Pages requires both build and tests from the dispatched revision. Preserve the separate content workflow. Browser jobs upload available Playwright results and HTML reports; same-repository runs publish JUnit checks, while fork and Dependabot pull requests receive read-only summaries. CI compares snapshots without updating them.
+
+**Validation:** With Node `v24.22.3` and pnpm `11.25.0`, `pnpm lint`, `pnpm test:unit`, `pnpm test:workflows`, Prettier, `git diff --check` and actionlint `1.7.7` passed. In an isolated Linux arm64 workspace using the pinned Dev Container image with `CI=true`, all three app E2E commands passed at root and subpath and all three VRT commands passed in Chromium, Firefox and WebKit. All nine expected JUnit files were present with zero reported failures. An intentional React visual regression failed after two retries and produced expected, actual and diff images inside the configured results upload path. The Angular suite includes the DS-3040 expected-failure test.
+
+**Limitations:** Hosted workflow execution, JUnit publication, artifacts and Pages gating have not been verified. GitHub-hosted CI is x64, while the existing baselines were created on Linux arm64; comparisons may fail until x64 replacements are separately reviewed and committed. The intermittent Angular Firefox mock-worker failure remains possible. An E2E root failure prevents the runner from producing a subpath report.
+
 ## Remove the Next.js Docker runner
 
 **Scope and decisions:** Remove the optional Next.js-specific Docker runner, its scripts and tests. The Dev Container remains the shared visual environment, with direct comparison and explicit guarded updates. References to the Docker runner in earlier entries describe the workflow and validation at the time, not current commands.
