@@ -68,7 +68,7 @@ function commentsIn(source, filename) {
 export function analyseSource(source, filename) {
 	if (!source.includes('ODS-')) return [];
 
-	const tags = [];
+	const prefixes = [];
 	for (const comment of commentsIn(source, filename)) {
 		const pattern = /\bODS-(WORKAROUND|GAP)\b/g;
 		for (const match of comment.text.matchAll(pattern)) {
@@ -81,10 +81,10 @@ export function analyseSource(source, filename) {
 			const lines = preceding.split(/\r\n|[\r\n]/);
 			const line = lines.length;
 			const column = lines[lines.length - 1].length + 1;
-			tags.push({ type, valid, line, column });
+			prefixes.push({ type, valid, line, column });
 		}
 	}
-	return tags;
+	return prefixes;
 }
 
 async function sourceFiles(directory) {
@@ -149,6 +149,6 @@ export async function checkOdsTags(repositoryRoot, output = console) {
 		output.error(`${tag.path}:${tag.line}:${tag.column}: expected ${expected}`);
 	}
 
-	if (invalid.length > 0) output.error(`${invalid.length} invalid ODS tag(s).`);
+	if (invalid.length > 0) output.error(`${invalid.length} invalid ODS comment prefix(es).`);
 	return invalid.length > 0 ? 1 : 0;
 }
