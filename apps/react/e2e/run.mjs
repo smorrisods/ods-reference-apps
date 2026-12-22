@@ -1,12 +1,17 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { verifyDevContainer } from './devcontainer.mjs';
 import { getBase, getTarget } from './targets.mjs';
 
-if (process.argv.length !== 3)
-	throw new Error('Usage: pnpm --filter @ods-reference/playwright test:e2e <react|nextjs|angular>');
-const target = getTarget(process.argv[2]);
+const [mode, ...args] = process.argv.slice(2);
+if (!['e2e', 'vrt', 'update'].includes(mode)) throw new Error('Expected test mode: e2e, vrt or update.');
+if (args.some((arg) => arg === '-u' || arg.startsWith('--update-snapshots'))) {
+	throw new Error('Update visual baselines using test:vrt:update in the Dev Container.');
+}
+if (mode === 'update') verifyDevContainer(new URL('../../../', import.meta.url));
+const target = getTarget('react');
 const toolingDirectory = fileURLToPath(new URL('.', import.meta.url));
-const playwrightCli = fileURLToPath(new URL('./node_modules/@playwright/test/cli.js', import.meta.url));
+const playwrightCli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
 let child;
 let interrupted;
 
@@ -32,13 +37,20 @@ async function run(command, args, { cwd = target.root, env = process.env } = {})
 }
 
 await run('pnpm', ['--filter', '@ods-reference/api', 'build']);
-for (const profile of ['root', 'subpath']) {
+const projects = args.some((arg) => arg === '--project' || arg.startsWith('--project='))
+	? []
+	: ['--project=chromium', '--project=firefox', '--project=webkit'];
+for (const profile of mode === 'e2e' ? ['root', 'subpath'] : ['root']) {
 	const base = getBase(target.name, profile);
 	const buildArgs = ['--filter', target.package, 'build'];
 	if (profile === 'subpath') buildArgs.push(`${target.baseFlag}=${base}`);
 	await run('pnpm', buildArgs);
-	await run(process.execPath, [playwrightCli, 'test'], {
-		cwd: toolingDirectory,
-		env: { ...process.env, ODS_E2E_APP: target.name, ODS_E2E_PROFILE: profile },
-	});
+	await run(
+		process.execPath,
+		[playwrightCli, 'test', ...projects, ...(mode === 'update' ? ['--update-snapshots'] : []), ...args],
+		{
+			cwd: toolingDirectory,
+			env: { ...process.env, ODS_E2E_PROFILE: profile, ODS_TEST_MODE: mode === 'update' ? 'vrt' : mode },
+		},
+	);
 }

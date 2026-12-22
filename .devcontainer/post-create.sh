@@ -12,16 +12,21 @@ for directory in node_modules apps/react/node_modules apps/nextjs/node_modules a
 	sudo chown -R "$(id -u):$(id -g)" "$directory"
 done
 
-. "${NVM_DIR:?NVM_DIR must point to the Node feature nvm installation}/nvm.sh"
-nvm install "$(cat .nvmrc)"
-nvm alias default "$(cat .nvmrc)"
-
 package_manager="$(node -p "require('./package.json').packageManager")"
-corepack enable
-corepack prepare "$package_manager" --activate
+if [ "$(node --version)" != "v$(cat .nvmrc)" ]; then
+	echo "The container Node version does not match .nvmrc" >&2
+	exit 1
+fi
 if [ "$(pnpm --version)" != "${package_manager#pnpm@}" ]; then
 	echo "The active pnpm version does not match packageManager: $package_manager" >&2
 	exit 1
 fi
+for app in react nextjs angular; do
+	playwright_version="$(node -p "require('./apps/$app/package.json').devDependencies['@playwright/test']")"
+	if [ "$(cat /etc/ods-reference-playwright-version)" != "$playwright_version" ]; then
+		echo "The container Playwright image does not match the $app dependency" >&2
+		exit 1
+	fi
+done
 
 pnpm install --frozen-lockfile

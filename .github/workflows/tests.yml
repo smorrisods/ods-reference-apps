@@ -1,0 +1,117 @@
+name: Tests
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  unit:
+    name: Unit (${{ matrix.scope }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [root, react, nextjs, angular, api, mock-api]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Run workspace checks
+        if: matrix.scope == 'root'
+        run: pnpm test:demo && pnpm test:release && pnpm test:pages && pnpm test:content && pnpm test:workflows
+      - name: Run package unit tests
+        if: matrix.scope != 'root'
+        env:
+          PACKAGE: ${{ matrix.scope }}
+        run: pnpm --filter "@ods-reference/$PACKAGE" test:unit
+
+  browser:
+    name: ${{ matrix.mode }} (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+    permissions:
+      contents: read
+      checks: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [react, nextjs, angular]
+        mode: [e2e, vrt]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Run app browser tests
+        env:
+          APP: ${{ matrix.app }}
+          MODE: ${{ matrix.mode }}
+          HOME: /root
+        run: pnpm --filter "@ods-reference/$APP" "test:$MODE"
+      - name: Upload Playwright reports and results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.app }}-${{ matrix.mode }}
+          path: |
+            apps/${{ matrix.app }}/e2e/test-results/
+            apps/${{ matrix.app }}/e2e/playwright-report/
+          if-no-files-found: warn
+      - name: Check for JUnit results
+        id: junit
+        if: ${{ !cancelled() }}
+        env:
+          APP: ${{ matrix.app }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          if find "apps/$APP/e2e/test-results/junit/$APP/$MODE" -name results.xml -print -quit 2>/dev/null | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Configure Git safe directory for test reporter
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Publish JUnit check
+        if: ${{ !cancelled() && steps.junit.outputs.found == 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: dorny/test-reporter@v2
+        with:
+          name: JUnit ${{ matrix.app }} ${{ matrix.mode }}
+          path: apps/${{ matrix.app }}/e2e/test-results/junit/${{ matrix.app }}/${{ matrix.mode }}/*/results.xml
+          reporter: java-junit
+          use-actions-summary: false
+      - name: Summarise JUnit for read-only pull requests
+        if: ${{ !cancelled() && steps.junit.outputs.found == 'true' && (github.actor == 'dependabot[bot]' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) }}
+        uses: dorny/test-reporter@v2
+        with:
+          name: JUnit ${{ matrix.app }} ${{ matrix.mode }}
+          path: apps/${{ matrix.app }}/e2e/test-results/junit/${{ matrix.app }}/${{ matrix.mode }}/*/results.xml
+          reporter: java-junit
+          use-actions-summary: true
+          fail-on-error: false
